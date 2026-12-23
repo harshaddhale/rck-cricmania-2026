@@ -46,7 +46,6 @@ input::placeholder{color:var(--soft);opacity:1}
 input:focus-visible,button:focus-visible,.opts :focus-visible+span,.drop:focus-within{outline:3px solid var(--bright);outline-offset:2px}
 .err{color:var(--err);font-size:14px;font-weight:600;margin:6px 0 0}.err:empty{display:none}
 .bad input:not([type=radio]),.bad .opts span,.bad .drop{border-color:var(--err)}
-.pay{background:var(--mint);border-radius:8px;padding:14px 16px;overflow-wrap:anywhere}.pay p{margin:0}
 button{width:100%;min-height:56px;border:0;border-radius:10px;background:var(--green);color:#fff;font:700 17px Montserrat,system-ui,sans-serif;cursor:pointer}
 button:disabled{opacity:.7;cursor:default}
 #done{text-align:center;padding:24px 0;outline:0}
@@ -88,7 +87,6 @@ button:disabled{opacity:.7;cursor:default}
   <fieldset data-f="size" data-o="XS|S|M|L|XL|2XL|3XL"><legend>T-shirt size</legend></fieldset>
   </section>
   <section class="card"><h2>Photo and payment</h2>
-  <div class="pay" id="pay" hidden><p id="payText"></p></div>
   <div class="two">
     <div data-f="photo"><label class="q" for="photo">Your photo</label>
       <div class="drop"><span>Choose a photo</span><img alt="Your chosen photo" hidden><input type="file" id="photo" accept="image/*" aria-describedby="e-photo"></div>
@@ -109,10 +107,6 @@ button:disabled{opacity:.7;cursor:default}
 </div>
 <script>
 {
-// Fill these in to show payment details above the uploads, for example
-// { fee: '₹500', upi: 'name@bank' }. Left blank, nothing is shown.
-const PAYMENT = { fee: '', upi: '' };
-
 const $ = id => document.getElementById(id);
 const form = $('form'), send = $('send'), images = {}, reading = {};
 const box = f => form.querySelector(`[data-f=${f}]`);
@@ -125,10 +119,6 @@ for (const fs of form.querySelectorAll('fieldset')) {
 const now = new Date();
 const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 $('dob').max = today;
-if (PAYMENT.fee || PAYMENT.upi) {
-  $('pay').hidden = false;
-  $('payText').textContent = 'Pay ' + (PAYMENT.fee || 'the registration fee') + (PAYMENT.upi ? ' by UPI to ' + PAYMENT.upi : '') + ', then add the screenshot below.';
-}
 
 function setError(f, msg) {
   $('e-' + f).textContent = msg;

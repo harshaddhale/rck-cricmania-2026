@@ -1,6 +1,6 @@
 # RCK CricMania 2026: player registration
 
-- `public/index.html`: the form. Fill in `PAYMENT` near the bottom to show the fee and UPI ID.
+- `public/index.html`: the form. Payment happens outside the form; players only upload a screenshot of it.
 - `api/register.js`: saves a registration. Details go to Neon Postgres, pictures to a private Vercel Blob store.
 - `api/players.js`: the organisers' list at `/api/players`, with an Excel download. Any username works; the password is `ADMIN_PASSWORD`.
 
