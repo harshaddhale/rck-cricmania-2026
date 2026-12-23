@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { PGlite } from '@electric-sql/pglite';
+import { signIn } from '../lib/session.js';
+
+export const jpeg = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2]).toString('base64');
+export const ok = { name: 'Asha  Patil', dob: '1990-05-14', gender: 'Female', whatsapp: '9876543210', membership: 'Ann', style: 'All Rounder', size: '3XL', photo: jpeg, payment: jpeg };
+export function setup() {
+  const db = new PGlite(), files = new Map();
+  return { files, password: 'p:w', sql: async (...a) => (await db.sql(...a)).rows,
+    put: async (n, b, o) => { assert.equal(o.access, 'private'); files.set(n, b); },
+    del: async l => l.forEach(n => files.delete(n)),
+    get: async n => files.has(n) ? { statusCode: 200, stream: files.get(n) } : null };
+}
+export const ask = (q, cookie, method = 'GET') => new Request('http://x/api/players' + q, { method, headers: cookie ? { cookie } : {} });
+export const login = password => signIn(new Request('http://x/api/session', { method: 'POST', body: JSON.stringify({ password }) }), 'p:w');

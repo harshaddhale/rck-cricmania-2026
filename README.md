@@ -1,9 +1,10 @@
-# RCK CricMania 2026: player registration
+# RCK CricMania 2026: player registration and teams
 
 - `public/index.html`: the form. Payment happens outside the form; players only upload a screenshot of it.
 - `api/register.js`: saves a registration. Details go to Neon Postgres, pictures to a private Vercel Blob store.
-- `public/admin.html`: the admin page at `/admin`. Sign in with `ADMIN_PASSWORD` to view, search, download and delete players.
-- `api/players.js` and `api/session.js`: the data and sign-in behind the admin page.
+- `public/admin.html`: the admin page at `/admin`. Sign in with `ADMIN_PASSWORD` to view, search, download and delete players, and to manage teams.
+- The Teams tab of the admin page holds up to 10 teams, each with a name, logo, owner and players picked from the registrations. A player can be in one team.
+- `api/players.js`, `api/teams.js` and `api/session.js`: the data and sign-in behind the admin page.
 
 ## Put it live on Vercel
 
@@ -14,4 +15,4 @@
 
 Every push to `main` then deploys by itself. Never put passwords or player details in this repository.
 
-The database table is created on the first registration. Run the tests with `npm install && npm test`.
+The database tables are created the first time they are needed. Run the tests with `npm install && npm test`.
