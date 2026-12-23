@@ -16,17 +16,18 @@ test('only the admin can change teams', async () => {
   for (const action of [createTeam, updateTeam, changePlayers, deleteTeam]) assert.equal((await call(action, d, '?id=1', team(1), null)).status, 401);
   assert.deepEqual((await list(d)).teams, []);
 });
-test('ten teams at most, even when added at the same time', async () => {
+test('teams can be added beyond ten and deleted, and names stay unique', async () => {
   const d = setup();
-  const r = await Promise.all(Array.from({ length: 12 }, (_, i) => call(createTeam, d, '', team(i, { logo: png }))));
-  assert.equal(r.filter(x => x.ok).length, 10);
-  assert.equal(d.files.size, 10); // refused teams leave no logo behind
+  const r = await Promise.all([...Array(12).keys(), 0].map(i => call(createTeam, d, '', team(i, { logo: png }))));
+  assert.equal(r.filter(x => x.ok).length, 12);
+  assert.equal(d.files.size, 12); // the refused duplicate leaves no logo behind
   const { teams } = await list(d);
-  assert.equal(teams.length, 10);
+  assert.equal(teams.length, 12);
   assert.equal((await call(deleteTeam, d, '?id=' + teams[3].id)).status, 200);
-  assert.equal(d.files.size, 9);
-  assert.equal((await call(createTeam, d, '', team('new'))).status, 200);
-  assert.equal((await call(createTeam, d, '', team('extra'))).status, 409);
+  assert.equal((await call(deleteTeam, d, '?id=' + teams[3].id)).status, 404);
+  assert.equal(d.files.size, 11);
+  assert.equal((await call(createTeam, d, '', { ...team(0), name: teams[3].name })).status, 200);
+  assert.equal((await list(d)).teams.length, 12);
 });
 test('checks details, and edits keep, replace or remove the logo', async () => {
   const d = setup();

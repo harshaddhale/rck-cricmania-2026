@@ -131,7 +131,6 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 {
 const $ = id => document.getElementById(id);
 const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann', 'RSSK Staff'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
-const MAX_TEAMS = 10;
 let players = [], teams = [], current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
@@ -224,8 +223,7 @@ const MANY = { Batsman: 'Batsmen', Bowler: 'Bowlers', 'All Rounder': 'All Rounde
 const mix = list => STYLES.map(s => [list.filter(p => p.style === s).length, s]).filter(([n]) => n).map(([n, s]) => `${n} ${n > 1 ? MANY[s] : s}`).join(', ');
 const count = n => n === 1 ? '1 player' : n + ' players';
 function renderTeams() {
-  $('tCount').textContent = `${teams.length} of ${MAX_TEAMS} teams added`;
-  $('tAdd').disabled = teams.length >= MAX_TEAMS;
+  $('tCount').textContent = teams.length === 1 ? '1 team' : teams.length + ' teams';
   $('teams').replaceChildren(...teams.map(t => {
     const squad = players.filter(p => p.team_id === t.id).sort((a, b) => a.name.localeCompare(b.name));
     const box = el('div', 'squad', el('h3', '', count(squad.length)), el('p', '', squad.length ? mix(squad) : 'No players chosen yet.'));

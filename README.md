@@ -3,7 +3,7 @@
 - `public/index.html`: the form. Payment happens outside the form; players only upload a screenshot of it.
 - `api/register.js`: saves a registration. Details go to Neon Postgres, pictures to a private Vercel Blob store.
 - `public/admin.html`: the admin page at `/admin`. Sign in with `ADMIN_PASSWORD` to view, search, download and delete players, and to manage teams.
-- The Teams tab of the admin page holds up to 10 teams, each with a name, logo, owner and players picked from the registrations. A player can be in one team.
+- The Teams tab of the admin page holds the teams, each with a name, logo, owner and players picked from the registrations. A player can be in one team.
 - `api/players.js`, `api/teams.js` and `api/session.js`: the data and sign-in behind the admin page.
 
 ## Put it live on Vercel
