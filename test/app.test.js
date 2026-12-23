@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
 import { register } from '../lib/register.js';
-import { players } from '../lib/players.js';
+import { listPlayers, deletePlayer } from '../lib/players.js';
+import { signIn } from '../lib/session.js';
 
 const jpeg = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2]).toString('base64');
 const ok = { name: 'Asha  Patil', dob: '1990-05-14', gender: 'Female', whatsapp: '9876543210', membership: 'Ann', style: 'All Rounder', size: '3XL', photo: jpeg, payment: jpeg };
@@ -13,7 +14,8 @@ function setup() {
     del: async l => l.forEach(n => files.delete(n)),
     get: async n => files.has(n) ? { statusCode: 200, stream: files.get(n) } : null };
 }
-const ask = (q, pw) => new Request('http://x/api/players' + q, { headers: pw ? { authorization: 'Basic ' + Buffer.from('me:' + pw).toString('base64') } : {} });
+const ask = (q, cookie, method = 'GET') => new Request('http://x/api/players' + q, { method, headers: cookie ? { cookie } : {} });
+const login = password => signIn(new Request('http://x/api/session', { method: 'POST', body: JSON.stringify({ password }) }), 'p:w');
 
 test('saves, numbers, and refuses the same player twice', async () => {
   const d = setup();
@@ -41,18 +43,36 @@ test('refuses bad input', async () => {
     assert.equal((await register(bad, d)).ok, false);
   assert.equal(d.files.size, 0);
 });
-test('organiser list needs the password, escapes names and serves pictures', async () => {
+test('sign-in needs the right password and an unexpired, untampered cookie', async () => {
   const d = setup();
-  assert.equal((await players(ask('', 'p:w'), d)).status, 200); // before any registration
+  assert.equal((await login('nope')).status, 401);
+  assert.equal((await signIn(new Request('http://x', { method: 'POST', body: '{"password":""}' }), undefined)).status, 503);
+  const header = (await login('p:w')).headers.get('set-cookie');
+  assert.match(header, /HttpOnly; Secure; SameSite=Strict/);
+  const cookie = header.split(';')[0], [name, value] = cookie.split('='), [exp, mac] = value.split('.');
+  assert.equal((await listPlayers(ask('', cookie), d)).status, 200);
+  for (const bad of [undefined, name + '=', `${name}=${Number(exp) + 1}.${mac}`, `${name}=1.${mac}`])
+    assert.equal((await listPlayers(ask('', bad), d)).status, 401);
+  assert.equal((await listPlayers(ask('', cookie), { ...d, password: 'changed' })).status, 401);
+  assert.equal((await listPlayers(ask('', cookie), { ...d, password: undefined })).status, 401);
+});
+test('admin can list, download, see pictures and delete', async () => {
+  const d = setup(), cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
   await register({ ...ok, name: '=<b>Asha' }, d);
-  assert.equal((await players(ask(''), d)).status, 401);
-  assert.equal((await players(ask('', 'nope'), d)).status, 401);
-  assert.equal((await players(ask('', 'x'), { ...d, password: undefined })).status, 401);
-  const html = await (await players(ask('', 'p:w'), d)).text();
-  assert.ok(html.includes('=&#60;b&#62;Asha') && !html.includes('<b>'));
-  assert.ok((await (await players(ask('?csv', 'p:w'), d)).text()).includes(`"'=<b>Asha"`));
-  const file = [...d.files.keys()][0];
-  assert.equal((await players(ask('?file=' + file), d)).status, 401);
-  assert.equal((await players(ask('?file=' + file, 'p:w'), d)).headers.get('content-type'), 'image/jpeg');
-  assert.equal((await players(ask('?file=../x', 'p:w'), d)).status, 404);
+  await register({ ...ok, name: 'Ravi' }, d);
+  const { players } = await (await listPlayers(ask('', cookie), d)).json();
+  assert.deepEqual(players.map(p => p.regNo), ['CM26-002', 'CM26-001']);
+  assert.ok((await (await listPlayers(ask('?csv', cookie), d)).text()).includes(`"'=<b>Asha"`));
+  const q = '?file=' + players[0].photo;
+  assert.equal((await listPlayers(ask(q), d)).status, 401);
+  assert.equal((await listPlayers(ask(q, cookie), d)).headers.get('content-type'), 'image/jpeg');
+  assert.equal((await listPlayers(ask('?file=../x', cookie), d)).status, 404);
+
+  assert.equal((await deletePlayer(ask('?id=1', undefined, 'DELETE'), d)).status, 401);
+  assert.equal(d.files.size, 4);
+  for (const id of ['', '0', 'x', '1 OR 1=1', '99']) assert.equal((await deletePlayer(ask('?id=' + encodeURIComponent(id), cookie, 'DELETE'), d)).status, 404);
+  assert.equal((await deletePlayer(ask('?id=1', cookie, 'DELETE'), d)).status, 200);
+  assert.equal(d.files.size, 2);
+  assert.deepEqual((await (await listPlayers(ask('', cookie), d)).json()).players.map(p => p.name), ['Ravi']);
+  assert.equal((await register({ ...ok, name: 'New' }, d)).regNo, 'CM26-003'); // numbers are never reused
 });

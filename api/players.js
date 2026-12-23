@@ -1,8 +1,16 @@
 import { neon } from '@neondatabase/serverless';
-import { get } from '@vercel/blob';
-import { players } from '../lib/players.js';
+import { get, del } from '@vercel/blob';
+import { listPlayers, deletePlayer } from '../lib/players.js';
 
-export async function GET(request) {
-  const url = process.env.DATABASE_URL;
-  return players(request, { sql: url && neon(url), get, password: process.env.ADMIN_PASSWORD });
-}
+const run = action => async request => {
+  try {
+    const url = process.env.DATABASE_URL;
+    return await action(request, { sql: url && neon(url), get, del, password: process.env.ADMIN_PASSWORD });
+  } catch (err) {
+    console.error(err);
+    return Response.json({ message: 'Something went wrong. Please try again.' }, { status: 500 });
+  }
+};
+
+export const GET = run(listPlayers);
+export const DELETE = run(deletePlayer);

@@ -2,7 +2,8 @@
 
 - `public/index.html`: the form. Payment happens outside the form; players only upload a screenshot of it.
 - `api/register.js`: saves a registration. Details go to Neon Postgres, pictures to a private Vercel Blob store.
-- `api/players.js`: the organisers' list at `/api/players`, with an Excel download. Any username works; the password is `ADMIN_PASSWORD`.
+- `public/admin.html`: the admin page at `/admin`. Sign in with `ADMIN_PASSWORD` to view, search, download and delete players.
+- `api/players.js` and `api/session.js`: the data and sign-in behind the admin page.
 
 ## Put it live on Vercel
 

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CricMania 2026 admin</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(115deg,#34507f 0 42%,#4c638f 42%)}
+#login form{width:100%;max-width:380px;padding:32px 28px;display:grid;gap:18px}
+#login img{width:48px}#login h1{font-size:26px}#login label{font-weight:500;display:block;margin-bottom:8px}#login .btn{width:100%}
+#login a{text-align:center;font-weight:500}
+#app{display:grid;grid-template-columns:84px minmax(0,1fr);min-height:100vh}
+nav{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0;position:sticky;top:0;height:100vh}
+nav img{width:36px;margin-bottom:22px}
+nav a,nav button{display:grid;justify-items:center;gap:4px;width:100%;padding:10px 0;border:0;border-left:4px solid transparent;border-right:4px solid transparent;background:none;color:var(--soft);font-size:13px;font-weight:500;text-decoration:none}
+nav a:hover,nav button:hover{color:var(--navy)}nav .on{border-left-color:var(--navy);background:linear-gradient(90deg,var(--tint),#fff);color:var(--navy)}
+nav button{margin-top:auto}
+.page{padding:28px 32px 48px;max-width:1320px;width:100%;margin:auto}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.head h1{font-size:30px}
+.stats{display:grid;grid-template-columns:1.1fr 1fr 1fr 1.4fr;gap:18px;margin-bottom:28px}
+.stats .card{padding:20px 22px}.stats h2{font-size:16px;margin-bottom:12px}
+.total{position:relative;overflow:hidden;background:#4c638f!important;color:#fff}.total:after{content:"";position:absolute;right:-50px;bottom:-90px;width:210px;height:210px;border-radius:50%;background:#34507f}
+.total strong{display:block;font-size:60px;line-height:1}.total *{position:relative;z-index:1}
+dl{margin:0;display:grid;gap:6px}dl div{display:flex;justify-content:space-between;gap:10px}dt{color:var(--soft)}dd{margin:0;font-weight:700}
+.sizes{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:104px;text-align:center;font-size:14px}
+.sizes div{display:flex;flex-direction:column;justify-content:flex-end;height:100%}.sizes i{display:block;min-height:3px;border-radius:4px 4px 0 0;background:var(--navy)}.sizes span{color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}.tools input{flex:1 1 220px;width:auto}.tools select{flex:0 1 165px;width:auto}
+.tools .field{border-color:var(--line);height:46px}.tools input{border-color:var(--edge)}
+#list{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:56px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 60px auto;align-items:center;gap:18px;padding:14px 20px}
+.row img,.row .none{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--tint)}
+.row b{display:block;font-size:17px;font-weight:500;overflow-wrap:anywhere}.row small{font-size:14px;color:var(--soft)}
+.row .act{display:flex;gap:8px}.row .btn{min-height:44px;padding:0 14px}.bin{color:var(--red)!important}
+.msg{text-align:center;padding:44px 20px;color:var(--soft)}
+dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}dialog::backdrop{background:#16233a99}
+#view .in{padding:26px}.vh{display:flex;align-items:center;gap:14px;margin-bottom:20px}.vh div{flex:1}.vh h2{font-size:24px;overflow-wrap:anywhere}
+.x{width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.vb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.vb h3{font-size:15px;margin-bottom:8px}
+.vb a{display:block;border-radius:10px;background:var(--bg);overflow:hidden}.vb img{display:block;width:100%;height:280px;object-fit:contain}
+#facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin-bottom:22px}#facts div{display:block}#facts dt{font-size:14px}#facts dd{font-weight:500;overflow-wrap:anywhere}
+.vf{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:22px}
+#sure{width:min(420px,calc(100vw - 24px))}#sure .in{padding:26px;display:grid;gap:14px}#sure h2{font-size:22px;overflow-wrap:anywhere}#sure .vf{margin:6px 0 0;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:13px 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:500}
+@media(max-width:1080px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) auto}.row .c3,.row .c4{display:none}}
+@media(max-width:700px){#app{display:block;padding-bottom:72px}nav{position:fixed;z-index:2;inset:auto 0 0;height:66px;flex-direction:row;padding:0;border:0;border-top:1px solid var(--line);gap:0}nav img{display:none}nav button{margin:0}nav .on{border-left-color:transparent;background:var(--tint)}nav a,nav button{height:100%;align-content:center;padding:0}
+.page{padding:20px 16px 32px}.head h1{font-size:26px}.stats{gap:12px}.stats .card{padding:16px}.stats .sz{grid-column:1/-1}.stats .total{grid-column:1/-1}.tools select{flex:1 1 130px}
+.row{grid-template-columns:52px minmax(0,1fr) auto;gap:12px;padding:12px}.row img,.row .none{width:52px;height:52px}.row .c2,.row .bin{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{bottom:82px;width:max-content}}
+</style>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.7-4 3-6 6.500-6s5.800 2 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .8 3.200 2.700 3.500 5.500"/></symbol>
+<symbol id="i-form" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16"/></symbol>
+<symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</defs></svg>
+<section id="login" hidden><form class="card">
+  <img src="/favicon.svg" alt=""><h1>CricMania admin</h1>
+  <input type="text" autocomplete="username" value="admin" hidden>
+  <div><label for="pw">Password</label><input class="field" type="password" id="pw" autocomplete="current-password" required><p class="err" id="pwErr" role="alert"></p></div>
+  <button class="btn">Sign in</button><a href="/">Go to the registration form</a>
+</form></section>
+<div id="app" hidden>
+<nav><img src="/favicon.svg" alt=""><a class="on" href="/admin" aria-current="page"><svg class="i"><use href="#i-users"/></svg>Players</a><a href="/" target="_blank"><svg class="i"><use href="#i-form"/></svg>Form</a><button id="out"><svg class="i"><use href="#i-out"/></svg>Sign out</button></nav>
+<div class="page">
+  <div class="head"><h1>Registered players</h1><a class="btn" href="/api/players?csv"><svg class="i"><use href="#i-down"/></svg>Download for Excel</a></div>
+  <div class="stats">
+    <div class="card total"><h2>Total registered</h2><strong id="total">0</strong></div>
+    <div class="card"><h2>Playing style</h2><dl id="sStyle"></dl></div>
+    <div class="card mem"><h2>Membership</h2><dl id="sMem"></dl></div>
+    <div class="card sz"><h2>T-shirts needed</h2><div class="sizes" id="sSize"></div></div>
+  </div>
+  <div class="tools"><input class="field" type="search" id="q" placeholder="Search name, number or reg no" aria-label="Search players">
+    <select class="field" id="fStyle" aria-label="Playing style"><option value="">All styles</option></select>
+    <select class="field" id="fMem" aria-label="Membership"><option value="">All members</option></select>
+    <select class="field" id="fGender" aria-label="Gender"><option value="">All genders</option></select></div>
+  <div id="list" aria-live="polite"></div>
+</div></div>
+<dialog id="view" aria-labelledby="vName"><div class="in">
+  <div class="vh"><div><h2 id="vName"></h2><p id="vReg"></p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <dl id="facts"></dl>
+  <div class="vb"><div><h3>Photo</h3><a id="aPhoto" target="_blank"><img alt="Player photo"></a></div><div><h3>Payment screenshot</h3><a id="aPay" target="_blank"><img alt="Payment screenshot"></a></div></div>
+  <div class="vf"><button class="btn line bin" id="vDel"><svg class="i"><use href="#i-bin"/></svg>Delete player</button><a class="btn" id="vChat" target="_blank" rel="noopener">Message on WhatsApp</a></div>
+</div></dialog>
+<dialog id="sure" aria-labelledby="sTitle"><div class="in">
+  <h2 id="sTitle"></h2><p>This permanently removes their registration, photo and payment screenshot. It can't be undone.</p><p class="err" id="sErr" role="alert"></p>
+  <div class="vf"><button class="btn line" data-close autofocus>Keep player</button><button class="btn red" id="sGo">Delete</button></div>
+</div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann', 'RSSK Staff'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+let players = [], current;
+// Names and other answers come from the public form, so they are only ever set as text.
+const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+const pic = path => '/api/players?file=' + encodeURIComponent(path);
+for (const [id, list] of [['fStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']]]) for (const o of list) $(id).add(new Option(o, o));
+
+function show(signedIn) { $('login').hidden = signedIn; $('app').hidden = !signedIn; if (!signedIn) { players = []; document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('list').replaceChildren(); $('pw').focus(); } }
+async function load() {
+  try {
+    const r = await fetch('/api/players');
+    if (r.status === 401) return show(false);
+    if (!r.ok) throw 0;
+    players = (await r.json()).players;
+    show(true); render();
+  } catch {
+    show(true);
+    const again = el('button', 'btn', 'Try again'); again.onclick = load;
+    $('list').replaceChildren(el('div', 'card msg', el('p', '', "The players couldn't be loaded."), again));
+  }
+}
+function tally(id, key, names) {
+  $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', n), el('dd', '', String(players.filter(p => p[key] === n).length)))));
+}
+function render() {
+  $('total').textContent = players.length;
+  tally('sStyle', 'style', STYLES); tally('sMem', 'membership', MEMBERS);
+  const counts = SIZES.map(s => players.filter(p => p.size === s).length), top = Math.max(1, ...counts);
+  $('sSize').replaceChildren(...SIZES.map((s, i) => { const bar = el('i'); bar.style.height = counts[i] / top * 52 + 'px'; return el('div', '', el('b', '', String(counts[i])), bar, el('span', '', s)); }));
+  const q = $('q').value.trim().toLowerCase();
+  const found = players.filter(p => (!q || [p.name, p.whatsapp, p.regNo].some(v => v.toLowerCase().includes(q))) &&
+    (!$('fStyle').value || p.style === $('fStyle').value) && (!$('fMem').value || p.membership === $('fMem').value) && (!$('fGender').value || p.gender === $('fGender').value));
+  $('list').replaceChildren(...found.map(row));
+  if (!found.length) $('list').append(el('div', 'card msg', players.length ? 'No players match your search.' : 'No one has registered yet. Share the form to get started.'));
+}
+function row(p) {
+  const img = el('img'); img.loading = 'lazy'; img.alt = ''; img.src = pic(p.photo); img.onerror = () => img.replaceWith(el('div', 'none'));
+  const open = el('button', 'btn line', 'View'); open.setAttribute('aria-label', 'View ' + p.name); open.onclick = () => view(p);
+  const bin = el('button', 'btn line bin'); bin.innerHTML = '<svg class="i"><use href="#i-bin"/></svg>'; bin.setAttribute('aria-label', 'Delete ' + p.name); bin.onclick = () => ask(p);
+  return el('div', 'card row', img, el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.style}`)), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, bin));
+}
+function view(p) {
+  current = p;
+  $('vName').textContent = p.name; $('vReg').textContent = p.regNo;
+  const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size],
+    ['Registered', new Date(p.registered_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })]].map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v))));
+  for (const [id, path] of [['aPhoto', p.photo], ['aPay', p.payment]]) { $(id).href = pic(path); $(id).firstChild.src = pic(path); }
+  $('vChat').href = 'https://wa.me/91' + encodeURIComponent(p.whatsapp);
+  $('view').showModal();
+}
+function ask(p) { current = p; $('sTitle').textContent = `Delete ${p.name}?`; $('sErr').textContent = ''; $('sure').showModal(); }
+let timer;
+function toast(text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 5000); }
+
+$('vDel').onclick = () => ask(current);
+$('sGo').onclick = async () => {
+  const p = current;
+  $('sGo').disabled = true; $('sErr').textContent = '';
+  try {
+    const r = await fetch('/api/players?id=' + p.id, { method: 'DELETE' });
+    if (r.status === 401) return show(false);
+    const body = await r.json();
+    if (!r.ok && r.status !== 404) throw 0;
+    players = players.filter(x => x.id !== p.id);
+    $('sure').close(); if ($('view').open) $('view').close();
+    render(); toast(body.warning || body.message || `${p.name} was deleted.`);
+  } catch { $('sErr').textContent = "The player couldn't be deleted. Please try again."; } finally { $('sGo').disabled = false; }
+};
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+for (const id of ['q', 'fStyle', 'fMem', 'fGender']) $(id).addEventListener('input', render);
+$('login').firstElementChild.addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button'); b.disabled = true; $('pwErr').textContent = '';
+  try {
+    const r = await fetch('/api/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
+    if (r.ok) { $('pw').value = ''; await load(); } else $('pwErr').textContent = (await r.json()).message;
+  } catch { $('pwErr').textContent = 'Could not sign in. Check your internet connection.'; } finally { b.disabled = false; }
+});
+$('out').onclick = async () => {
+  try { if (!(await fetch('/api/session', { method: 'DELETE' })).ok) throw 0; show(false); } catch { toast("You're still signed in. Please try again."); }
+};
+load();
+}
+</script>
+</body>
+</html>
