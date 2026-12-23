@@ -29,6 +29,13 @@ test('teams can be added beyond ten and deleted, and names stay unique', async (
   assert.equal((await call(createTeam, d, '', { ...team(0), name: teams[3].name })).status, 200);
   assert.equal((await list(d)).teams.length, 12);
 });
+test('teams can be added to the table made by the first live version', async () => {
+  const d = setup();
+  await d.sql`CREATE TABLE teams (id serial PRIMARY KEY, slot int NOT NULL UNIQUE CHECK (slot BETWEEN 1 AND 10), name text NOT NULL, name_key text NOT NULL UNIQUE, owner text NOT NULL, logo text)`;
+  await d.sql`INSERT INTO teams (slot, name, name_key, owner) SELECT s, 'Old ' || s, 'old ' || s, 'Owner' FROM generate_series(1, 10) s`;
+  for (const n of [11, 12]) assert.equal((await call(createTeam, d, '', team(n))).status, 200);
+  assert.equal((await list(d)).teams.length, 12);
+});
 test('checks details, and edits keep, replace or remove the logo', async () => {
   const d = setup();
   for (const bad of [null, team(1, { name: ' ' }), team(1, { owner: '' }), team(1, { logo: 'data:image/svg+xml;base64,AAAA' }), team(1, { logo: 'data:image/png;base64,' }), team(1, { logo: 5 })])
