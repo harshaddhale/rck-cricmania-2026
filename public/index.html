@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RCK CricMania 2026 player registration</title>
+<meta name="description" content="Register as a player for RCK CricMania 2026.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#15201a;--soft:#56615a;--card:#f3f4f3;--green:#0b8418;--bright:#14b824;--mint:#e6fbe7;--dash:#8fcf98;--err:#b3261e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;background:#1c7a35 linear-gradient(105deg,#12605a,#17763f 45%,#2b9a2c) fixed}
+.app{max-width:760px;margin:auto;background:#fff;overflow:hidden}
+@media(min-width:800px){.app{margin:40px auto;border-radius:20px;box-shadow:0 24px 60px #06301880}}
+header{position:relative;overflow:hidden;background:#0d1a2b;color:#fff;height:236px}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header div{position:relative;padding:24px 24px 0;text-align:center}
+h1,h2{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,7.6vw,42px)}
+header p{margin:6px 0 0;font-size:17px;font-weight:600}
+main{padding:20px 16px 32px}
+@media(min-width:600px){main{padding:28px 28px 36px}}
+form{display:grid;gap:18px}
+.card{background:var(--card);border-radius:12px;padding:20px 16px;display:grid;gap:22px}
+@media(min-width:600px){.card{padding:24px}}
+.card h2{font-size:17px;font-weight:700;color:var(--green)}
+fieldset{border:0;padding:0;margin:0}
+legend,.q{display:block;font-weight:600;padding:0;margin:0 0 8px}
+input[type=text],input[type=tel],input[type=date]{width:100%;height:52px;padding:0 14px;font:inherit;color:inherit;background:#fff;border:1.5px solid #7d8c81;border-radius:8px;-webkit-appearance:none;appearance:none}
+input::placeholder{color:var(--soft);opacity:1}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px}
+[data-f=gender] .opts,[data-f=membership] .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-f=size] .opts{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opts span{display:grid;place-items:center;text-align:center;height:100%;min-height:54px;padding:8px;border:1.5px dashed var(--dash);border-radius:8px;background:#fff;font-size:15px;font-weight:600;line-height:1.25}
+.opts :checked+span{background:var(--green);border:1.5px solid var(--green);color:#fff}
+.two{display:grid;gap:22px}
+@media(min-width:600px){.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+.drop{position:relative;display:grid;place-items:center;text-align:center;height:180px;border:1.5px dashed var(--dash);border-radius:8px;background:#fff;overflow:hidden;color:var(--green);font-weight:700}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.drop img{width:100%;height:176px;object-fit:contain}
+.again{color:var(--soft);font-size:14px;margin:6px 0 0}
+input:focus-visible,button:focus-visible,.opts :focus-visible+span,.drop:focus-within{outline:3px solid var(--bright);outline-offset:2px}
+.err{color:var(--err);font-size:14px;font-weight:600;margin:6px 0 0}.err:empty{display:none}
+.bad input:not([type=radio]),.bad .opts span,.bad .drop{border-color:var(--err)}
+.pay{background:var(--mint);border-radius:8px;padding:14px 16px;overflow-wrap:anywhere}.pay p{margin:0}
+button{width:100%;min-height:56px;border:0;border-radius:10px;background:var(--green);color:#fff;font:700 17px Montserrat,system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.7;cursor:default}
+#done{text-align:center;padding:24px 0;outline:0}
+#done h2{font-size:30px}#done strong{display:block;font-size:46px;font-weight:800;color:var(--green);background:var(--mint);border-radius:12px;margin:20px 0;padding:14px}
+#done button{margin-top:18px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<svg viewBox="0 0 760 236" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#0b1628"/><stop offset=".6" stop-color="#27304a"/><stop offset="1" stop-color="#8a4a3c"/></linearGradient>
+<radialGradient id="g"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<pattern id="c" width="9" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#7f8da3"/><circle cx="6.500" cy="6" r="1.300" fill="#4d5b73"/></pattern></defs>
+<path fill="url(#s)" d="M0 0h760v236H0z"/><path d="M70 64V150" stroke="#33445a" stroke-width="5"/><rect x="44" y="46" width="52" height="24" rx="3" fill="#dfeaf5"/><circle cx="70" cy="58" r="60" fill="url(#g)"/><path d="M690 64V150" stroke="#33445a" stroke-width="5"/><rect x="664" y="46" width="52" height="24" rx="3" fill="#dfeaf5"/><circle cx="690" cy="58" r="60" fill="url(#g)"/>
+<path d="M0 118Q380 158 760 118V190H0z" fill="#162236"/><path d="M0 126Q380 166 760 126V190H0z" fill="url(#c)"/>
+<path d="M0 118Q380 158 760 118" fill="none" stroke="#c9d4e2" stroke-width="4"/>
+<path d="M0 182Q380 158 760 182V236H0z" fill="#1d8f2c"/><path d="M0 206Q380 182 760 206V222Q380 198 0 222z" fill="#26a537"/>
+<path d="M350 186h60l34 50H316z" fill="#d9bd84"/>
+<path d="M367 160v52M380 160v52M393 160v52" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M365 157h14M382 157h13" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<circle cx="452" cy="216" r="11" fill="#c3202f"/><path d="M446 207q8 9 2 19" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/>
+</svg>
+<div><h1>RCK CricMania 2026</h1><p>Player registration</p></div>
+</header>
+<main>
+<form id="form" novalidate>
+  <section class="card"><h2>Player details</h2>
+  <div data-f="name"><label class="q" for="name">Name</label>
+    <input type="text" id="name" autocomplete="name" maxlength="80" aria-describedby="e-name"><p class="err" id="e-name"></p></div>
+  <div data-f="dob"><label class="q" for="dob">Date of birth</label>
+    <input type="date" id="dob" min="1920-01-01" autocomplete="bday" aria-describedby="e-dob"><p class="err" id="e-dob"></p></div>
+  <fieldset data-f="gender" data-o="Male|Female"><legend>Gender</legend></fieldset>
+  <div data-f="whatsapp"><label class="q" for="whatsapp">WhatsApp number</label>
+    <input type="tel" id="whatsapp" inputmode="numeric" autocomplete="tel-national" placeholder="10 digits" maxlength="18" aria-describedby="e-whatsapp"><p class="err" id="e-whatsapp"></p></div>
+  </section>
+  <section class="card"><h2>Membership and cricket</h2>
+  <fieldset data-f="membership" data-o="Rotarian|Rotaractor|Ann|RSSK Staff"><legend>Rotary membership</legend></fieldset>
+  <fieldset data-f="style" data-o="Batsman|Bowler|All Rounder"><legend>Playing style</legend></fieldset>
+  <fieldset data-f="size" data-o="XS|S|M|L|XL|2XL|3XL"><legend>T-shirt size</legend></fieldset>
+  </section>
+  <section class="card"><h2>Photo and payment</h2>
+  <div class="pay" id="pay" hidden><p id="payText"></p></div>
+  <div class="two">
+    <div data-f="photo"><label class="q" for="photo">Your photo</label>
+      <div class="drop"><span>Choose a photo</span><img alt="Your chosen photo" hidden><input type="file" id="photo" accept="image/*" aria-describedby="e-photo"></div>
+      <p class="again" hidden>Tap the picture to change it.</p><p class="err" id="e-photo"></p></div>
+    <div data-f="payment"><label class="q" for="payment">Payment screenshot</label>
+      <div class="drop"><span>Choose the screenshot</span><img alt="Your chosen payment screenshot" hidden><input type="file" id="payment" accept="image/*" aria-describedby="e-payment"></div>
+      <p class="again" hidden>Tap the picture to change it.</p><p class="err" id="e-payment"></p></div>
+  </div>
+  </section>
+  <div><button id="send">Register</button><p class="err" id="formErr" role="alert"></p></div>
+</form>
+<section id="done" tabindex="-1" hidden>
+  <h2>You're registered</h2><strong id="regNo"></strong>
+  <p><span id="who"></span>, this is your registration number. Take a screenshot to keep it.</p>
+  <button type="button" id="another">Register another player</button>
+</section>
+</main>
+</div>
+<script>
+{
+// Fill these in to show payment details above the uploads, for example
+// { fee: '₹500', upi: 'name@bank' }. Left blank, nothing is shown.
+const PAYMENT = { fee: '', upi: '' };
+
+const $ = id => document.getElementById(id);
+const form = $('form'), send = $('send'), images = {}, reading = {};
+const box = f => form.querySelector(`[data-f=${f}]`);
+
+for (const fs of form.querySelectorAll('fieldset')) {
+  const f = fs.dataset.f;
+  fs.insertAdjacentHTML('beforeend', `<div class="opts">${fs.dataset.o.split('|').map((o, i) =>
+    `<label><input type="radio" name="${f}" id="${f}-${i}" value="${o}" aria-describedby="e-${f}"><span>${o}</span></label>`).join('')}</div><p class="err" id="e-${f}"></p>`);
+}
+const now = new Date();
+const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+$('dob').max = today;
+if (PAYMENT.fee || PAYMENT.upi) {
+  $('pay').hidden = false;
+  $('payText').textContent = 'Pay ' + (PAYMENT.fee || 'the registration fee') + (PAYMENT.upi ? ' by UPI to ' + PAYMENT.upi : '') + ', then add the screenshot below.';
+}
+
+function setError(f, msg) {
+  $('e-' + f).textContent = msg;
+  box(f).classList.toggle('bad', !!msg);
+  box(f).querySelectorAll('input').forEach(i => msg ? i.setAttribute('aria-invalid', 'true') : i.removeAttribute('aria-invalid'));
+}
+
+// Accepts a pasted +91 or leading 0 as well as the plain 10 digits.
+function phone(v) {
+  const d = v.replace(/\D/g, '');
+  return d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d[0] === '0' ? d.slice(1) : d;
+}
+
+// Phone pictures are often 5 MB or more, so shrink them before sending.
+// Vercel accepts 4.5 MB per request, so each picture stays under MAX_CHARS once encoded.
+const MAX_CHARS = 2000000;
+function shrink(file, maxW, maxH) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+    img.onload = () => {
+      const k = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let out = '';
+      for (const q of [0.85, 0.7, 0.5, 0.3]) { out = c.toDataURL('image/jpeg', q); if (out.length <= MAX_CHARS) break; }
+      out.startsWith('data:image/jpeg') && out.length <= MAX_CHARS ? resolve(out) : reject(new Error('unreadable'));
+    };
+    img.src = url;
+  });
+}
+function showImage(f, src) {
+  const b = box(f), img = b.querySelector('img');
+  if (src) img.src = src; else img.removeAttribute('src');
+  img.hidden = !src; b.querySelector('.drop span').hidden = !!src; b.querySelector('.again').hidden = !src;
+}
+for (const [f, w, h] of [['photo', 1200, 1600], ['payment', 1200, 3000]]) {
+  $(f).addEventListener('change', () => {
+    const file = $(f).files[0];
+    if (!file) return;
+    delete images[f]; showImage(f, ''); setError(f, '');
+    const job = reading[f] = shrink(file, w, h).then(src => {
+      if (reading[f] === job) { images[f] = src; showImage(f, src); }
+    }, () => {
+      if (reading[f] === job) { $(f).value = ''; setError(f, "This picture couldn't be opened. Try a JPG or PNG, or a screenshot of it."); }
+    });
+  });
+}
+form.addEventListener('input', e => {
+  const b = e.target.closest('[data-f]');
+  if (b && e.target.type !== 'file') setError(b.dataset.f, '');
+});
+
+function collect() {
+  const pick = n => form.querySelector(`[name=${n}]:checked`)?.value || '';
+  return { name: $('name').value.replace(/\s+/g, ' ').trim(), dob: $('dob').value, gender: pick('gender'), whatsapp: phone($('whatsapp').value),
+    membership: pick('membership'), style: pick('style'), size: pick('size'), photo: images.photo || '', payment: images.payment || '' };
+}
+function problems(p) {
+  return {
+    name: p.name.length < 2 && 'Enter your full name.',
+    dob: !p.dob ? 'Enter your date of birth.' : (p.dob >= today || p.dob < '1920-01-01') && 'Check the date of birth.',
+    gender: !p.gender && 'Choose one.',
+    whatsapp: !/^\d{10}$/.test(p.whatsapp) && 'Enter a 10 digit number.',
+    membership: !p.membership && 'Choose one.', style: !p.style && 'Choose one.', size: !p.size && 'Choose your size.',
+    photo: !p.photo && ($('e-photo').textContent || 'Add your photo.'),
+    payment: !p.payment && ($('e-payment').textContent || 'Add your payment screenshot.')
+  };
+}
+function save(player) {
+  return fetch('/api/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(player) }).then(r => r.json());
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (send.disabled) return;
+  send.disabled = true; $('formErr').textContent = '';
+  try {
+    await Promise.all(Object.values(reading));
+    const player = collect(), found = problems(player);
+    let first;
+    for (const f in found) { setError(f, found[f] || ''); if (found[f] && !first) first = f; }
+    if (first) { send.disabled = false; box(first).querySelector('input').focus(); box(first).scrollIntoView({ block: 'center' }); return; }
+    send.textContent = 'Registering, please wait';
+    const res = await save(player);
+    if (!res || !res.ok) { $('formErr').textContent = res?.message || 'Something went wrong. Please try again.'; return; }
+    $('regNo').textContent = res.regNo; $('who').textContent = player.name;
+    form.hidden = true; $('done').hidden = false; $('done').focus(); scrollTo(0, 0);
+  } catch (err) {
+    $('formErr').textContent = "Your registration didn't go through. Check your internet connection and tap Register again. Your answers are still here.";
+  } finally {
+    send.disabled = false; send.textContent = 'Register';
+  }
+});
+$('another').addEventListener('click', () => {
+  form.reset();
+  for (const f of ['photo', 'payment']) { delete images[f]; delete reading[f]; showImage(f, ''); }
+  $('done').hidden = true; form.hidden = false; $('name').focus(); scrollTo(0, 0);
+});
+}
+</script>
+</body>
+</html>

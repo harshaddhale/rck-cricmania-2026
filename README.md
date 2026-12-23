@@ -1,0 +1,16 @@
+# RCK CricMania 2026: player registration
+
+- `public/index.html`: the form. Fill in `PAYMENT` near the bottom to show the fee and UPI ID.
+- `api/register.js`: saves a registration. Details go to Neon Postgres, pictures to a private Vercel Blob store.
+- `api/players.js`: the organisers' list at `/api/players`, with an Excel download. Any username works; the password is `ADMIN_PASSWORD`.
+
+## Put it live on Vercel
+
+1. In Vercel, choose Add New > Project and import this repository. Keep the default settings.
+2. In the project's Storage tab, create a **Neon** Postgres database and a **Blob** store with access set to **Private** (this can't be changed later). Connect both to the project, including Production.
+3. In Settings > Environment Variables, add `ADMIN_PASSWORD` for Production, with a long password of your own.
+4. Redeploy from the Deployments tab, so that the new settings apply.
+
+Every push to `main` then deploys by itself. Never put passwords or player details in this repository.
+
+The database table is created on the first registration. Run the tests with `npm install && npm test`.
