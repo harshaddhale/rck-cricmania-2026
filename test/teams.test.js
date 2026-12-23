@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { register } from '../lib/register.js';
+import { listPlayers, deletePlayer } from '../lib/players.js';
+import { createTeam, updateTeam, changePlayers, deleteTeam } from '../lib/teams.js';
+import { ok, setup, ask, login } from './helpers.js';
+
+const png = 'data:image/png;base64,' + Buffer.from([0x89, 0x50, 0x4e, 0x47, 1]).toString('base64');
+const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
+const call = (action, d, q, body, c = cookie) => action(new Request('http://x/api/teams' + q, { method: 'POST', headers: c ? { cookie: c } : {}, body: JSON.stringify(body) }), d);
+const list = async d => (await listPlayers(ask('', cookie), d)).json();
+const team = (n, extra) => ({ name: 'Team ' + n, owner: 'Owner ' + n, ...extra });
+
+test('only the admin can change teams', async () => {
+  const d = setup();
+  for (const action of [createTeam, updateTeam, changePlayers, deleteTeam]) assert.equal((await call(action, d, '?id=1', team(1), null)).status, 401);
+  assert.deepEqual((await list(d)).teams, []);
+});
+test('ten teams at most, even when added at the same time', async () => {
+  const d = setup();
+  const r = await Promise.all(Array.from({ length: 12 }, (_, i) => call(createTeam, d, '', team(i, { logo: png }))));
+  assert.equal(r.filter(x => x.ok).length, 10);
+  assert.equal(d.files.size, 10); // refused teams leave no logo behind
+  const { teams } = await list(d);
+  assert.equal(teams.length, 10);
+  assert.equal((await call(deleteTeam, d, '?id=' + teams[3].id)).status, 200);
+  assert.equal(d.files.size, 9);
+  assert.equal((await call(createTeam, d, '', team('new'))).status, 200);
+  assert.equal((await call(createTeam, d, '', team('extra'))).status, 409);
+});
+test('checks details, and edits keep, replace or remove the logo', async () => {
+  const d = setup();
+  for (const bad of [null, team(1, { name: ' ' }), team(1, { owner: '' }), team(1, { logo: 'data:image/svg+xml;base64,AAAA' }), team(1, { logo: 'data:image/png;base64,' }), team(1, { logo: 5 })])
+    assert.equal((await call(createTeam, d, '', bad)).status, 400);
+  const { id } = await (await call(createTeam, d, '', team(1, { logo: png }))).json();
+  assert.equal((await call(createTeam, d, '', team(1, { name: 'team  1', logo: png }))).status, 409);
+  assert.equal(d.files.size, 1);
+  const logo = async () => (await list(d)).teams[0].logo;
+  const first = await logo();
+  assert.equal((await listPlayers(ask('?file=' + first, cookie), d)).headers.get('content-type'), 'image/png');
+  assert.equal((await listPlayers(ask('?file=' + first), d)).status, 401);
+  assert.equal((await call(updateTeam, d, '?id=' + id, team(2))).status, 200);
+  assert.equal(await logo(), first);
+  await call(updateTeam, d, '?id=' + id, team(2, { logo: png }));
+  assert.notEqual(await logo(), first);
+  assert.deepEqual([...d.files.keys()], [await logo()]);
+  await call(updateTeam, d, '?id=' + id, team(2, { logo: null }));
+  assert.equal(await logo(), null);
+  assert.equal(d.files.size, 0);
+  assert.equal((await call(updateTeam, d, '?id=99', team(3, { logo: png }))).status, 404);
+  assert.equal(d.files.size, 0);
+});
+test('a player can be in one team, and is freed when removed or when the team is deleted', async () => {
+  const d = setup();
+  for (const n of ['One', 'Two', 'Three']) await register({ ...ok, name: 'Player ' + n }, d);
+  for (const n of [1, 2]) await call(createTeam, d, '', team(n));
+  const squads = async () => Object.fromEntries((await list(d)).players.map(p => [p.id, p.team]));
+  const pick = async (id, add, remove = []) => (await call(changePlayers, d, '?id=' + id, { add, remove })).json();
+  assert.deepEqual(await pick(1, [1, 2]), { ok: true });
+  assert.deepEqual(await pick(1, [1, 2]), { ok: true }); // a repeated save is harmless
+  assert.match((await pick(2, [2, 3, 99])).warning, /^CM26-002, CM26-099 /);
+  assert.deepEqual(await squads(), { 1: 'Team 1', 2: 'Team 1', 3: 'Team 2' });
+  await pick(2, [], [1]); // team 2 can't remove team 1's player
+  await pick(1, [], [2]);
+  assert.deepEqual(await squads(), { 1: 'Team 1', 2: null, 3: 'Team 2' });
+  for (const bad of [null, {}, { add: ['1'], remove: [] }, { add: [1.5], remove: [] }]) assert.equal((await call(changePlayers, d, '?id=1', bad)).status, 400);
+  assert.equal((await call(changePlayers, d, '?id=99', { add: [2], remove: [] })).status, 404);
+  assert.match(await (await listPlayers(ask('?csv', cookie), d)).text(), /"Player One".*"Team 1"/);
+  assert.equal((await deletePlayer(ask('?id=1', cookie, 'DELETE'), d)).status, 200);
+  await call(deleteTeam, d, '?id=2');
+  assert.deepEqual(await squads(), { 2: null, 3: null });
+});
