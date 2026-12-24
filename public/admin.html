@@ -48,14 +48,26 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 #teams{display:grid;gap:22px}
 .team{padding:0;overflow:hidden}.th{display:flex;align-items:center;gap:14px}.th>div:last-child{flex:1}.th h2{font-size:19px;overflow-wrap:anywhere}.th p{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
 .logo{width:64px;height:64px;flex:none;border-radius:14px;border:1px solid var(--line);background:#fff;object-fit:contain;padding:4px}div.logo{display:grid;place-items:center;padding:0;background:var(--navy);color:#fff;font-weight:700;font-size:21px}
-/* Team card: the captain large on the left, the other players in small photos on the right. */
+/* Team card: the captain large on the left, the others in two rows of small photos (6 and 5) on the right. */
 .panel{position:relative;overflow:hidden;display:grid;gap:18px;padding:22px;background:#4c638f}.panel:before{content:"";position:absolute;right:-12%;top:-30%;width:62%;aspect-ratio:1;border-radius:50%;background:var(--navy)}.panel>*{position:relative}
 .panel .th,.panel .mix{background:#fff;border-radius:16px;padding:10px 18px}.panel .th h2{font-size:24px}.panel .mix{text-align:center;font-weight:500;color:var(--deep)}
-.squad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:18px;align-items:start}
-.squad ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.squad li{display:flex;flex:0 0 calc((100% - 48px)/5)}
-.mug{margin:0;flex:1;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--ink);color:#fff;text-align:center;position:relative}
-.shot{display:block;aspect-ratio:1;background:var(--tint)}.mug figcaption{flex:1;display:grid;place-items:center;padding:7px 6px;font-size:14px;line-height:1.25;font-weight:500;overflow-wrap:anywhere}
-.cap{border-radius:16px}.cap figcaption{padding:12px;font-size:23px;font-weight:700}.cap .tag{position:absolute;left:12px;top:12px;padding:3px 12px;border-radius:99px;background:var(--amber);color:var(--ink);font-size:14px;font-weight:700}
+/* --c photos fit in a row. Photos are square, name bars are 56px (captain) and 42px (others), and gaps are 12px, so this captain
+   width makes the captain exactly as tall as two rows: width + 56 = 2 * (small width + 42) + 12. */
+.squad{--c:6;display:grid;grid-template-columns:calc((2*(100% - 18px - (var(--c) - 1)*12px) + var(--c)*40px)/(var(--c) + 2)) minmax(0,1fr);gap:18px;align-items:start}
+.squad ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.squad li{flex:0 0 calc((100% - (var(--c) - 1)*12px)/var(--c) - .05px)}
+.mug{margin:0;border-radius:12px;overflow:hidden;background:var(--ink);color:#fff;text-align:center;position:relative}
+.shot{display:block;aspect-ratio:1;background:var(--tint)}.mug figcaption{height:42px;display:grid;place-items:center;padding:0 5px;font-size:13px;line-height:1.25;font-weight:500}
+.mug figcaption span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.cap{border-radius:16px}.cap figcaption{height:56px;padding:0 10px;font-size:21px;line-height:1.15;font-weight:700}
+.tag{position:absolute;z-index:1;left:12px;top:12px;padding:3px 12px;border-radius:99px;background:#fff;color:var(--ink);font-size:14px;font-weight:700}
+/* Icon player: gold frame, stars and a passing shine. */
+.gold{--gold:linear-gradient(120deg,#c98a12,#ffe08a 45%,#e2a321 70%,#ffd766);box-shadow:0 0 0 3px #ffd766,0 0 22px #ffcf4d80}.mug.gold{background:var(--gold);color:#3b2600}.gold figcaption{font-weight:700}
+.gold:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,#ffffff80 50%,transparent 58%) 0/300% 100%;animation:shine 5s ease-in-out infinite;pointer-events:none}@keyframes shine{0%,55%{background-position:100% 0}100%{background-position:0 0}}
+.ribbon{position:absolute;z-index:1;right:0;top:12px;padding:4px 12px 4px 14px;border-radius:99px 0 0 99px;background:var(--gold);color:#3b2600;font-size:14px;font-weight:700}
+.stars{position:absolute;z-index:1;left:0;right:0;bottom:56px;padding:26px 0 8px;background:linear-gradient(transparent,#1c2b40b3);color:#ffd766;font-size:22px;line-height:1;letter-spacing:5px;text-shadow:0 1px 3px #0009}
+.star{position:absolute;z-index:1;right:6px;top:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#3b2600;font-size:15px;line-height:1}
+.chip{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:99px;background:linear-gradient(120deg,#e2a321,#ffe08a);color:#3b2600;font-size:13px;font-weight:700;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.gold:after{display:none}}
 .empty{display:grid;place-content:center;justify-items:center;gap:14px;min-height:170px;padding:20px;border:2px dashed #ffffff80;border-radius:16px;color:#fff;text-align:center}.cap.empty{aspect-ratio:1}.squad>.empty:only-child{grid-column:1/-1}
 .face{width:34px;height:34px;flex:none;border-radius:50%;background:var(--tint)}#view .face{display:block;width:64px;height:64px}
 .team .act{display:flex;gap:8px;padding:16px 22px}.team .btn{min-height:44px;padding:0 14px}.team .act .btn:first-child{margin-right:auto;padding:0 24px}
@@ -63,8 +75,8 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .up{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.up .logo{width:84px;height:84px}.up label.btn{display:inline-flex;margin:0;cursor:pointer}.up .btn{min-height:44px}.up input:focus-visible+label{outline:3px solid #7ea2e0;outline-offset:2px}.sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #pick{width:min(620px,calc(100vw - 24px));height:min(820px,calc(100dvh - 24px))}#pick .in{height:100%;display:flex;flex-direction:column;padding:24px 24px 0}#pick .vh{margin-bottom:16px}#pick .vh p{color:var(--soft)}#pick .tools{margin-bottom:12px}
 #pList{flex:1;overflow:auto;margin:0 -24px;padding:4px 24px;border-top:1px solid var(--line)}
-.choice{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;border-bottom:1px solid var(--line)}.choice .btn{min-height:44px;padding:0 14px}.choice .btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:var(--ink)}
-.opt{flex:1;display:flex;align-items:center;gap:14px;padding:10px 0;cursor:pointer}.opt .face{width:44px;height:44px}.opt div{flex:1}.opt b{display:block;font-weight:500;overflow-wrap:anywhere}.opt small{color:var(--soft);font-size:14px}.opt input{width:22px;height:22px;flex:none;margin:0 2px;accent-color:var(--navy)}.opt.off{cursor:default}.opt.off b,.opt.off .face{opacity:.6}
+.choice{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;border-bottom:1px solid var(--line)}.choice .btn{min-height:44px;padding:0 14px}.choice .btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.choice .btn.ic[aria-pressed=true]{background:linear-gradient(120deg,#e2a321,#ffe08a);border-color:#e2a321;color:#3b2600}
+.opt{flex:1;display:flex;align-items:center;gap:14px;padding:10px 0;cursor:pointer}.opt .face{width:44px;height:44px}.opt div{flex:1}.opt b{display:block;font-weight:500;overflow-wrap:anywhere}.opt small{color:var(--soft);font-size:14px}.opt input{width:22px;height:22px;flex:none;margin:0 2px;accent-color:var(--navy)}.opt:has(:disabled){cursor:default}.opt:has(:disabled) b{color:var(--soft)}.opt.off b,.opt.off .face{opacity:.6}
 #pick .pf{margin:0 -24px;padding:14px 24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px}.pf p{flex:1 1 150px;font-weight:500}.pf .err{flex:1 1 100%;margin:0}
 /* Placeholders shown while the players and teams load. */
 .sk{display:block;height:14px;border-radius:7px;animation:sk 1.4s linear infinite}
@@ -76,11 +88,12 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .samples{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;margin-top:28px;color:var(--soft)}.samples p{flex:0 1 auto}.samples .btn{min-height:44px;padding:0 16px}
 .samples.on{justify-content:space-between;margin:0 0 20px;padding:12px 16px;border-radius:12px;background:#fdf0d8;color:#5f3b00}.samples.on p{flex:1 1 240px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:13px 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:500}
-@media(max-width:1080px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 76px auto}.row .c3,.row .c4{display:none}.squad li{flex-basis:calc((100% - 36px)/4)}}
+@media(max-width:1080px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 76px auto}.row .c3,.row .c4{display:none}}
+@media(max-width:960px){.squad{grid-template-columns:minmax(0,1fr)}.squad>.cap{width:44%;justify-self:center}}
 @media(max-width:700px){#app{display:block;padding-bottom:72px}nav{position:fixed;z-index:2;inset:auto 0 0;height:66px;flex-direction:row;padding:0;border:0;border-top:1px solid var(--line);gap:0}nav img{display:none}nav button{margin:0}nav .on{border-left-color:transparent;background:var(--tint)}nav a,nav button{height:100%;align-content:center;padding:0}
 .page{padding:20px 16px 32px}.head h1{font-size:26px}.stats{gap:12px}.stats .card{padding:16px}.stats .sz{grid-column:1/-1}.stats .total{grid-column:1/-1}.tools select{flex:1 1 130px}
 .row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .pay{grid-area:2/2;padding:2px 10px}.row>:first-child{grid-area:1/1/3/2}.row .act{grid-area:1/3/3/4}.row .none{width:52px;height:52px}.row .c2,.row .bin{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{bottom:82px;width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}#pick .tools{flex-wrap:nowrap}#pick .tools select{flex:0 0 128px}.pf p{flex-basis:100%}.pf .btn{flex:1}
-.panel{padding:14px;gap:14px}.panel .th{padding:10px 12px}.panel .th h2{font-size:20px}.squad{grid-template-columns:minmax(0,1fr);gap:14px}.squad>.cap{width:78%;justify-self:center}.squad ul{gap:10px}.squad li{flex-basis:calc((100% - 20px)/3)}.mug figcaption{font-size:13px}.cap figcaption{font-size:20px}.team .act{padding:14px}.team .act .btn:first-child{flex:1}.choice .opt{flex-basis:100%}.choice .btn{margin:0 0 12px 98px}}
+.panel{padding:14px;gap:14px}.panel .th{padding:10px 12px}.panel .th h2{font-size:20px}.squad{gap:14px}.squad>.cap{width:78%}.squad ul{gap:10px}.squad li{flex-basis:calc((100% - 20px)/3 - .05px)}.team .act{padding:14px}.team .act .btn:first-child{flex:1}.choice .opt{flex-basis:100%}.choice .btn{margin:0 0 12px}.choice .opt+.btn{margin-left:98px}}
 </style>
 </head>
 <body>
@@ -141,7 +154,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div class="vf"><button type="button" class="btn line" data-close>Cancel</button><button class="btn" id="eGo"></button></div>
 </form></dialog>
 <dialog id="pick" aria-labelledby="pTitle"><div class="in">
-  <div class="vh"><div><h2 id="pTitle"></h2><p>Tick the players, then make one of them captain. A player can be in one team.</p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="vh"><div><h2 id="pTitle"></h2><p>Tick the players, then choose the icon player, who also becomes captain unless you choose someone else.</p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="tools"><input class="field" type="search" id="pq" placeholder="Search players" aria-label="Search players"><select class="field" id="pStyle" aria-label="Playing style"><option value="">All styles</option></select></div>
   <div id="pList"></div>
   <div class="pf"><p class="err" id="pErr" role="alert"></p><p id="pCount" aria-live="polite"></p><button class="btn line" data-close>Cancel</button><button class="btn" id="pGo">Save team</button></div>
@@ -173,7 +186,7 @@ function skeleton() {
     el('div', 'c2', bone('', '64%')), el('div', 'c3', bone('', '76%')), el('div', 'c4', bone('', '26px')), bone('pay'), el('div', 'act', bone('b')))));
   $('tCount').replaceChildren(bone('', '70px'));
   $('teams').replaceChildren(...['58%', '44%', '66%'].map(w => el('div', 'card team', el('div', 'panel', bone('bar'),
-    el('div', 'squad', bone('shot cap'), el('ul', '', ...Array.from({ length: 10 }, () => el('li', '', bone('shot')))))), el('div', 'act', bone('b', w)))));
+    el('div', 'squad', bone('shot cap'), el('ul', '', ...Array.from({ length: 11 }, () => el('li', '', bone('shot')))))), el('div', 'act', bone('b', w)))));
 }
 function show(signedIn) { $('login').hidden = signedIn; $('app').hidden = !signedIn; if (!signedIn) { loaded = false; remember(false); players = []; teams = []; $('teams').replaceChildren(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('list').replaceChildren(); $('pw').focus(); } }
 async function load() {
@@ -236,17 +249,18 @@ async function frameNew() {
     }
   } catch (err) { console.warn('Photos will be framed on the next visit', err); } finally { framing = false; }
 }
+const isIcon = p => teams.some(t => t.icon === p.id);
 function row(p) {
   const open = el('button', 'btn line', 'View'); open.setAttribute('aria-label', 'View ' + p.name); open.onclick = () => view(p);
   const bin = el('button', 'btn line bin'); bin.innerHTML = '<svg class="i"><use href="#i-bin"/></svg>'; bin.setAttribute('aria-label', 'Delete ' + p.name); bin.onclick = () => ask(p);
-  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('span', 'pay' + (p.payment_mode === 'Cash' ? ' cash' : ''), p.payment_mode), el('div', 'act', open, bin));
+  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name, ...(isIcon(p) ? [el('span', 'chip', '★ Icon')] : [])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('span', 'pay' + (p.payment_mode === 'Cash' ? ' cash' : ''), p.payment_mode), el('div', 'act', open, bin));
 }
 function view(p) {
   current = p;
   $('vFace').replaceChildren(framed(p, 'face'));
   $('vName').textContent = p.name; $('vReg').textContent = p.regNo;
   const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Payment mode', p.payment_mode], ['Team', p.team ? p.team + (teams.some(t => t.captain === p.id) ? ' (captain)' : '') : 'Not in a team yet'],
+  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Payment mode', p.payment_mode], ['Team', p.team ? [p.team, isIcon(p) && 'icon player', teams.some(t => t.captain === p.id) && 'captain'].filter(Boolean).join(', ') : 'Not in a team yet'],
     ['Registered', new Date(p.registered_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })]].map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v))));
   $('vPay').hidden = !p.payment;
   for (const [id, path] of [['aPhoto', p.photo], ['aPay', p.payment]]) if (path) { $(id).href = pic(path); $(id).firstChild.src = pic(path); }
@@ -291,25 +305,29 @@ function badge(name, src) {
 const logoOf = t => badge(t.name, t.logo && pic(t.logo));
 const MANY = { Batsman: 'Batsmen', Bowler: 'Bowlers', 'All Rounder': 'All Rounders' };
 const mix = list => STYLES.map(s => [list.filter(p => p.style === s).length, s]).filter(([n]) => n).map(([n, s]) => `${n} ${n > 1 ? MANY[s] : s}`).join(', ');
+const SQUAD = 12; // players in a team, including the captain
+const filled = n => `${n} of ${SQUAD} players${n > SQUAD ? ` (${n - SQUAD} too many)` : ''}`;
 const count = n => n === 1 ? '1 player' : n + ' players';
 function renderTeams() {
   $('tCount').textContent = teams.length === 1 ? '1 team' : teams.length + ' teams';
   $('teams').replaceChildren(...teams.map(t => {
     const squad = players.filter(p => p.team_id === t.id).sort((a, b) => a.name.localeCompare(b.name));
-    const mug = (p, cls, ...more) => el('figure', 'mug' + cls, framed(p, 'shot'), el('figcaption', '', p.name), ...more);
+    const mug = (p, cls, ...more) => { const e = el('figure', 'mug' + cls + (p.id === t.icon ? ' gold' : ''), framed(p, 'shot'), el('figcaption', '', el('span', '', p.name)), ...more); e.title = p.name; return e; };
+    const drawn = (cls, text, label) => { const e = el('span', cls, text); e.setAttribute('role', 'img'); e.setAttribute('aria-label', label); return e; };
     const captain = squad.find(p => p.id === t.captain), others = squad.filter(p => p !== captain);
     const box = el('div', 'squad');
-    if (captain) box.append(mug(captain, ' cap', el('span', 'tag', 'Captain')));
+    box.style.setProperty('--c', Math.max(6, Math.ceil(others.length / 2))); // always two rows, however large the team
+    if (captain) box.append(mug(captain, ' cap', el('span', 'tag', 'Captain'), ...(captain.id === t.icon ? [el('span', 'ribbon', 'Icon Player'), drawn('stars', '★★★★★', 'Icon player')] : [])));
     else if (squad.length) {
-      const set = el('button', 'btn line', 'Set captain'); set.setAttribute('aria-label', 'Set captain of ' + t.name); set.onclick = () => pickFor(t);
-      box.append(el('div', 'cap empty', el('p', '', 'No captain yet'), set));
+      const set = el('button', 'btn line', 'Choose icon player'); set.setAttribute('aria-label', 'Choose icon player of ' + t.name); set.onclick = () => pickFor(t);
+      box.append(el('div', 'cap empty', el('p', '', t.icon ? 'No captain yet' : 'No icon player yet'), set));
     }
-    if (others.length) box.append(el('ul', '', ...others.map(p => el('li', '', mug(p, '')))));
+    if (others.length) box.append(el('ul', '', ...others.map(p => el('li', '', mug(p, '', ...(p.id === t.icon ? [drawn('star', '★', 'Icon player')] : []))))));
     else box.append(el('p', 'empty', captain ? 'No other players yet' : 'No players chosen yet'));
     const choose = el('button', 'btn', 'Players & captain'); choose.setAttribute('aria-label', 'Players & captain of ' + t.name); choose.onclick = () => pickFor(t);
     const icon = (id, label, cls, go) => { const b = el('button', 'btn line' + cls); b.innerHTML = `<svg class="i"><use href="#${id}"/></svg>`; b.setAttribute('aria-label', label + ' ' + t.name); b.onclick = go; return b; };
     return el('article', 'card team', el('div', 'panel', el('div', 'th', logoOf(t), el('div', '', el('h2', '', t.name), el('p', '', 'Owner: ' + t.owner))), box,
-        ...(squad.length ? [el('p', 'mix', `${count(squad.length)}: ${mix(squad)}`)] : [])),
+        ...(squad.length ? [el('p', 'mix', `${filled(squad.length)}: ${mix(squad)}`)] : [])),
       el('div', 'act', choose, icon('i-pen', 'Edit', '', () => editTeam(t)), icon('i-bin', 'Delete', ' bin', () => askTeam(t))));
   }));
   if (!teams.length) $('teams').append(el('div', 'card msg', 'No teams yet. Add your first team to start choosing players.'));
@@ -387,28 +405,34 @@ async function addSamples(b) {
   try { if (await send('POST', '/api/samples')) { toast('Sample data added.'); await load(); } } catch (err) { toast(problem(err)); } finally { b.disabled = false; }
 }
 
-let picking, leader, chosen = new Set();
+let picking, leader, icon, chosen = new Set();
 function pickFor(t) {
   picking = t; chosen = new Set(players.filter(p => p.team_id === t.id).map(p => p.id));
-  leader = t.captain;
+  leader = t.captain; icon = t.icon;
   $('pTitle').textContent = 'Players & captain of ' + t.name; $('pq').value = $('pStyle').value = ''; $('pErr').textContent = '';
   renderPick(); $('pick').showModal(); $('pList').scrollTop = 0;
 }
-function countPick() { const list = players.filter(p => chosen.has(p.id)); $('pCount').textContent = list.length ? `${count(list.length)}: ${mix(list)}. ${leader ? 'Captain: ' + players.find(p => p.id === leader)?.name : 'No captain yet'}.` : 'No players chosen'; }
+const named = id => players.find(p => p.id === id)?.name;
+const roles = () => icon && icon === leader ? `Icon player and captain: ${named(icon)}` : `${icon ? 'Icon player: ' + named(icon) : 'No icon player yet'}. ${leader ? 'Captain: ' + named(leader) : 'No captain yet'}`;
+function countPick() { const list = players.filter(p => chosen.has(p.id)); $('pCount').textContent = list.length ? `${filled(list.length)}: ${mix(list)}. ${roles()}.` : `Choose up to ${SQUAD} players.`; }
 function renderPick() {
   const q = $('pq').value.trim().toLowerCase(), elsewhere = p => p.team_id && p.team_id !== picking.id;
   // Players already in this team first, then everyone available, then players in other teams.
   const rank = p => p.team_id === picking.id ? 0 : elsewhere(p) ? 2 : 1;
   const found = players.filter(p => (!q || [p.name, p.whatsapp, p.regNo].some(v => v.toLowerCase().includes(q))) && (!$('pStyle').value || p.style === $('pStyle').value))
     .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-  const buttons = new Map(); // of the players shown, to make them captain
-  const mark = () => { for (const [id, b] of buttons) { const on = id === leader; b.hidden = !chosen.has(id); b.textContent = on ? 'Captain' : 'Make captain'; b.setAttribute('aria-pressed', on); } countPick(); };
+  const buttons = new Map(); // of the players shown, to make them icon player or captain
+  const boxes = new Map();
+  const mark = () => { for (const [id, b] of boxes) b.disabled = !chosen.has(id) && chosen.size >= SQUAD; for (const [id, [star, lead]] of buttons) { star.hidden = lead.hidden = !chosen.has(id); star.textContent = (id === icon ? '★' : '☆') + ' Icon'; star.setAttribute('aria-pressed', id === icon); lead.setAttribute('aria-pressed', id === leader); } countPick(); };
   $('pList').replaceChildren(...found.map(p => {
     const box = el('input'); box.type = 'checkbox'; box.checked = chosen.has(p.id); box.disabled = Boolean(elsewhere(p));
-    box.onchange = () => { if (box.checked) chosen.add(p.id); else { chosen.delete(p.id); if (leader === p.id) leader = null; } mark(); };
-    const lead = el('button', 'btn line'); lead.setAttribute('aria-label', `Captain: ${p.name}`); lead.onclick = () => { leader = leader === p.id ? null : p.id; mark(); };
-    buttons.set(p.id, lead);
-    return el('div', 'choice', el('label', 'opt' + (box.disabled ? ' off' : ''), box, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.style} · ${p.membership}${box.disabled ? ' · In ' + p.team : ''}`))), lead);
+    box.onchange = () => { if (box.checked) chosen.add(p.id); else { chosen.delete(p.id); if (leader === p.id) leader = null; if (icon === p.id) icon = null; } mark(); };
+    if (!box.disabled) boxes.set(p.id, box);
+    const star = el('button', 'btn line ic'); star.setAttribute('aria-label', `Icon player: ${p.name}`);
+    star.onclick = () => { if (icon === p.id) icon = null; else icon = leader = p.id; mark(); }; // icon players are captains by default
+    const lead = el('button', 'btn line', 'Captain'); lead.setAttribute('aria-label', `Captain: ${p.name}`); lead.onclick = () => { leader = leader === p.id ? null : p.id; mark(); };
+    buttons.set(p.id, [star, lead]);
+    return el('div', 'choice', el('label', 'opt' + (box.disabled ? ' off' : ''), box, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.style} · ${p.membership}${box.disabled ? ' · In ' + p.team : ''}`))), star, lead);
   }));
   if (!found.length) $('pList').append(el('div', 'msg', players.length ? 'No players match your search.' : 'No one has registered yet.'));
   mark();
@@ -419,7 +443,7 @@ $('pGo').onclick = async () => {
   $('pGo').disabled = true; $('pErr').textContent = '';
   try {
     const body = await send('PATCH', '/api/teams?id=' + picking.id, { add: [...chosen].filter(id => !had.has(id)), remove: [...had].filter(id => !chosen.has(id)),
-      captain: leader === picking.captain ? undefined : leader });
+      captain: leader === picking.captain ? undefined : leader, icon: icon === picking.icon ? undefined : icon });
     if (!body) return;
     $('pick').close(); toast(body.warning || `${picking.name} saved with ${count(chosen.size)}.`);
     await load();

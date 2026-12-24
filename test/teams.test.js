@@ -101,14 +101,53 @@ test('a team has at most one captain, who must be one of its players', async () 
   assert.deepEqual(await captains(), [null, null]);
   for (const captain of ['1', 1.5, 0, {}]) assert.equal(await save(1, { captain }), 400);
 });
+test('the icon player is kept apart from the captain, and must be in the team', async () => {
+  const d = setup();
+  for (const n of ['One', 'Two', 'Three']) await register({ ...ok, name: 'Player ' + n }, d);
+  await call(createTeam, d, '', team(1));
+  const save = async change => (await call(changePlayers, d, '?id=1', { add: [], remove: [], ...change })).status;
+  const roles = async () => { const [t] = (await list(d)).teams; return [t.icon, t.captain]; };
+  await save({ add: [1, 2], icon: 1, captain: 1 });
+  assert.deepEqual(await roles(), [1, 1]);
+  await save({ captain: 2 });
+  assert.deepEqual(await roles(), [1, 2]);
+  await save({ icon: 3 }); // not in the team
+  assert.deepEqual(await roles(), [null, 2]);
+  await save({ icon: 1 });
+  await save({ remove: [1] });
+  assert.deepEqual(await roles(), [null, 2]);
+  assert.equal(await save({ icon: '1' }), 400);
+});
 test('captains can be set on teams saved before captains were added', async () => {
   for (const first of ['list', 'save']) {
     const d = setup();
     await register(ok, d);
     await call(createTeam, d, '', team(1));
-    await d.sql`ALTER TABLE teams DROP COLUMN captain`;
+    await d.sql`ALTER TABLE teams DROP COLUMN captain, DROP COLUMN icon`;
     if (first === 'list') assert.equal((await list(d)).teams[0].captain, null);
     assert.equal((await call(changePlayers, d, '?id=1', { add: [1], remove: [], captain: 1 })).status, 200);
     assert.equal((await list(d)).teams[0].captain, 1);
   }
+});
+test('a team holds 12 players, and a larger one from before keeps its players', async () => {
+  const d = setup();
+  await register(ok, d);
+  await d.sql`INSERT INTO players (name, name_key, dob, gender, whatsapp, membership, style, size, photo, payment_mode)
+    SELECT 'P' || n, 'p' || n, '1990-01-01', 'Male', '1', 'Ann', 'Bowler', 'M', 'photos/x.jpg', 'Cash' FROM generate_series(2, 20) n`;
+  await call(createTeam, d, '', team(1));
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const save = async change => (await call(changePlayers, d, '?id=1', { add: [], remove: [], ...change })).status;
+  const size = async () => (await list(d)).players.filter(p => p.team_id === 1).length;
+  assert.equal(await save({ add: range(1, 13) }), 409);
+  assert.equal(await size(), 0);
+  assert.equal(await save({ add: range(1, 12), captain: 1 }), 200);
+  assert.equal(await save({ add: range(1, 12) }), 200); // the same players again
+  assert.equal(await save({ add: [13] }), 409);
+  assert.equal(await save({ add: [13], remove: [12] }), 200); // a swap
+  assert.equal(await size(), 12);
+  await d.sql`INSERT INTO team_players SELECT n, 1 FROM generate_series(14, 16) n`;
+  assert.equal(await save({ captain: 2 }), 200);
+  assert.equal(await save({ add: [17] }), 409);
+  assert.equal(await save({ remove: [16] }), 200);
+  assert.equal(await size(), 14);
 });

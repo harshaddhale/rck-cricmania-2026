@@ -18,8 +18,9 @@ test('samples need the admin, and can be added twice without doubling', async ()
   for (let i = 0; i < 2; i++) assert.equal((await call(addSamples, d)).status, 200);
   const { players, teams } = await list(d);
   assert.equal(players.length, 45);
-  assert.deepEqual(teams.map(t => players.filter(p => p.team_id === t.id).length), [15, 12, 8, 0]);
+  assert.deepEqual(teams.map(t => players.filter(p => p.team_id === t.id).length), [12, 10, 8, 0]);
   assert.deepEqual(teams.map(t => !!t.captain), [true, true, false, false]);
+  assert.deepEqual(teams.map(t => t.icon), [900001, 900016, null, null]);
   assert.equal(players.at(-1).regNo, 'SAMPLE-01');
   for (const f of new Set([...players.flatMap(p => [p.photo, p.payment]), ...teams.map(t => t.logo)].filter(Boolean))) assert.ok(existsSync(new URL('../public/' + f, import.meta.url)), f);
   assert.equal((await register(ok, d)).regNo, 'CM26-001'); // samples use up no real number
@@ -48,9 +49,9 @@ test('samples can be added to tables made by the first live version', async () =
   await register(ok, d);
   await call(createTeam, d, '', { name: 'Real', owner: 'Owner' });
   await d.sql`ALTER TABLE players DROP COLUMN crop, DROP COLUMN payment_mode, ALTER COLUMN payment SET NOT NULL`;
-  await d.sql`ALTER TABLE teams DROP COLUMN captain, ADD COLUMN slot int UNIQUE CHECK (slot BETWEEN 1 AND 10)`;
+  await d.sql`ALTER TABLE teams DROP COLUMN captain, DROP COLUMN icon, ADD COLUMN slot int UNIQUE CHECK (slot BETWEEN 1 AND 10)`;
   await d.sql`UPDATE teams SET slot = 1`;
   await d.sql`ALTER TABLE teams ALTER COLUMN slot SET NOT NULL`;
   assert.equal((await call(addSamples, d)).status, 200);
-  assert.deepEqual((await list(d)).teams.map(t => t.captain), [null, 900001, 900016, null, null]);
+  assert.deepEqual((await list(d)).teams.map(t => t.captain), [null, 900001, 900013, null, null]);
 });
