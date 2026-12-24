@@ -18,6 +18,7 @@ header{background:#34507f linear-gradient(115deg,#4c638f 0 46%,transparent 46%);
 #groups b{display:block;font-size:16px;font-weight:700}#groups span{display:block;font-size:14px}
 header :focus-visible{outline-color:#fff}
 main{padding:12px 16px 24px;display:grid;gap:6px}
+#misfits{margin:0;padding:0;list-style:none;display:grid;gap:6px}#misfits li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:8px 14px;border-radius:12px;background:#fdecec;color:#8f1a20;font-weight:500}#misfits .btn{min-height:40px}
 #note{font-size:15px;font-weight:500;color:var(--need);padding:0 4px}
 #list{--row:34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px;margin:0;padding:0;list-style:none}
 .team{display:grid;align-content:start;gap:4px;background:#fff;border-radius:12px;padding:6px}
@@ -33,7 +34,6 @@ main{padding:12px 16px 24px;display:grid;gap:6px}
 .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:14px;font-weight:700;color:var(--navy)}
 .tag.own{font-size:13px;padding:0 8px;border-radius:99px;background:#fff}
-.part.extra{background:var(--bg)}
 .who>div{flex:1}.left{text-align:right;font-size:13px;line-height:1.2;color:var(--soft)}.left b{display:block;font-size:20px;color:var(--navy);white-space:nowrap}
 .buy:hover{background:#ffffffb3}.pts{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}.pts.none{font-size:14px;font-weight:500;color:var(--need)}.buy:hover .pts{text-decoration:underline}
 
@@ -51,7 +51,7 @@ main{padding:12px 16px 24px;display:grid;gap:6px}
   <div class="brand"><img src="/favicon.svg" alt=""><div><h1>CricMania <span style="white-space:nowrap">2026-27</span> squads</h1><p id="sum" role="status"></p></div></div>
   <div id="groups" role="group" aria-label="Show only the teams that still need" hidden></div>
 </header>
-<main><p id="note" role="status" hidden></p><ul id="list"></ul></main>
+<main><ul id="misfits" role="status" hidden></ul><p id="note" role="status" hidden></p><ul id="list"></ul></main>
 <script src="/faces/framing.js"></script>
 <script src="/sale.js"></script>
 <script>
@@ -93,7 +93,7 @@ function free(cls) {
   return li;
 }
 function part(cls, label, status, size, people, team) {
-  const ul = el('ul', '', ...people.map(p => person(p, team)), ...Array.from({ length: cls === 'extra' ? 0 : size - people.length }, () => free(cls)));
+  const ul = el('ul', '', ...people.map(p => person(p, team)), ...Array.from({ length: size - people.length }, () => free(cls)));
   return el('section', 'part ' + cls, ...(label ? [el('h3', '', label, ...(status ? [el('span', '', status)] : []))] : []), ul);
 }
 const need = (t, g) => g.size - t.places[g.key].length;
@@ -109,11 +109,10 @@ function row(t) {
   const li = el('li', 'team', el('div', 'who', logo(t), el('div', '', el('h2', '', t.name), el('p', '', missing ? `${size - missing} of ${size} bought` : 'Squad complete')), el('p', 'left', el('b', '', number(t.left)), 'points left')),
     part('lead', '', '', 1, t.lead ? [t.lead] : [], t),
     ...data.groups.map(g => { const n = need(t, g); return part(g.key + (n ? '' : ' full'), g.label, n ? `Buy ${n} more` : '✓ Filled', g.size, t.places[g.key], t); }));
-  if (t.over.length) li.append(part('extra', 'Extra', '', t.over.length, t.over, t)); // bought, so their points must stay visible
   return li;
 }
 function message(title, text, button) {
-  $('groups').hidden = true; $('sum').textContent = ''; $('note').hidden = true;
+  $('groups').hidden = true; $('sum').textContent = ''; $('note').hidden = $('misfits').hidden = true;
   $('list').replaceChildren(el('li', 'card msg', el('h2', '', title), el('p', '', text), ...(button ? [button] : [])));
 }
 function signedOut() {
@@ -138,6 +137,12 @@ function render() {
     b.firstChild.textContent = `${g.label}: ${waiting ? `${waiting} ${waiting === 1 ? 'team needs' : 'teams need'}` : 'all filled'}`;
     b.lastChild.textContent = `${n} to buy, ${g.left < n ? 'only ' : ''}${g.left} unsold`;
   }
+  // Bought before the groups were enforced. They have no row in the card, but their points still count.
+  const misfits = teams.flatMap(t => t.over.map(p => {
+    const b = el('button', 'btn line', 'Correct this sale'); b.setAttribute('aria-label', `Correct the sale of ${p.name}`); b.onclick = () => correct(p, t);
+    return el('li', '', `${p.name} doesn't fit in ${t.name}, which already has ${groups.find(g => g.key === p.group).full}. Undo the sale, or choose another team.`, b);
+  }));
+  $('misfits').hidden = !misfits.length; $('misfits').replaceChildren(...misfits);
   const chosen = groups.find(g => g.key === only), rows = chosen ? teams.filter(t => need(t, chosen)) : teams;
   $('note').hidden = !chosen;
   $('note').textContent = !chosen ? '' : rows.length ? `Showing only the teams that still need: ${chosen.label}. Click the yellow button again to see every team.` : `Every team has filled: ${chosen.label}. Click the yellow button again to see every team.`;

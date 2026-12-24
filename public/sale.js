@@ -36,15 +36,12 @@ const Sale = (() => {
   const own = t => t.id === now.player.team?.id;
   const room = t => t.left + (own(t) ? now.player.team.points ?? 0 : 0);
 
-  /** What a team still needs in this player's group, and whether the squad can take one more player at all. */
+  /** What a team still needs in this player's group. A team that has filled it can't be chosen. */
   function status(t) {
     const { groups } = now.data, need = g => g.size - t.places[g.key].length, group = groups.find(g => g.key === now.player.group);
     if (own(t)) return { text: 'Bought this player' };
-    const bought = groups.reduce((n, g) => n + t.places[g.key].length, t.over.length);
-    if (bought >= groups.reduce((n, g) => n + g.size, 0)) return { text: 'Squad is full', full: true };
     if (need(group) > 0) return { text: `Needs ${need(group)} ${need(group) === 1 ? ONE[group.key] : MANY[group.key]}`, need: true };
-    if (group.key === 'ann' && need(groups.find(g => g.key === 'open')) > 0) return { text: 'Anns filled, open place free' };
-    return { text: `${group.label} already filled` };
+    return { text: `${group.label} already filled`, full: true };
   }
   function preview() {
     const team = chosen(), points = typed();

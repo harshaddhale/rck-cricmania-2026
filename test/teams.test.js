@@ -168,3 +168,17 @@ test('owners work on tables made before there could be two', async () => {
   assert.equal((await call(updateTeam, d, '?id=1', team(1, { owners: [{ name: 'Asha', player: 1, retain: true }] }))).status, 200);
   assert.equal((await list(d)).players[0].team, 'Team 1');
 });
+test('an owner can only be retained while the team has a place in their group', async () => {
+  const d = setup();
+  for (const n of ['One', 'Two', 'Three', 'Four']) await register({ ...ok, name: 'Player ' + n }, d); // all Anns
+  await call(createTeam, d, '', team(1));
+  const retain = async (player, name = 'Asha') => (await call(updateTeam, d, '?id=1', team(1, { owners: [{ name, player, retain: true }] }))).status;
+  for (const id of [1, 2]) await call(sellPlayer, d, '?id=' + id, { team: 1, points: 1 });
+  assert.equal(await retain(3), 200);
+  assert.equal((await call(sellPlayer, d, '?id=4', { team: 1, points: 1 })).status, 409); // the retained owner takes the third place
+  assert.equal(await retain(3, 'Renamed'), 200);
+  assert.equal(await retain(4), 200); // instead of the other owner
+  await call(updateTeam, d, '?id=1', team(1));
+  await call(sellPlayer, d, '?id=3', { team: 1, points: 1 });
+  assert.equal(await retain(4), 409);
+});

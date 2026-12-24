@@ -23,8 +23,9 @@ test('an Ann stays an Ann at any age, and 55+ is only for men', () => {
 test('players take the places of their group', () => {
   assert.deepEqual(sizes(fillPlaces(squad(3, 2, 6))), [3, 2, 6, 0]);
   assert.deepEqual(sizes(fillPlaces(squad(0, 0, 0))), [0, 0, 0, 0]);
-  assert.deepEqual(sizes(fillPlaces(squad(5, 0, 1))), [3, 0, 3, 0]); // more Anns take open places
-  assert.deepEqual(sizes(fillPlaces(squad(5, 0, 5))), [3, 0, 6, 1]);
+  assert.deepEqual(sizes(fillPlaces(squad(5, 0, 1))), [3, 0, 1, 2]); // more Anns don't take open places
+  const owner = { id: 'owner', group: 'senior', retained: true };
+  assert.equal(fillPlaces([...squad(0, 2, 0), owner]).places.senior[0], owner);
   assert.deepEqual(sizes(fillPlaces(squad(0, 3, 0))), [0, 2, 0, 1]); // a third 55+ man has no place
   assert.deepEqual(sizes(fillPlaces(squad(1, 1, 8))), [1, 1, 6, 2]);
 });
@@ -82,11 +83,29 @@ test('refuses wrong sales', async () => {
   for (const action of [sellPlayer, undoSale]) assert.equal((await action(new Request('http://x/api/x?id=2', { method: 'POST', body: '{"team":1,"points":1}' }), d)).status, 401);
   assert.deepEqual((await show(d)).teams.map(sizes), [[0, 0, 0, 0], [0, 0, 0, 0]]);
 });
-test('a team can buy 11 players, also before its icon player is chosen', async () => {
-  const { d, sell } = await market(Array.from({ length: 14 }, (_, i) => 'Player ' + i));
-  for (const id of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) assert.equal(await sell(id, 2, 1), 200);
-  assert.equal(await sell(13, 2, 1), 409);
-  assert.equal(await sell(12, 2, 2), 200); // a correction in a full team
-  assert.equal((await call(setIcon, d, '?id=2', { icon: 13 })).status, 200);
-  assert.equal(await sell(14, 2, 1), 409);
+test('a team can only buy the players it still has a place for', async () => {
+  const { d, sell, undo } = await market(Array.from({ length: 20 }, (_, i) => 'Player ' + i));
+  await d.sql`UPDATE players SET membership = 'Rotarian', gender = 'Male', dob = CASE WHEN id < 10 THEN '1950-01-01' ELSE '1995-01-01' END WHERE id > 5`;
+  // 2 to 5 are Anns, 6 to 9 are 55+ men, 10 to 20 are open. Team 2 has no icon player yet.
+  const buy = async ids => { const got = []; for (const id of ids) got.push(await sell(id, 2, 1)); return got; };
+  assert.deepEqual(await buy([2, 3, 4, 5]), [200, 200, 200, 409]);
+  assert.deepEqual(await buy([6, 7, 8]), [200, 200, 409]);
+  assert.deepEqual(await buy([10, 11, 12, 13, 14, 15, 16]), [200, 200, 200, 200, 200, 200, 409]);
+  assert.match((await (await call(sellPlayer, d, '?id=8', { team: 2, points: 1 })).json()).message, /^Team 2 already has its 2 men aged 55\+\.$/);
+  assert.equal(await sell(7, 2, 9), 200); // points can be corrected in a full team
+  assert.equal(await sell(8, 1, 1), 200);
+  assert.equal(await sell(8, 2, 1), 409); // moving a player follows the same rule
+  assert.equal((await call(setIcon, d, '?id=2', { icon: 9 })).status, 200); // the icon player takes none of these places
+  assert.deepEqual((await show(d)).teams.map(sizes), [[0, 1, 0, 0], [3, 2, 6, 0]]);
+  await undo(6);
+  assert.equal(await sell(8, 2, 1), 200);
+});
+test('players who were already in a full group stay until the sale is undone', async () => {
+  const { d, sell, undo, left } = await market(['Icon', 'One', 'Two', 'Three', 'Four']);
+  await join(d, 1, [2, 3, 4, 5]);
+  assert.deepEqual((await show(d)).teams.map(sizes)[0], [3, 0, 0, 1]);
+  assert.equal(await sell(5, 1, 700), 200); // their points still count
+  assert.deepEqual(await left(), [99300, 100000]);
+  assert.equal(await undo(5), 200);
+  assert.deepEqual((await show(d)).teams.map(sizes)[0], [3, 0, 0, 0]);
 });
