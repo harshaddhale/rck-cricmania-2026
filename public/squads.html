@@ -22,8 +22,8 @@ main{padding:12px 16px 24px;display:grid;gap:6px}
 /* Ten teams fit on a full HD screen without scrolling, five in a row. */
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px;margin:0;padding:0;list-style:none}
 .team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:5px;background:#fff;border-radius:12px;padding:8px}
-.who,.part.ann,.part.open{grid-column:1/-1}.part.senior{grid-column:span 2}
-.part.ann,.part.open,.over{order:1} /* the icon player and the two 55+ places share the first row */
+.who,.part.ann,.part.open,.part.extra{grid-column:1/-1}.part.senior{grid-column:span 2}
+.part.ann,.part.open,.part.extra{order:1} /* the icon player and the two 55+ places share the first row */
 .who{display:flex;align-items:center;gap:10px;padding:0 4px 2px}
 .logo{width:42px;height:42px;flex:none;border-radius:9px;object-fit:contain;display:grid;place-items:center;background:var(--tint);color:var(--navy);font-weight:700}
 .who h2{font-size:17px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.who p{font-size:14px;color:var(--soft)}
@@ -32,12 +32,20 @@ main{padding:12px 16px 24px;display:grid;gap:6px}
 .part ul{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px 4px;margin:2px 0 0;padding:0;list-style:none}
 .part li{text-align:center;font-size:13px;line-height:1.25}
 .face{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 1px;border-radius:50%;background:#d5dfef;color:var(--navy);font-weight:700}
-.part.open ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+.part.open ul,.part.extra ul{grid-template-columns:repeat(3,minmax(0,1fr))}
 .free .face{background:none;border:2px dashed #c08a3e}
 .name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.over{grid-column:1/-1;font-size:14px;font-weight:500;color:var(--red);padding:2px 6px}
+.part.extra{background:var(--bg)}
+.who>div{flex:1}.left{text-align:right;font-size:13px;line-height:1.2;color:var(--soft)}.left b{display:block;font-size:20px;color:var(--navy);white-space:nowrap}
+.buy{display:block;width:100%;padding:0;border:0;border-radius:8px;background:none;font-size:13px;line-height:inherit}
+.buy:hover{background:#ffffffb3}.pts{display:block;font-weight:700;color:var(--navy);text-decoration:underline transparent}.pts.none{font-weight:500;color:var(--need)}.buy:hover .pts{text-decoration-color:currentColor}
+dialog{border:0;border-radius:14px;padding:24px;color:inherit;width:min(400px,calc(100vw - 24px))}dialog::backdrop{background:#16233a99}
+dialog h2{font-size:22px;overflow-wrap:anywhere}dialog p{color:var(--soft)}dialog label{display:block;font-weight:500;margin:16px 0 6px}dialog .field{font-size:20px;font-weight:500}dialog .err{color:var(--red);margin-top:8px}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .msg{grid-column:1/-1;text-align:center;display:grid;justify-items:center;gap:12px;padding:56px 20px}.msg h2{font-size:24px}.msg p{color:var(--soft)}
 @media(max-width:600px){header{padding:14px 16px}#groups{width:100%;display:grid;gap:6px}main{padding:10px 10px 24px}}
+/* Points add a line to every player, so ten teams need tighter spacing to fit on a full HD screen. */
+@media(min-width:1101px){header{padding-block:8px}main{padding-block:6px}#list{gap:6px}.team{padding:6px;gap:4px}.part{padding:2px 6px 3px}.part h3{line-height:18px}.part ul{margin-top:0;row-gap:2px}.part li{line-height:16px}.face{width:36px;height:36px;margin-bottom:0}}
 </style>
 </head>
 <body>
@@ -45,6 +53,10 @@ main{padding:12px 16px 24px;display:grid;gap:6px}
   <div class="brand"><img src="/favicon.svg" alt=""><div><h1>CricMania 2026 squads</h1><p id="sum" role="status"></p></div></div>
   <div id="groups" role="group" aria-label="Show only the teams that still need" hidden></div>
 </header>
+<dialog id="buy" aria-labelledby="bName"><form><h2 id="bName"></h2><p id="bTeam"></p>
+  <label for="bPoints">Points the player was bought for</label><input class="field" id="bPoints" inputmode="numeric" autocomplete="off" placeholder="For example 12,500">
+  <p id="bLeft"></p><p class="err" id="bErr" role="alert"></p>
+  <div class="act"><button type="button" class="btn line" id="bNo">Cancel</button><button class="btn" id="bGo">Save</button></div></form></dialog>
 <main><p id="note" role="status" hidden></p><ul id="list"></ul></main>
 <script src="/faces/framing.js"></script>
 <script>
@@ -69,17 +81,22 @@ function face(p) {
   }
   return faces.get(p.id);
 }
-function person(p) {
+const number = n => n.toLocaleString('en-US');
+function person(p, team) {
   const name = el('span', 'name', p.name); name.title = p.name;
-  return el('li', '', face(p), name);
+  if (p === team.lead) return el('li', '', face(p), name); // the icon player isn't bought
+  const has = p.points !== null, buy = el('button', 'buy', face(p), name, el('span', 'pts' + (has ? '' : ' none'), has ? number(p.points) : 'Add points'));
+  buy.setAttribute('aria-label', `${p.name}, ${has ? number(p.points) + ' points. Change' : 'add points'}`);
+  buy.onclick = () => enter(p, team);
+  return el('li', '', buy);
 }
 function free() {
-  const li = el('li', 'free', el('span', 'face'), el('span', 'name', '\u00a0'));
+  const li = el('li', 'free', el('span', 'face'), el('span', 'name', '\u00a0'), el('span', 'pts', '\u00a0'));
   li.setAttribute('aria-hidden', 'true'); // the heading already says how many are missing
   return li;
 }
-function part(cls, label, status, size, people) {
-  const ul = el('ul', '', ...people.map(person), ...Array.from({ length: size - people.length }, free));
+function part(cls, label, status, size, people, team) {
+  const ul = el('ul', '', ...people.map(p => person(p, team)), ...Array.from({ length: cls === 'extra' ? 0 : size - people.length }, free));
   ul.style.setProperty('--n', size);
   return el('section', 'part ' + cls, el('h3', '', label, ...(status ? [el('span', '', status)] : [])), ul);
 }
@@ -93,10 +110,10 @@ function logo(t) {
 }
 function row(t) {
   const size = data.groups.reduce((n, g) => n + g.size, 0), missing = total(t);
-  const li = el('li', 'team', el('div', 'who', logo(t), el('div', '', el('h2', '', t.name), el('p', '', missing ? `${size - missing} of ${size} bought` : 'Squad complete'))),
-    part('lead', 'Icon', '', 1, t.lead ? [t.lead] : []),
-    ...data.groups.map(g => { const n = need(t, g); return part(g.key + (n ? '' : ' full'), g.label, n ? `Buy ${n} more` : '✓ Filled', g.size, t.places[g.key]); }));
-  if (t.over.length) li.append(el('p', 'over', 'No place left for ' + t.over.map(p => `${p.name} (${data.groups.find(g => g.key === p.group).label})`).join(', ')));
+  const li = el('li', 'team', el('div', 'who', logo(t), el('div', '', el('h2', '', t.name), el('p', '', missing ? `${size - missing} of ${size} bought` : 'Squad complete')), el('p', 'left', el('b', '', number(t.left)), 'points left')),
+    part('lead', 'Icon', '', 1, t.lead ? [t.lead] : [], t),
+    ...data.groups.map(g => { const n = need(t, g); return part(g.key + (n ? '' : ' full'), g.label, n ? `Buy ${n} more` : '✓ Filled', g.size, t.places[g.key], t); }));
+  if (t.over.length) li.append(part('extra', 'Extra', '', t.over.length, t.over, t)); // bought, so their points must stay visible
   return li;
 }
 function message(title, text, button) {
@@ -125,8 +142,33 @@ function render() {
   $('note').textContent = !chosen ? '' : rows.length ? `Showing only the teams that still need: ${chosen.label}. Click the yellow button again to see every team.` : `Every team has filled: ${chosen.label}. Click the yellow button again to see every team.`;
   $('list').replaceChildren(...rows.map(row));
 }
-async function load() {
-  if (loading) return;
+let buying; // the player and team in the dialog
+const typed = () => $('bPoints').value.replace(/[,\s]/g, '');
+function enter(p, team) {
+  buying = { p, room: team.left + (p.points ?? 0) };
+  $('bName').textContent = p.name; $('bTeam').textContent = team.name;
+  $('bPoints').value = p.points === null ? '' : number(p.points);
+  $('bErr').textContent = ''; preview(); $('buy').showModal(); $('bPoints').select();
+}
+function preview() {
+  const points = Number(typed());
+  $('bLeft').textContent = /^\d*$/.test(typed()) && points <= buying.room ? `Leaves the team ${number(buying.room - points)} points.` : `The team has ${number(buying.room)} points for this player.`;
+}
+$('bPoints').oninput = () => { $('bErr').textContent = ''; preview(); };
+$('bNo').onclick = () => $('buy').close();
+$('buy').firstElementChild.onsubmit = async e => {
+  e.preventDefault();
+  if (!/^\d*$/.test(typed())) return $('bErr').textContent = 'Please enter a whole number, or leave it empty.';
+  $('bGo').disabled = true; $('bErr').textContent = '';
+  try {
+    const r = await fetch('/api/squads?id=' + buying.p.id, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ points: typed() ? Number(typed()) : null }) });
+    if (!r.ok) return $('bErr').textContent = (await r.json()).message;
+    $('buy').close(); await load(true);
+  } catch { $('bErr').textContent = "The points couldn't be saved. Check your internet connection."; } finally { $('bGo').disabled = false; }
+};
+let again = false;
+async function load(now) {
+  if (loading) { again ||= now === true; return; } // an answer already on its way may be from before the change
   loading = true; clearTimeout(timer);
   try {
     const r = await fetch('/api/squads');
@@ -143,7 +185,7 @@ async function load() {
   } catch {
     if (data) { $('note').hidden = false; $('note').classList.add('late'); $('note').textContent = "This page isn't updating. Check the internet connection. It keeps trying by itself."; }
     else message("The squads couldn't be loaded", 'Check the internet connection. This page keeps trying by itself.');
-  } finally { loading = false; if (!document.hidden) timer = setTimeout(load, EVERY); }
+  } finally { loading = false; if (again) { again = false; load(); } else if (!document.hidden) timer = setTimeout(load, EVERY); }
 }
 document.addEventListener('visibilitychange', () => document.hidden ? clearTimeout(timer) : load());
 message('Loading the squads', 'This takes a moment.');

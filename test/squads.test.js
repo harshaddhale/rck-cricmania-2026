@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { register } from '../lib/register.js';
 import { createTeam, changePlayers } from '../lib/teams.js';
 import { addSamples } from '../lib/samples.js';
-import { groupOf, fillPlaces, showSquads } from '../lib/squads.js';
+import { groupOf, fillPlaces, showSquads, savePoints } from '../lib/squads.js';
 import { ok, setup, ask, login } from './helpers.js';
 
 const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
@@ -40,7 +40,7 @@ test('shows each team, without its icon player in a place, and who is left', asy
   const { teams: [team, empty], groups, samples } = await show(d);
   assert.equal(team.lead.name, 'Icon');
   assert.deepEqual(Object.values(team.places).map(l => l.map(p => p.name)), [['Ann'], ['Senior'], []]);
-  assert.deepEqual(Object.keys(team.lead).sort(), ['crop', 'group', 'id', 'name', 'photo']); // no phone number or birth date
+  assert.deepEqual(Object.keys(team.lead).sort(), ['crop', 'group', 'id', 'name', 'photo', 'points']); // no phone number or birth date
   assert.deepEqual([empty.lead, sizes(empty)], [null, [0, 0, 0, 0]]);
   assert.deepEqual(groups.map(g => [g.key, g.size, g.left]), [['ann', 3, 1], ['senior', 2, 0], ['open', 6, 1]]);
   assert.equal(samples, false);
@@ -53,4 +53,23 @@ test('the samples have one complete squad', async () => {
   const { teams, samples } = await show(d);
   assert.deepEqual(teams.map(sizes), [[3, 2, 6, 0], [2, 1, 6, 0], [3, 2, 3, 0], [0, 0, 0, 0]]);
   assert.equal(samples, true);
+});
+test('a player\'s points come off what the team has left', async () => {
+  const d = setup(), pay = async (id, points) => (await call(savePoints, d, '?id=' + id, { points })).status;
+  const left = async () => (await show(d)).teams[0].left;
+  for (const name of ['Icon', 'One', 'Two', 'Free']) await register({ ...ok, name }, d);
+  await call(createTeam, d, '', { name: 'Team', owner: 'Owner' });
+  await call(changePlayers, d, '?id=1', { add: [1, 2, 3], remove: [], captain: 1, icon: 1 });
+  await d.sql`ALTER TABLE team_players DROP COLUMN points`; // as on the live site before this version
+  assert.equal(await left(), 100000);
+  assert.deepEqual([await pay(2, 60000), await left()], [200, 40000]);
+  assert.deepEqual([await pay(3, 40001), await left()], [409, 40000]); // more than the team has
+  assert.deepEqual([await pay(3, 40000), await left()], [200, 0]);
+  assert.deepEqual([await pay(2, 50000), await left()], [200, 10000]); // a correction
+  for (const bad of [-1, 1.5, '5', undefined, 100001]) assert.equal(await pay(2, bad), 400);
+  assert.deepEqual([await pay(1, 5), await pay(4, 5), await pay(99, 5), await pay('x', 5)], [409, 404, 404, 404]);
+  assert.equal((await savePoints(new Request('http://x/api/x?id=2', { method: 'PATCH', body: '{"points":1}' }), d)).status, 401);
+  assert.deepEqual([await pay(2, null), await left()], [200, 60000]);
+  await call(changePlayers, d, '?id=1', { add: [], remove: [3] }); // points come back when a player leaves
+  assert.equal(await left(), 100000);
 });
