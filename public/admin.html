@@ -31,10 +31,9 @@ dl{margin:0;display:grid;gap:6px}dl div{display:flex;justify-content:space-betwe
 .tools{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}.tools input{flex:1 1 220px;width:auto}.tools select{flex:0 1 165px;width:auto}
 .tools .field{border-color:var(--line);height:46px}.tools input{border-color:var(--edge)}
 #list{display:grid;gap:12px}
-.row{display:grid;grid-template-columns:56px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 44px 76px auto;align-items:center;gap:18px;padding:14px 20px}
+.row{display:grid;grid-template-columns:56px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 44px auto;align-items:center;gap:18px;padding:14px 20px}
 .row .none{width:56px;height:56px;border-radius:50%;background:var(--tint)}
 .row b{display:block;font-size:17px;font-weight:500;overflow-wrap:anywhere}.row small{font-size:14px;color:var(--soft)}
-.pay{justify-self:start;padding:4px 12px;border-radius:99px;background:var(--tint);color:var(--navy);font-size:14px;font-weight:500}.pay.cash{background:#fdf0d8;color:#7a4b00}
 .row .act{display:flex;gap:8px}.row .btn{min-height:44px;padding:0 14px}.bin{color:var(--red)!important}
 .msg{text-align:center;padding:44px 20px;color:var(--soft)}
 dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}dialog::backdrop{background:#16233a99}
@@ -67,6 +66,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .stars{position:absolute;z-index:1;left:0;right:0;bottom:56px;padding:26px 0 8px;background:linear-gradient(transparent,#1c2b40b3);color:#ffd766;font-size:22px;line-height:1;letter-spacing:5px;text-shadow:0 1px 3px #0009}
 .star{position:absolute;z-index:1;right:6px;top:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#3b2600;font-size:15px;line-height:1}
 .chip{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:99px;background:linear-gradient(120deg,#e2a321,#ffe08a);color:#3b2600;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.due{background:#fdf0d8;color:#7a4b00;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.gold:after{display:none}}
 .empty{display:grid;place-content:center;justify-items:center;gap:14px;min-height:170px;padding:20px;border:2px dashed #ffffff80;border-radius:16px;color:#fff;text-align:center}.cap.empty{aspect-ratio:1}.squad>.empty:only-child{grid-column:1/-1}
 .face{width:34px;height:34px;flex:none;border-radius:50%;background:var(--tint)}#view .face{display:block;width:64px;height:64px}
@@ -83,16 +83,16 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .sk.sk.sk{background:linear-gradient(90deg,#e3e9f3 30%,#f4f7fc 50%,#e3e9f3 70%) 0/300% 100%}
 @keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
 .total .sk{width:72px;height:48px;margin:6px 0}.total .sk.sk.sk{background-image:linear-gradient(90deg,#ffffff38 30%,#ffffff70 50%,#ffffff38 70%)}dd .sk{width:24px;margin:5px 0}.sizes i.sk{border-radius:4px 4px 0 0}
-.sk.face,.row .sk.none{height:56px;border-radius:50%}.sk.face{height:34px}.sk.logo{border:0;height:64px;border-radius:14px}.sk.b{height:44px;width:74px;border-radius:10px}.sk+.sk.t{margin-top:9px}.panel .sk.bar{height:84px;border-radius:16px}.sk.shot{width:100%;height:auto;border-radius:12px}.panel .sk.sk.sk{background-image:linear-gradient(90deg,#ffffff30 30%,#ffffff5c 50%,#ffffff30 70%)}.row .sk.pay{width:62px;height:26px;padding:0;border-radius:99px}
+.sk.face,.row .sk.none{height:56px;border-radius:50%}.sk.face{height:34px}.sk.logo{border:0;height:64px;border-radius:14px}.sk.b{height:44px;width:74px;border-radius:10px}.sk+.sk.t{margin-top:9px}.panel .sk.bar{height:84px;border-radius:16px}.sk.shot{width:100%;height:auto;border-radius:12px}.panel .sk.sk.sk{background-image:linear-gradient(90deg,#ffffff30 30%,#ffffff5c 50%,#ffffff30 70%)}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
 .samples{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;margin-top:28px;color:var(--soft)}.samples p{flex:0 1 auto}.samples .btn{min-height:44px;padding:0 16px}
 .samples.on{justify-content:space-between;margin:0 0 20px;padding:12px 16px;border-radius:12px;background:#fdf0d8;color:#5f3b00}.samples.on p{flex:1 1 240px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:13px 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:500}
-@media(max-width:1080px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 76px auto}.row .c3,.row .c4{display:none}}
+@media(max-width:1080px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) auto}.row .c3,.row .c4{display:none}}
 @media(max-width:960px){.squad{grid-template-columns:minmax(0,1fr)}.squad>.cap{width:44%;justify-self:center}}
 @media(max-width:700px){#app{display:block;padding-bottom:72px}nav{position:fixed;z-index:2;inset:auto 0 0;height:66px;flex-direction:row;padding:0;border:0;border-top:1px solid var(--line);gap:0}nav img{display:none}nav button{margin:0}nav .on{border-left-color:transparent;background:var(--tint)}nav a,nav button{height:100%;align-content:center;padding:0}
 .page{padding:20px 16px 32px}.head h1{font-size:26px}.stats{gap:12px}.stats .card{padding:16px}.stats .sz{grid-column:1/-1}.stats .total{grid-column:1/-1}.tools select{flex:1 1 130px}
-.row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .pay{grid-area:2/2;padding:2px 10px}.row>:first-child{grid-area:1/1/3/2}.row .act{grid-area:1/3/3/4}.row .none{width:52px;height:52px}.row .c2,.row .bin{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{bottom:82px;width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}.pf p{flex-basis:100%}.pf .btn{flex:1}
+.row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .none{width:52px;height:52px}.row .c2,.row .bin{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{bottom:82px;width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}.pf p{flex-basis:100%}.pf .btn{flex:1}
 .panel{padding:14px;gap:14px}.panel .th{padding:10px 12px}.panel .th h2{font-size:20px}.squad{gap:14px}.squad>.cap{width:78%}.squad ul{gap:10px}.squad li{flex-basis:calc((100% - 20px)/3 - .05px)}.team .act{padding:14px}.team .act .btn:first-child{flex:1}}
 </style>
 </head>
@@ -133,14 +133,13 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div class="tools"><input class="field" type="search" id="q" placeholder="Search name, number or reg no" aria-label="Search players">
     <select class="field" id="fStyle" aria-label="Playing style"><option value="">All styles</option></select>
     <select class="field" id="fMem" aria-label="Membership"><option value="">All members</option></select>
-    <select class="field" id="fGender" aria-label="Gender"><option value="">All genders</option></select>
-    <select class="field" id="fPay" aria-label="Payment mode"><option value="">All payments</option></select></div>
+    <select class="field" id="fGender" aria-label="Gender"><option value="">All genders</option></select></div>
   <div id="list" aria-live="polite"></div>
 </div></div>
 <dialog id="view" aria-labelledby="vName"><div class="in">
   <div class="vh"><span id="vFace"></span><div><h2 id="vName"></h2><p id="vReg"></p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
   <dl id="facts"></dl>
-  <div class="vb"><div><h3>Photo</h3><a id="aPhoto" target="_blank"><img alt="Player photo"></a></div><div id="vPay"><h3>Payment screenshot</h3><a id="aPay" target="_blank"><img alt="Payment screenshot"></a></div></div>
+  <div class="vb"><div><h3>Photo</h3><a id="aPhoto" target="_blank"><img alt="Player photo"></a></div><div><h3>Payment screenshot</h3><p id="noPay">Not uploaded</p><a id="aPay" target="_blank"><img alt="Payment screenshot"></a></div></div>
   <div class="vf"><button class="btn line bin" id="vDel"><svg class="i"><use href="#i-bin"/></svg>Delete player</button><a class="btn" id="vChat" target="_blank" rel="noopener">Message on WhatsApp</a></div>
 </div></dialog>
 <dialog id="sure" aria-labelledby="sTitle"><div class="in">
@@ -179,7 +178,7 @@ let retainPoints = 0, players = [], teams = [], loaded = false, current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const pic = path => path.startsWith('samples/') ? '/' + path : '/api/players?file=' + encodeURIComponent(path);
-for (const [id, list] of [['fStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']], ['fPay', ['Online', 'Cash']]]) for (const o of list) $(id).add(new Option(o, o));
+for (const [id, list] of [['fStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']]]) for (const o of list) $(id).add(new Option(o, o));
 
 // The sign-in cookie can't be read here, so this only notes whether to expect the dashboard or the sign-in page.
 const HINT = 'cricmania-admin';
@@ -193,7 +192,7 @@ function skeleton() {
   for (const [id, names] of [['sStyle', STYLES], ['sMem', MEMBERS]]) $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', n), el('dd', '', bone()))));
   $('sSize').replaceChildren(...SIZES.map((s, i) => { const bar = el('i', 'sk'); bar.style.height = [22, 34, 48, 52, 40, 28, 18][i] + 'px'; return el('div', '', bar, el('span', '', s)); }));
   $('list').replaceChildren(...['46%', '62%', '38%', '54%', '48%', '58%'].map(w => el('div', 'card row', bone('none'), el('div', '', bone('', w), bone('t', '70%')),
-    el('div', 'c2', bone('', '64%')), el('div', 'c3', bone('', '76%')), el('div', 'c4', bone('', '26px')), bone('pay'), el('div', 'act', bone('b')))));
+    el('div', 'c2', bone('', '64%')), el('div', 'c3', bone('', '76%')), el('div', 'c4', bone('', '26px')), el('div', 'act', bone('b')))));
   $('tCount').replaceChildren(bone('', '70px'));
   $('teams').replaceChildren(...['58%', '44%', '66%'].map(w => el('div', 'card team', el('div', 'panel', bone('bar'),
     el('div', 'squad', bone('shot cap'), el('ul', '', ...Array.from({ length: 11 }, () => el('li', '', bone('shot')))))), el('div', 'act', bone('b', w)))));
@@ -227,8 +226,7 @@ function render() {
   $('sSize').replaceChildren(...SIZES.map((s, i) => { const bar = el('i'); bar.style.height = counts[i] / top * 52 + 'px'; return el('div', '', el('b', '', String(counts[i])), bar, el('span', '', s)); }));
   const q = $('q').value.trim().toLowerCase();
   const found = players.filter(p => (!q || [p.name, p.whatsapp, p.regNo].some(v => v.toLowerCase().includes(q))) &&
-    (!$('fStyle').value || p.style === $('fStyle').value) && (!$('fMem').value || p.membership === $('fMem').value) && (!$('fGender').value || p.gender === $('fGender').value) &&
-    (!$('fPay').value || p.payment_mode === $('fPay').value));
+    (!$('fStyle').value || p.style === $('fStyle').value) && (!$('fMem').value || p.membership === $('fMem').value) && (!$('fGender').value || p.gender === $('fGender').value));
   $('list').replaceChildren(...found.map(row));
   if (!found.length) $('list').append(el('div', 'card msg', players.length ? 'No players match your search.' : 'No one has registered yet. Share the form to get started.'));
 }
@@ -263,16 +261,16 @@ const isIcon = p => teams.some(t => t.icon === p.id);
 function row(p) {
   const open = el('button', 'btn line', 'View'); open.setAttribute('aria-label', 'View ' + p.name); open.onclick = () => view(p);
   const bin = el('button', 'btn line bin'); bin.innerHTML = '<svg class="i"><use href="#i-bin"/></svg>'; bin.setAttribute('aria-label', 'Delete ' + p.name); bin.onclick = () => ask(p);
-  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name, ...(isIcon(p) ? [el('span', 'chip', '★ Icon')] : [])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('span', 'pay' + (p.payment_mode === 'Cash' ? ' cash' : ''), p.payment_mode), el('div', 'act', open, bin));
+  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name, ...(isIcon(p) ? [el('span', 'chip', '★ Icon')] : []), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, bin));
 }
 function view(p) {
   current = p;
   $('vFace').replaceChildren(framed(p, 'face'));
   $('vName').textContent = p.name; $('vReg').textContent = p.regNo;
   const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Payment mode', p.payment_mode], ['Team', p.team ? [p.team, isIcon(p) && 'icon player', teams.some(t => t.captain === p.id) && 'captain'].filter(Boolean).join(', ') : 'Not in a team yet'],
+  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Team', p.team ? [p.team, isIcon(p) && 'icon player', teams.some(t => t.captain === p.id) && 'captain'].filter(Boolean).join(', ') : 'Not in a team yet'],
     ['Registered', new Date(p.registered_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })]].map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v))));
-  $('vPay').hidden = !p.payment;
+  $('noPay').hidden = !!p.payment; $('aPay').hidden = !p.payment;
   for (const [id, path] of [['aPhoto', p.photo], ['aPay', p.payment]]) if (path) { $(id).href = pic(path); $(id).firstChild.src = pic(path); }
   $('vChat').href = 'https://wa.me/91' + encodeURIComponent(p.whatsapp);
   $('view').showModal();
@@ -484,7 +482,7 @@ function tab() {
 }
 addEventListener('hashchange', tab); tab();
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if ((e.target === d && !['edit', 'pick'].includes(d.id)) || e.target.closest('[data-close]')) d.close(); }); // a stray click must not lose edits
-for (const id of ['q', 'fStyle', 'fMem', 'fGender', 'fPay']) $(id).addEventListener('input', render);
+for (const id of ['q', 'fStyle', 'fMem', 'fGender']) $(id).addEventListener('input', render);
 $('login').firstElementChild.addEventListener('submit', async e => {
   e.preventDefault();
   const b = e.target.querySelector('button'); b.disabled = true; $('pwErr').textContent = '';

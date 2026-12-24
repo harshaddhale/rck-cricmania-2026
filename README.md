@@ -1,6 +1,6 @@
 # RCK CricMania 2026-27: player registration and teams
 
-- `public/index.html`: the form. Payment happens outside the form. Players choose Online, and upload a screenshot of it, or Cash.
+- `public/index.html`: the form. Payment happens outside the form; players upload a screenshot of it.
 - `public/faces/`: finds the face in a photo, in the browser, so that lists and cards show the face and torso. The stored photo isn't changed.
 - `api/register.js`: saves a registration. Details go to Neon Postgres, pictures to a private Vercel Blob store.
 - `public/admin.html`: the admin page at `/admin`. Sign in with `ADMIN_PASSWORD` to view, search, download and delete players, and to manage teams.
