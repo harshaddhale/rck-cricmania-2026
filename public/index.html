@@ -88,7 +88,7 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
 <g transform="translate(905 128) rotate(38)"><rect x="-9" y="-128" width="18" height="70" rx="8" fill="#1c2b40"/><path d="M-9-108h18M-9-92h18M-9-76h18" stroke="#5f7bb0" stroke-width="3"/><path d="M-9-62h18l15 22V92q0 16-24 16T-24 92V-40z" fill="#f0cd92"/><path d="M0-40V106" stroke="#d9ae69" stroke-width="5"/><path d="M-24-6h48v34h-48z" fill="#f5a623"/></g>
 <g transform="translate(800 172)"><circle r="40" fill="#d5333c"/><path d="M-14-37Q18 0-14 37" fill="none" stroke="#fff" stroke-width="3"/><path d="M-22-33Q10 0-22 33M-6-39Q27 0-6 39" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 6"/></g>
 </svg>
-<div><h1>RCK CricMania 2026</h1><p>Register as a player. Keep your photo and payment screenshot ready.</p></div>
+<div><h1>RCK CricMania 2026</h1><p>Register as a player. Keep your photo ready, and your payment screenshot if you paid online.</p></div>
 </section>
 <form id="form" novalidate>
 <div class="main">
@@ -103,9 +103,11 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
   <fieldset data-f="style" data-o="Batsman|Bowler|All Rounder" data-i="bat|ball|both"><legend>Playing style</legend></fieldset>
   <fieldset data-f="size" data-o="XS|S|M|L|XL|2XL|3XL"><legend>T-shirt size</legend></fieldset>
 </div></section>
-<section class="card"><h2>Uploads</h2><div class="grid two">
+<section class="card"><h2>Photo and payment</h2><div class="grid two">
   <div data-f="photo"><label class="q" for="photo">Your photo</label><div class="drop"><span><svg class="i"><use href="#i-cam"/></svg>Choose a photo</span><img alt="Your chosen photo" hidden><input type="file" id="photo" accept="image/*" aria-describedby="e-photo"></div><p class="again" hidden>Tap the picture to change it.</p><p class="err" id="e-photo"></p></div>
-  <div data-f="payment"><label class="q" for="payment">Payment screenshot</label><div class="drop"><span><svg class="i"><use href="#i-bill"/></svg>Choose the screenshot</span><img alt="Your chosen payment screenshot" hidden><input type="file" id="payment" accept="image/*" aria-describedby="e-payment"></div><p class="again" hidden>Tap the picture to change it.</p><p class="err" id="e-payment"></p></div>
+  <div class="grid" style="align-content:start"><fieldset data-f="paymentMode" data-o="Online|Cash"><legend>Payment mode</legend></fieldset>
+  <p id="cash" style="margin-top:-8px" hidden>No screenshot is needed for cash.</p>
+  <div data-f="payment" hidden><label class="q" for="payment">Payment screenshot</label><div class="drop"><span><svg class="i"><use href="#i-bill"/></svg>Choose the screenshot</span><img alt="Your chosen payment screenshot" hidden><input type="file" id="payment" accept="image/*" aria-describedby="e-payment"></div><p class="again" hidden>Tap the picture to change it.</p><p class="err" id="e-payment"></p></div></div>
 </div></section>
 </div>
 <aside class="card">
@@ -197,7 +199,8 @@ function collect() {
   const pick = n => form.querySelector(`[name=${n}]:checked`)?.value || '';
   const dob = [$('yy').value, $('mm').value, $('dd').value];
   return { name: $('name').value.replace(/\s+/g, ' ').trim(), dob: dob.every(Boolean) ? dob.join('-') : '', gender: pick('gender'), whatsapp: phone($('whatsapp').value),
-    membership: pick('membership'), style: pick('style'), size: pick('size'), photo: images.photo || '', payment: images.payment || '' };
+    membership: pick('membership'), style: pick('style'), size: pick('size'), photo: images.photo || '',
+    paymentMode: pick('paymentMode'), payment: pick('paymentMode') === 'Online' && images.payment || '' };
 }
 function realDate(s) { const d = new Date(s + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; }
 function problems(p) {
@@ -207,20 +210,22 @@ function problems(p) {
     whatsapp: !/^\d{10}$/.test(p.whatsapp) && 'Enter a 10 digit number.',
     gender: !p.gender && 'Choose one.', membership: !p.membership && 'Choose one.', style: !p.style && 'Choose one.', size: !p.size && 'Choose your size.',
     photo: !p.photo && ($('e-photo').textContent || 'Add your photo.'),
-    payment: !p.payment && ($('e-payment').textContent || 'Add your payment screenshot.')
+    paymentMode: !p.paymentMode && 'Choose how you are paying.',
+    ...p.paymentMode === 'Online' && { payment: !p.payment && ($('e-payment').textContent || 'Add your payment screenshot.') }
   };
 }
 
 // The player card and progress bar beside the form.
 function refresh() {
-  const p = collect(), left = Object.values(problems(p)).filter(Boolean).length;
+  const p = collect(), checks = Object.values(problems(p)), total = checks.length, done = checks.filter(c => !c).length;
+  box('payment').hidden = p.paymentMode !== 'Online'; $('cash').hidden = p.paymentMode !== 'Cash';
   $('pName').textContent = p.name || 'Your player card';
   $('pSub').textContent = p.style || 'Fills in as you go';
   $('pTags').replaceChildren(...[p.membership, p.size && 'T-shirt ' + p.size].filter(Boolean).map(t => Object.assign(document.createElement('span'), { textContent: t })));
   if (p.photo) $('pImg').src = p.photo;
   $('pImg').hidden = !p.photo; $('pIcon').toggleAttribute('hidden', !!p.photo);
-  $('bar').style.width = (9 - left) / 9 * 100 + '%';
-  $('count').textContent = left ? `${9 - left} of 9 completed` : 'All set. You can register now.';
+  $('bar').style.width = done / total * 100 + '%';
+  $('count').textContent = done < total ? `${done} of ${total} completed` : 'All set. You can register now.';
 }
 
 // Phones sometimes reload the page while a photo is being picked, so keep typed answers until then.

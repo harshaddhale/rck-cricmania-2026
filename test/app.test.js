@@ -27,9 +27,34 @@ test('a failed upload saves nothing', async () => {
 test('refuses bad input', async () => {
   const d = setup();
   for (const bad of [null, 'x', { ...ok, name: 'A' }, { ...ok, dob: '2020-02-31' }, { ...ok, dob: '2999-01-01' }, { ...ok, whatsapp: '123' },
-    { ...ok, size: '9XL' }, { ...ok, gender: '' }, { ...ok, photo: 'data:image/svg+xml;base64,AAAA' }, { ...ok, payment: '' }])
+    { ...ok, size: '9XL' }, { ...ok, gender: '' }, { ...ok, photo: 'data:image/svg+xml;base64,AAAA' }, { ...ok, payment: '' }, { ...ok, paymentMode: '' }, { ...ok, paymentMode: 'Card' }])
     assert.equal((await register(bad, d)).ok, false);
   assert.equal(d.files.size, 0);
+});
+test('cash needs no screenshot, and shows in the list and download', async () => {
+  const d = setup(), cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
+  assert.equal((await register({ ...ok, paymentMode: 'Cash' }, d)).ok, true); // a leftover screenshot is ignored
+  assert.equal((await register({ ...ok, name: 'Ravi', paymentMode: 'Cash', payment: '' }, d)).ok, true);
+  const { paymentMode, ...older } = ok;
+  assert.equal((await register({ ...older, name: 'Older form' }, d)).ok, true);
+  assert.equal(d.files.size, 4);
+  const { players } = await (await listPlayers(ask('', cookie), d)).json();
+  assert.deepEqual(players.map(p => [p.payment_mode, !!p.payment]), [['Online', true], ['Cash', false], ['Cash', false]]);
+  assert.match(await (await listPlayers(ask('?csv', cookie), d)).text(), /"Ravi".*"Cash"/);
+  assert.equal((await deletePlayer(ask('?id=1', cookie, 'DELETE'), d)).status, 200);
+  assert.equal(d.files.size, 3);
+});
+test('players saved before cash was offered show as Online', async () => {
+  for (const first of ['list', 'register']) {
+    const d = setup(), cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
+    await register(ok, d);
+    await d.sql`ALTER TABLE players DROP COLUMN payment_mode, ALTER COLUMN payment SET NOT NULL`;
+    if (first === 'list') await listPlayers(ask('', cookie), d);
+    assert.equal((await register({ ...ok, name: 'Ravi', paymentMode: 'Cash' }, d)).regNo.slice(0, 5), 'CM26-');
+    const { players } = await (await listPlayers(ask('', cookie), d)).json();
+    assert.deepEqual(players.map(p => p.payment_mode), ['Cash', 'Online']);
+    assert.equal(d.files.size, 3);
+  }
 });
 test('sign-in needs the right password and an unexpired, untampered cookie', async () => {
   const d = setup();
