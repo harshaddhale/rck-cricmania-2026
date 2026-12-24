@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { register } from '../lib/register.js';
 import { listPlayers, deletePlayer } from '../lib/players.js';
 import { createTeam, updateTeam, setIcon, deleteTeam } from '../lib/teams.js';
-import { sellPlayer } from '../lib/squads.js';
+import { sellPlayer, undoSale, showSquads } from '../lib/squads.js';
 import { ok, setup, ask, join, login } from './helpers.js';
 
 const png = 'data:image/png;base64,' + Buffer.from([0x89, 0x50, 0x4e, 0x47, 1]).toString('base64');
 const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
 const call = (action, d, q, body, c = cookie) => action(new Request('http://x/api/teams' + q, { method: 'POST', headers: c ? { cookie: c } : {}, body: JSON.stringify(body) }), d);
 const list = async d => (await listPlayers(ask('', cookie), d)).json();
-const team = (n, extra) => ({ name: 'Team ' + n, owner: 'Owner ' + n, ...extra });
+const team = (n, extra) => ({ name: 'Team ' + n, owners: [{ name: 'Owner ' + n }], ...extra });
 
 test('only the admin can change teams', async () => {
   const d = setup();
@@ -39,7 +39,7 @@ test('teams can be added to the table made by the first live version', async () 
 });
 test('checks details, and edits keep, replace or remove the logo', async () => {
   const d = setup();
-  for (const bad of [null, team(1, { name: ' ' }), team(1, { owner: '' }), team(1, { logo: 'data:image/svg+xml;base64,AAAA' }), team(1, { logo: 'data:image/png;base64,' }), team(1, { logo: 5 })])
+  for (const bad of [null, team(1, { name: ' ' }), team(1, { owners: [] }), team(1, { logo: 'data:image/svg+xml;base64,AAAA' }), team(1, { logo: 'data:image/png;base64,' }), team(1, { logo: 5 })])
     assert.equal((await call(createTeam, d, '', bad)).status, 400);
   const { id } = await (await call(createTeam, d, '', team(1, { logo: png }))).json();
   assert.equal((await call(createTeam, d, '', team(1, { name: 'team  1', logo: png }))).status, 409);
@@ -116,4 +116,55 @@ test('a full team from before keeps its players, and only changes who the icon p
   assert.equal(await save(1), 200);
   assert.equal(await save(13), 200); // a swap
   assert.equal((await list(d)).players.filter(p => p.team_id === 1).length, 12);
+});
+test('a team has one or two owners, and can retain one who is a player for 5,000 points', async () => {
+  const d = setup();
+  for (const n of ['One', 'Two', 'Three', 'Four']) await register({ ...ok, name: 'Player ' + n }, d);
+  const owners = (...list) => ({ owners: list.map(([name, player, retain]) => ({ name, player, retain })) });
+  const save = async (id, list, n = id) => (await call(updateTeam, d, '?id=' + id, team(n, owners(...list)))).status;
+  const squads = async () => (await (await showSquads(ask('', cookie), d)).json()).teams.map(t => [t.left, ...Object.values(t.places).flat().map(p => [p.id, p.retained])]);
+  assert.equal((await call(createTeam, d, '', team(1, owners(['Asha', 1, true], ['Ravi', null, false])))).status, 200);
+  assert.equal((await call(createTeam, d, '', team(2))).status, 200);
+  assert.deepEqual((await list(d)).teams[0].owners, [{ name: 'Asha', player: 1, retained: true }, { name: 'Ravi', player: null, retained: false }]);
+  assert.deepEqual(await squads(), [[95000, [1, true]], [100000]]);
+  assert.equal(await save(1, [['Asha', 1, true], ['Ravi', 2, true]]), 400); // only one
+  assert.equal(await save(1, [['Asha', 1, false], ['Ravi', 2, true]]), 200); // the other one instead
+  assert.deepEqual(await squads(), [[95000, [2, true]], [100000]]);
+  for (let i = 0; i < 2; i++) assert.equal(await save(1, [['Asha', 1, true], ['Ravi', 2, false]]), 200); // a repeated save is harmless
+  assert.deepEqual(await squads(), [[95000, [1, true]], [100000]]);
+  // A retained owner can't be sold, freed as a sale, or retained by another team.
+  assert.deepEqual([(await call(sellPlayer, d, '?id=1', { team: 2, points: 9 })).status, (await call(undoSale, d, '?id=1')).status, await save(2, [['Asha', 1, true]])], [409, 404, 409]);
+  assert.equal(await save(1, [['Ravi', 2, false]]), 200); // neither is retained now
+  assert.deepEqual(await squads(), [[100000], [100000]]);
+  await call(sellPlayer, d, '?id=2', { team: 2, points: 700 }); // so another team can buy the owner
+  assert.equal(await save(1, [['Ravi', 2, false]]), 200);
+  await call(sellPlayer, d, '?id=3', { team: 1, points: 95001 });
+  assert.equal(await save(1, [['Four', 4, true]]), 409); // 4,999 points left
+  assert.equal(await save(1, [['Three', 3, true]]), 409); // bought in the auction
+  await call(setIcon, d, '?id=2', { icon: 4 });
+  assert.equal(await save(2, [['Four', 4, true]]), 409); // the icon player is free already
+  assert.equal(await save(2, [['Four', 4, false]]), 200);
+  for (const bad of [[], [['A', null, true]], [['Asha', 1], ['Ravi', 1]], [['Asha', '1']], [['Asha'], ['Ravi'], ['Tara']], [['Asha'], ['']]]) assert.equal(await save(2, bad), 400, JSON.stringify(bad));
+  assert.equal(await save(2, [['Asha', 99]]), 409);
+  assert.deepEqual(await squads(), [[4999, [3, false]], [99300, [2, false]]]);
+});
+test('a retained owner who becomes the icon player costs nothing', async () => {
+  const d = setup();
+  await register(ok, d);
+  await call(createTeam, d, '', team(1, { owners: [{ name: 'Asha', player: 1, retain: true }] }));
+  assert.equal((await call(setIcon, d, '?id=1', { icon: 1 })).status, 200);
+  const { teams: [t] } = await (await showSquads(ask('', cookie), d)).json();
+  assert.deepEqual([t.left, t.lead.id, t.places.ann], [100000, 1, []]);
+  assert.equal((await list(d)).teams[0].owners[0].retained, false);
+  await deletePlayer(ask('?id=1', cookie, 'DELETE'), d);
+  assert.deepEqual((await list(d)).teams[0].owners, [{ name: 'Asha', player: null, retained: false }]);
+});
+test('owners work on tables made before there could be two', async () => {
+  const d = setup();
+  await register(ok, d);
+  await call(createTeam, d, '', team(1));
+  await d.sql`ALTER TABLE teams DROP COLUMN owner2, DROP COLUMN owner_player, DROP COLUMN owner2_player`;
+  await d.sql`ALTER TABLE team_players DROP COLUMN retained`;
+  assert.equal((await call(updateTeam, d, '?id=1', team(1, { owners: [{ name: 'Asha', player: 1, retain: true }] }))).status, 200);
+  assert.equal((await list(d)).players[0].team, 'Team 1');
 });

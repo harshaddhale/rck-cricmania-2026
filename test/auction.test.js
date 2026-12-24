@@ -15,7 +15,7 @@ const show = async d => (await showAuction(ask('', cookie), d)).json();
 async function pool(n) {
   const d = setup();
   for (let i = 1; i <= n; i++) await register({ ...ok, name: 'Player ' + i }, d);
-  await call(createTeam, d, '', { name: 'Team', owner: 'Owner' });
+  await call(createTeam, d, '', { name: 'Team', owners: [{ name: 'Owner' }] });
   await call(setIcon, d, '?id=1', { icon: 1 });
   return d;
 }
@@ -64,8 +64,13 @@ test('shows who bought the player, until the sale is undone', async () => {
   const d = await pool(2);
   assert.equal((await draw(d, 0)).shown[0].team, null);
   await call(sellPlayer, d, '?id=2', { team: 1, points: 7500 });
-  assert.deepEqual((await show(d)).shown[0].team, { id: 1, name: 'Team', points: 7500, icon: false });
+  assert.deepEqual((await show(d)).shown[0].team, { id: 1, name: 'Team', points: 7500, icon: false, retained: false });
   await call(undoSale, d, '?id=2');
   assert.equal((await show(d)).shown[0].team, null);
   assert.deepEqual((await (await call(restartAuction, d)).json()).waiting, ['Player 2']);
+});
+test('a retained owner is not drawn, and an owner who is not retained is', async () => {
+  const d = await pool(3);
+  await call(createTeam, d, '', { name: 'Other', owners: [{ name: 'Two', player: 2, retain: true }, { name: 'Three', player: 3 }] });
+  assert.deepEqual((await show(d)).waiting, ['Player 3']);
 });

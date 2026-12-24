@@ -32,6 +32,7 @@ main{padding:12px 16px 24px;display:grid;gap:6px}
 .free .face{background:none;border:2px dashed #c08a3e}
 .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:14px;font-weight:700;color:var(--navy)}
+.tag.own{font-size:13px;padding:0 8px;border-radius:99px;background:#fff}
 .part.extra{background:var(--bg)}
 .who>div{flex:1}.left{text-align:right;font-size:13px;line-height:1.2;color:var(--soft)}.left b{display:block;font-size:20px;color:var(--navy);white-space:nowrap}
 .buy:hover{background:#ffffffb3}.pts{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}.pts.none{font-size:14px;font-weight:500;color:var(--need)}.buy:hover .pts{text-decoration:underline}
@@ -79,6 +80,7 @@ const { number } = Sale;
 function person(p, team) {
   const name = el('span', 'name', p.name); name.title = p.name;
   if (p === team.lead) return el('li', '', el('div', 'seat', face(p), name, el('span', 'tag', 'Icon'))); // the icon player isn't bought
+  if (p.retained) return el('li', '', el('div', 'seat', face(p), name, el('span', 'tag own', 'Owner'), el('span', 'pts', number(p.points)))); // changed on the Teams page
   const has = p.points !== null, buy = el('button', 'seat buy', face(p), name, el('span', 'pts' + (has ? '' : ' none'), has ? number(p.points) : 'Add points'));
   buy.setAttribute('aria-label', `${p.name}, ${has ? number(p.points) + ' points. Change sale' : 'add points'}`);
   buy.onclick = () => correct(p, team);

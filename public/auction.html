@@ -112,9 +112,9 @@ function bar() {
   $('back').hidden = !shown.length; $('back').disabled = busy || at < 1;
   $('again').hidden = !shown.length; $('again').disabled = busy;
   const team = shown[at]?.team;
-  $('sell').hidden = at < 0 || Boolean(team?.icon); $('sell').disabled = busy; $('sell').textContent = team ? 'Change sale' : 'Sold';
+  $('sell').hidden = at < 0 || Boolean(team?.icon || team?.retained); $('sell').disabled = busy; $('sell').textContent = team ? 'Change sale' : 'Sold';
   $('sold').hidden = !team;
-  $('sold').textContent = !team ? '' : team.icon ? `Icon player of ${team.name}` : team.points === null ? `In ${team.name}` : `Sold to ${team.name} for ${Sale.number(team.points)} points`;
+  $('sold').textContent = !team ? '' : team.icon ? `Icon player of ${team.name}` : team.retained ? `Owner, retained by ${team.name} for ${Sale.number(team.points)} points` : team.points === null ? `In ${team.name}` : `Sold to ${team.name} for ${Sale.number(team.points)} points`;
   $('next').disabled = busy || (latest && !waiting.length);
   $('next').textContent = at < 0 ? 'Show first player' : latest ? 'Next player' : 'Next shown';
   $('next').hidden = at < 0 && !waiting.length;

@@ -72,6 +72,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .face{width:34px;height:34px;flex:none;border-radius:50%;background:var(--tint)}#view .face{display:block;width:64px;height:64px}
 .team .act{display:flex;gap:8px;padding:16px 22px}.team .btn{min-height:44px;padding:0 14px}.team .act .btn:first-child{margin-right:auto;padding:0 24px}
 #edit,#pick{width:min(480px,calc(100vw - 24px))}#edit form{padding:26px;display:grid;gap:18px}#edit .vh{margin:0}#edit div>label:first-child{font-weight:500;display:block;margin-bottom:8px}#edit .vf{margin:0;justify-content:flex-end}
+.tip{color:var(--soft);font-size:15px}.own{border:0;margin:0;padding:0;display:grid;gap:8px}.own legend{font-weight:500;padding:0;margin-bottom:8px}.keep{display:flex;align-items:center;gap:10px;min-height:28px}.keep input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--navy)}.keep:has(:disabled){color:var(--soft)}
 .up{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.up .logo{width:84px;height:84px}.up label.btn{display:inline-flex;margin:0;cursor:pointer}.up .btn{min-height:44px}.up input:focus-visible+label{outline:3px solid #7ea2e0;outline-offset:2px}.sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #pick{width:min(620px,calc(100vw - 24px));height:min(820px,calc(100dvh - 24px))}#pick .in{height:100%;display:flex;flex-direction:column;padding:24px 24px 0}#pick .vh{margin-bottom:16px}#pick .vh p{color:var(--soft)}#pick .tools{margin-bottom:12px}
 #pList{flex:1;overflow:auto;margin:0 -24px;padding:4px 24px;border-top:1px solid var(--line)}
@@ -150,7 +151,15 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div class="vh"><div><h2 id="eTitle"></h2></div><button type="button" class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div><label for="eName">Team name</label><input class="field" id="eName" maxlength="40" autocomplete="off"></div>
   <div><label for="eFile">Team logo (optional)</label><div class="up"><div id="eLogo"></div><input class="sr" type="file" id="eFile" accept="image/*"><label class="btn line" for="eFile" id="eUp"></label><button type="button" class="btn line" id="eClear">Remove</button></div></div>
-  <div><label for="eOwner">Owner name</label><input class="field" id="eOwner" maxlength="80" autocomplete="off"></div>
+  <fieldset class="own"><legend>Owner</legend>
+    <input class="field" id="eOwner1" maxlength="80" autocomplete="off" placeholder="Name" aria-label="Owner, name">
+    <select class="field" id="eReg1" aria-label="Owner, registered as"></select>
+    <label class="keep"><input type="checkbox" id="eKeep1"><span></span></label></fieldset>
+  <fieldset class="own"><legend>Second owner (optional)</legend>
+    <input class="field" id="eOwner2" maxlength="80" autocomplete="off" placeholder="Name" aria-label="Second owner (optional), name">
+    <select class="field" id="eReg2" aria-label="Second owner (optional), registered as"></select>
+    <label class="keep"><input type="checkbox" id="eKeep2"><span></span></label></fieldset>
+  <p class="tip">Before the auction starts, a team can retain one owner as a player. The other one goes into the draw.</p>
   <p class="err" id="eErr" role="alert"></p>
   <div class="vf"><button type="button" class="btn line" data-close>Cancel</button><button class="btn" id="eGo"></button></div>
 </form></dialog>
@@ -166,7 +175,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 {
 const $ = id => document.getElementById(id);
 const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann', 'RSSK Staff'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
-let players = [], teams = [], loaded = false, current;
+let retainPoints = 0, players = [], teams = [], loaded = false, current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const pic = path => path.startsWith('samples/') ? '/' + path : '/api/players?file=' + encodeURIComponent(path);
@@ -196,7 +205,7 @@ async function load() {
     const r = await fetch('/api/players');
     if (r.status === 401) return show(false);
     if (!r.ok) throw 0;
-    ({ players, teams } = await r.json());
+    ({ players, teams, retainPoints } = await r.json());
     loaded = true; remember(true); busy(false);
     show(true); render(); renderTeams(); renderSamples(); frameNew();
   } catch {
@@ -327,7 +336,7 @@ function renderTeams() {
     else box.append(el('p', 'empty', 'Players bought in the auction appear here'));
     const choose = el('button', 'btn', 'Icon player'); choose.setAttribute('aria-label', 'Icon player of ' + t.name); choose.onclick = () => pickFor(t);
     const icon = (id, label, cls, go) => { const b = el('button', 'btn line' + cls); b.innerHTML = `<svg class="i"><use href="#${id}"/></svg>`; b.setAttribute('aria-label', label + ' ' + t.name); b.onclick = go; return b; };
-    return el('article', 'card team', el('div', 'panel', el('div', 'th', logoOf(t), el('div', '', el('h2', '', t.name), el('p', '', 'Owner: ' + t.owner))), box,
+    return el('article', 'card team', el('div', 'panel', el('div', 'th', logoOf(t), el('div', '', el('h2', '', t.name), el('p', '', (t.owners.length > 1 ? 'Owners: ' : 'Owner: ') + t.owners.map(o => o.name + (o.retained ? ' (retained)' : '')).join(', ')))), box,
         ...(squad.length ? [el('p', 'mix', `${filled(squad.length)}: ${mix(squad)}`)] : [])),
       el('div', 'act', choose, icon('i-pen', 'Edit', '', () => editTeam(t)), icon('i-bin', 'Delete', ' bin', () => askTeam(t))));
   }));
@@ -349,11 +358,40 @@ function showLogo() {
   $('eLogo').replaceChildren(badge($('eName').value, src));
   $('eUp').textContent = src ? 'Change logo' : 'Upload logo'; $('eClear').hidden = !src;
 }
+/** An owner's name, which registered player they are, and whether the team retains them. */
+function fillOwner(n, o) {
+  const pickReg = $('eReg' + n);
+  pickReg.replaceChildren(new Option('Not registered as a player', ''), ...[...players].sort((a, b) => a.name.localeCompare(b.name)).map(p => new Option(`${p.name} (${p.regNo})`, p.id)));
+  $('eOwner' + n).value = o?.name || ''; pickReg.value = o?.player || ''; $('eKeep' + n).checked = Boolean(o?.retained);
+  pickReg.dataset.set = o ? 'yes' : ''; // a choice that is already made isn't guessed again from the name
+  showKeep(n);
+}
+function showKeep(n) {
+  const p = players.find(x => x.id === Number($('eReg' + n).value)), box = $('eKeep' + n), here = p && editing && p.team_id === editing.id;
+  const why = !p ? 'Only a registered player can be retained' : here && editing.icon === p.id ? 'Already the icon player of this team' : p.team_id && !here ? `Already in ${p.team}`
+    : here && !editing.owners.some(o => o.retained && o.player === p.id) ? 'Already bought by this team' : '';
+  box.disabled = Boolean(why); if (why) box.checked = false;
+  box.nextElementSibling.textContent = why || `Retain as a player for ${retainPoints.toLocaleString('en-US')} points`;
+}
+for (const n of [1, 2]) {
+  $('eOwner' + n).addEventListener('input', () => {
+    const reg = $('eReg' + n), name = $('eOwner' + n).value.trim().toLowerCase(), same = players.filter(p => p.name.toLowerCase() === name);
+    if (!reg.dataset.set) { reg.value = same.length === 1 ? same[0].id : ''; showKeep(n); }
+  });
+  $('eKeep' + n).addEventListener('change', () => { if ($('eKeep' + n).checked) $('eKeep' + (3 - n)).checked = false; }); // only one owner can be retained
+  $('eReg' + n).addEventListener('change', () => {
+    const p = players.find(x => x.id === Number($('eReg' + n).value));
+    $('eReg' + n).dataset.set = 'yes'; if (p && !$('eOwner' + n).value.trim()) $('eOwner' + n).value = p.name;
+    showKeep(n);
+  });
+}
+const ownersTyped = () => [1, 2].filter(n => n === 1 || $('eOwner' + n).value.trim()).map(n => ({ name: $('eOwner' + n).value, player: Number($('eReg' + n).value) || null, retain: $('eKeep' + n).checked }));
 function editTeam(t) {
   editing = t; newLogo = undefined;
   $('eTitle').textContent = t ? 'Edit team' : 'Add team'; $('eGo').textContent = t ? 'Save changes' : 'Add team';
-  $('eName').value = t?.name || ''; $('eOwner').value = t?.owner || ''; $('eFile').value = ''; $('eErr').textContent = '';
-  showLogo(); $('edit').showModal(); $('eName').focus();
+  $('eName').value = t?.name || ''; $('eFile').value = ''; $('eErr').textContent = '';
+  for (const n of [1, 2]) fillOwner(n, t?.owners[n - 1]);
+  showLogo(); $('edit').showModal(); $('edit').scrollTop = 0; $('eName').focus();
 }
 // Logos stay PNG, so transparent backgrounds are kept.
 async function shrinkLogo(file) {
@@ -381,7 +419,7 @@ $('edit').firstElementChild.addEventListener('submit', async e => {
   const team = editing;
   $('eGo').disabled = true; $('eErr').textContent = '';
   try {
-    const body = await send(team ? 'PUT' : 'POST', '/api/teams' + (team ? '?id=' + team.id : ''), { name: $('eName').value, owner: $('eOwner').value, logo: newLogo });
+    const body = await send(team ? 'PUT' : 'POST', '/api/teams' + (team ? '?id=' + team.id : ''), { name: $('eName').value, owners: ownersTyped(), logo: newLogo });
     if (!body) return;
     $('edit').close(); toast(team ? 'Team saved.' : 'Team added. You can now choose its icon player.');
     await load();
@@ -423,7 +461,7 @@ function renderPick() {
     return el('label', 'opt', radio, ...what);
   };
   const now = () => { const p = players.find(x => x.id === icon); const was = icon !== picking.icon && players.find(x => x.id === picking.icon); $('pNow').textContent = (p ? `Icon player and captain: ${p.name}.` : 'No icon player chosen.') + (was ? ` ${was.name} leaves the team.` : ''); $('pGo').disabled = icon === picking.icon; };
-  $('pList').replaceChildren(...found.map(p => choice(p.id, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.style} · ${p.membership}${p.team_id && p.id !== picking.icon ? ' · Bought by this team' : ''}`)))));
+  $('pList').replaceChildren(...found.map(p => choice(p.id, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.style} · ${p.membership}${p.team_id && p.id !== picking.icon ? ' · In this team' : ''}`)))));
   if (picking.icon && !q) $('pList').append(choice(null, el('div', '', el('b', '', 'No icon player'), el('small', '', 'The current one leaves the team'))));
   if (!found.length) $('pList').prepend(el('div', 'msg', q ? 'No players match your search.' : players.length ? 'Every registered player is already in a team.' : 'No one has registered yet.'));
   now();

@@ -29,14 +29,14 @@ test('removing samples leaves every real player, team, captain and picture', asy
   const d = setup();
   await register(ok, d);
   await register({ ...ok, name: 'Ravi' }, d);
-  await call(createTeam, d, '', { name: 'Real', owner: 'Owner', logo: png });
+  await call(createTeam, d, '', { name: 'Real', owners: [{ name: 'Owner' }], logo: png });
   await call(setIcon, d, '?id=1', { icon: 1 });
   const before = await list(d), files = [...d.files.keys()];
   await call(addSamples, d);
   // Mixed on purpose: a sample in the real team, a real player in a sample team, and an uploaded logo on a sample team.
   await join(d, 1, [900045]);
   await call(setIcon, d, '?id=900004', { icon: 2 });
-  await call(updateTeam, d, '?id=900004', { name: 'Sample Warriors', owner: 'Owner', logo: png });
+  await call(updateTeam, d, '?id=900004', { name: 'Sample Warriors', owners: [{ name: 'Owner' }], logo: png });
   assert.equal((await deletePlayer(ask('?id=900001', cookie, 'DELETE'), { ...d, del: async l => { assert.deepEqual(l, []); } })).status, 200);
   assert.equal((await call(removeSamples, d)).status, 200);
   assert.deepEqual(await list(d), before);
@@ -47,7 +47,7 @@ test('removing samples leaves every real player, team, captain and picture', asy
 test('samples can be added to tables made by the first live version', async () => {
   const d = setup();
   await register(ok, d);
-  await call(createTeam, d, '', { name: 'Real', owner: 'Owner' });
+  await call(createTeam, d, '', { name: 'Real', owners: [{ name: 'Owner' }] });
   await d.sql`ALTER TABLE players DROP COLUMN crop, DROP COLUMN payment_mode, ALTER COLUMN payment SET NOT NULL`;
   await d.sql`ALTER TABLE teams DROP COLUMN captain, DROP COLUMN icon, ADD COLUMN slot int UNIQUE CHECK (slot BETWEEN 1 AND 10)`;
   await d.sql`UPDATE teams SET slot = 1`;

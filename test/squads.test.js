@@ -34,14 +34,14 @@ test('shows each team, without its icon player in a place, and who is left', asy
   assert.deepEqual((await show(d)).teams, []);
   const man = { ...ok, gender: 'Male', membership: 'Rotarian' };
   for (const p of [{ ...man, name: 'Icon', dob: '1960-01-01' }, { ...ok, name: 'Ann' }, { ...man, name: 'Senior', dob: '1960-01-01' }, { ...man, name: 'Open' }, { ...ok, name: 'Ann left' }]) await register(p, d);
-  await call(createTeam, d, '', { name: 'Team', owner: 'Owner' });
-  await call(createTeam, d, '', { name: 'Empty', owner: 'Owner' });
+  await call(createTeam, d, '', { name: 'Team', owners: [{ name: 'Owner' }] });
+  await call(createTeam, d, '', { name: 'Empty', owners: [{ name: 'Owner' }] });
   await call(setIcon, d, '?id=1', { icon: 1 });
   await join(d, 1, [2, 3]);
   const { teams: [team, empty], groups, samples } = await show(d);
   assert.equal(team.lead.name, 'Icon');
   assert.deepEqual(Object.values(team.places).map(l => l.map(p => p.name)), [['Ann'], ['Senior'], []]);
-  assert.deepEqual(Object.keys(team.lead).sort(), ['crop', 'group', 'id', 'name', 'photo', 'points']); // no phone number or birth date
+  assert.deepEqual(Object.keys(team.lead).sort(), ['crop', 'group', 'id', 'name', 'photo', 'points', 'retained']); // no phone number or birth date
   assert.deepEqual([empty.lead, sizes(empty)], [null, [0, 0, 0, 0]]);
   assert.deepEqual(groups.map(g => [g.key, g.size, g.left]), [['ann', 3, 1], ['senior', 2, 0], ['open', 6, 1]]);
   assert.equal(samples, false);
@@ -56,7 +56,7 @@ test('the samples have one complete squad', async () => {
 const market = async (names = ['Icon', 'One', 'Two', 'Free']) => {
   const d = setup();
   for (const name of names) await register({ ...ok, name }, d);
-  for (const n of [1, 2]) await call(createTeam, d, '', { name: 'Team ' + n, owner: 'Owner' });
+  for (const n of [1, 2]) await call(createTeam, d, '', { name: 'Team ' + n, owners: [{ name: 'Owner' }] });
   await call(setIcon, d, '?id=1', { icon: 1 });
   return { d, sell: async (id, team, points) => (await call(sellPlayer, d, '?id=' + id, { team, points })).status,
     undo: async id => (await call(undoSale, d, '?id=' + id)).status, left: async () => (await show(d)).teams.map(t => t.left) };
