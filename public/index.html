@@ -108,7 +108,7 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
   <fieldset data-f="style" data-o="Batsman|Bowler|All Rounder" data-i="bat|ball|both"><legend>Playing style</legend></fieldset>
   <fieldset data-f="size" data-o="XS|S|M|L|XL|2XL|3XL"><legend>T-shirt size</legend></fieldset>
 </div></section>
-<section class="card" data-f="photo"><h2><label for="photo">Your photo</label></h2><div class="drop"><div class="thumb"><svg class="i"><use href="#i-cam"/></svg><img alt="Your chosen photo" hidden></div><p><b data-done="Photo added">Add a clear photo</b><small>Your face should be easy to see.</small></p><span class="btn line" aria-hidden="true">Choose</span><input type="file" id="photo" accept="image/*" aria-describedby="e-photo"></div><p class="err" id="e-photo"></p></section>
+<section class="card" data-f="photo"><h2><label for="photo">Your photo</label></h2><div class="drop"><div class="thumb framed"><svg class="i"><use href="#i-cam"/></svg><img alt="Your chosen photo" hidden></div><p><b data-done="Photo added">Add a clear photo</b><small>Your face should be easy to see.</small></p><span class="btn line" aria-hidden="true">Choose</span><input type="file" id="photo" accept="image/*" aria-describedby="e-photo"></div><p class="err" id="e-photo"></p></section>
 <section class="card"><h2>Payment</h2><div class="grid">
   <fieldset data-f="paymentMode" data-o="Online|Cash" data-i="phone|cash" data-s="Upload your screenshot|No screenshot needed"><legend>Payment mode</legend></fieldset>
   <div data-f="payment" hidden><label class="q" for="payment">Payment screenshot</label><div class="drop"><div class="thumb"><svg class="i"><use href="#i-bill"/></svg><img alt="Your chosen payment screenshot" hidden></div><p><b data-done="Screenshot added">Add your screenshot</b><small>It should show the amount and the date.</small></p><span class="btn line" aria-hidden="true">Choose</span><input type="file" id="payment" accept="image/*" aria-describedby="e-payment"></div><p class="err" id="e-payment"></p></div>
@@ -116,7 +116,7 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
 <section class="card" id="end"></section>
 </div>
 <aside class="card">
-  <div><div class="face"><svg class="i" id="pIcon"><use href="#i-user"/></svg><img id="pImg" alt="" hidden></div><h2 id="pName">Your player card</h2><p id="pSub">Fills in as you go</p></div>
+  <div><div class="face framed"><svg class="i" id="pIcon"><use href="#i-user"/></svg><img id="pImg" alt="" hidden></div><h2 id="pName">Your player card</h2><p id="pSub">Fills in as you go</p></div>
   <div class="tags" id="pTags"></div>
   <div class="prog" id="prog"><div class="bar"><i id="bar"></i></div><p id="count"></p></div>
   <div id="act"><button class="btn" id="send">Register</button><p class="err" id="formErr" role="alert"></p></div>
@@ -129,9 +129,11 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
   <button type="button" class="btn line" id="another">Register another player</button>
 </section>
 </main>
+<script src="/faces/framing.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
+let crop = null; // the part of the photo to show
 const form = $('form'), send = $('send'), images = {}, reading = {}, DRAFT = 'cricmania-draft';
 const box = f => form.querySelector(`[data-f=${f}]`);
 
@@ -191,15 +193,26 @@ function showImage(f, src) {
   const title = b.querySelector('.drop b'); title.dataset.todo ??= title.textContent; title.textContent = src ? title.dataset.done : title.dataset.todo;
   refresh();
 }
+// Registration never waits for this. If it fails, the admin page frames the photo later.
+async function framePhoto(src) {
+  try {
+    const img = new Image(); img.src = src; await img.decode();
+    const found = await Framing.find(img) || Framing.guess(img.naturalWidth, img.naturalHeight);
+    if (images.photo === src) { crop = found; showCrop(); }
+  } catch {}
+}
+const framedImages = [$('pImg'), box('photo').querySelector('img')];
+function showCrop() { for (const img of framedImages) Framing.apply(img, crop); }
+for (const img of framedImages) img.addEventListener('load', showCrop);
 for (const [f, w, h] of [['photo', 1200, 1600], ['payment', 1200, 3000]]) {
   const drop = box(f).querySelector('.drop');
   for (const [type, on] of [['dragover', true], ['dragleave', false], ['drop', false]]) drop.addEventListener(type, () => drop.classList.toggle('over', on));
   $(f).addEventListener('change', () => {
     const file = $(f).files[0];
     if (!file) return;
-    delete images[f]; showImage(f, ''); setError(f, '');
+    delete images[f]; if (f === 'photo') crop = null; showImage(f, ''); setError(f, '');
     const job = reading[f] = shrink(file, w, h).then(src => {
-      if (reading[f] === job) { images[f] = src; showImage(f, src); }
+      if (reading[f] === job) { images[f] = src; showImage(f, src); if (f === 'photo') framePhoto(src); }
     }, () => {
       if (reading[f] === job) { $(f).value = ''; setError(f, "This picture couldn't be opened. Try a JPG or PNG, or a screenshot of it."); }
     });
@@ -210,7 +223,7 @@ function collect() {
   const pick = n => form.querySelector(`[name=${n}]:checked`)?.value || '';
   const dob = [$('yy').value, $('mm').value, $('dd').value];
   return { name: $('name').value.replace(/\s+/g, ' ').trim(), dob: dob.every(Boolean) ? dob.join('-') : '', gender: pick('gender'), whatsapp: phone($('whatsapp').value),
-    membership: pick('membership'), style: pick('style'), size: pick('size'), photo: images.photo || '',
+    membership: pick('membership'), style: pick('style'), size: pick('size'), photo: images.photo || '', crop,
     paymentMode: pick('paymentMode'), payment: pick('paymentMode') === 'Online' && images.payment || '' };
 }
 function realDate(s) { const d = new Date(s + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; }
@@ -233,7 +246,7 @@ function refresh() {
   $('pName').textContent = p.name || 'Your player card';
   $('pSub').textContent = p.style || 'Fills in as you go';
   $('pTags').replaceChildren(...[p.membership, p.size && 'T-shirt ' + p.size].filter(Boolean).map(t => Object.assign(document.createElement('span'), { textContent: t })));
-  if (p.photo) $('pImg').src = p.photo;
+  if (p.photo && $('pImg').src !== p.photo) $('pImg').src = p.photo;
   $('pImg').hidden = !p.photo; $('pIcon').toggleAttribute('hidden', !!p.photo);
   $('bar').style.width = done / total * 100 + '%';
   $('count').textContent = done < total ? `${done} of ${total} completed` : 'All set. You can register now.';
@@ -275,7 +288,7 @@ form.addEventListener('submit', async e => {
   }
 });
 $('another').addEventListener('click', () => {
-  form.reset();
+  form.reset(); crop = null;
   for (const f of ['photo', 'payment']) { delete images[f]; delete reading[f]; showImage(f, ''); }
   $('done').hidden = true; form.hidden = false; $('name').focus();
 });

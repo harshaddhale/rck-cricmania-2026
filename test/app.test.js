@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from '../lib/register.js';
-import { listPlayers, deletePlayer } from '../lib/players.js';
+import { listPlayers, framePlayer, deletePlayer } from '../lib/players.js';
 import { signIn } from '../lib/session.js';
 import { ok, setup, ask, login } from './helpers.js';
 
@@ -44,11 +44,24 @@ test('cash needs no screenshot, and shows in the list and download', async () =>
   assert.equal((await deletePlayer(ask('?id=1', cookie, 'DELETE'), d)).status, 200);
   assert.equal(d.files.size, 3);
 });
+test('photo framing is saved with the player, or later by the admin', async () => {
+  const d = setup(), cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
+  await register({ ...ok, crop: [0.1, 0, 0.5, 0.375] }, d);
+  await register({ ...ok, name: 'Ravi', crop: [0.9, 0, 0.5, 0.5] }, d); // outside the photo, so ignored
+  const crops = async () => (await (await listPlayers(ask('', cookie), d)).json()).players.map(p => p.crop);
+  assert.deepEqual(await crops(), [null, [0.1, 0, 0.5, 0.375]]);
+  const save = async (id, crop, c = cookie) => (await framePlayer(new Request('http://x/api/players?id=' + id, { method: 'PATCH', headers: c ? { cookie: c } : {}, body: JSON.stringify({ crop }) }), d)).status;
+  assert.equal(await save(2, [0, 0, 1, 0.75], null), 401);
+  for (const bad of [null, 'x', [0, 0, 0, 1], [0, 0, 1], [0, 0, 1, '1'], [-1, 0, 1, 1]]) assert.equal(await save(2, bad), 400);
+  assert.equal(await save(99, [0, 0, 1, 0.75]), 404);
+  assert.equal(await save(2, [0, 0, 1, 0.75]), 200);
+  assert.deepEqual(await crops(), [[0, 0, 1, 0.75], [0.1, 0, 0.5, 0.375]]);
+});
 test('players saved before cash was offered show as Online', async () => {
   for (const first of ['list', 'register']) {
     const d = setup(), cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
     await register(ok, d);
-    await d.sql`ALTER TABLE players DROP COLUMN payment_mode, ALTER COLUMN payment SET NOT NULL`;
+    await d.sql`ALTER TABLE players DROP COLUMN crop, DROP COLUMN payment_mode, ALTER COLUMN payment SET NOT NULL`;
     if (first === 'list') await listPlayers(ask('', cookie), d);
     assert.equal((await register({ ...ok, name: 'Ravi', paymentMode: 'Cash' }, d)).regNo.slice(0, 5), 'CM26-');
     const { players } = await (await listPlayers(ask('', cookie), d)).json();

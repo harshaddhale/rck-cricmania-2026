@@ -32,7 +32,7 @@ dl{margin:0;display:grid;gap:6px}dl div{display:flex;justify-content:space-betwe
 .tools .field{border-color:var(--line);height:46px}.tools input{border-color:var(--edge)}
 #list{display:grid;gap:12px}
 .row{display:grid;grid-template-columns:56px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 44px 76px auto;align-items:center;gap:18px;padding:14px 20px}
-.row img,.row .none{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--tint)}
+.row .none{width:56px;height:56px;border-radius:50%;background:var(--tint)}
 .row b{display:block;font-size:17px;font-weight:500;overflow-wrap:anywhere}.row small{font-size:14px;color:var(--soft)}
 .pay{justify-self:start;padding:4px 12px;border-radius:99px;background:var(--tint);color:var(--navy);font-size:14px;font-weight:500}.pay.cash{background:#fdf0d8;color:#7a4b00}
 .row .act{display:flex;gap:8px}.row .btn{min-height:44px;padding:0 14px}.bin{color:var(--red)!important}
@@ -50,7 +50,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .logo{width:64px;height:64px;flex:none;border-radius:14px;border:1px solid var(--line);background:#fff;object-fit:contain;padding:4px}div.logo{display:grid;place-items:center;padding:0;background:var(--navy);color:#fff;font-weight:700;font-size:21px}
 .squad{flex:1;border-top:1px solid var(--line);padding-top:16px}.squad h3{font-size:15px;margin-bottom:10px}.squad p{color:var(--soft);font-size:15px}
 .squad ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.squad li{display:flex;align-items:center;gap:10px}.squad li span:nth-child(2){flex:1;overflow-wrap:anywhere}.squad li span:last-child{color:var(--soft);font-size:14px}
-.face{width:34px;height:34px;flex:none;border-radius:50%;object-fit:cover;background:var(--tint)}
+.face{width:34px;height:34px;flex:none;border-radius:50%;background:var(--tint)}#view .face{display:block;width:64px;height:64px}
 .team .act{display:flex;gap:8px}.team .btn{min-height:44px;padding:0 14px}.team .act .btn:first-child{flex:1}
 #edit,#pick{width:min(480px,calc(100vw - 24px))}#edit form{padding:26px;display:grid;gap:18px}#edit .vh{margin:0}#edit div>label:first-child{font-weight:500;display:block;margin-bottom:8px}#edit .vf{margin:0;justify-content:flex-end}
 .up{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.up .logo{width:84px;height:84px}.up label.btn{display:inline-flex;margin:0;cursor:pointer}.up .btn{min-height:44px}.up input:focus-visible+label{outline:3px solid #7ea2e0;outline-offset:2px}.sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -69,7 +69,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 @media(max-width:1080px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 76px auto}.row .c3,.row .c4{display:none}}
 @media(max-width:700px){#app{display:block;padding-bottom:72px}nav{position:fixed;z-index:2;inset:auto 0 0;height:66px;flex-direction:row;padding:0;border:0;border-top:1px solid var(--line);gap:0}nav img{display:none}nav button{margin:0}nav .on{border-left-color:transparent;background:var(--tint)}nav a,nav button{height:100%;align-content:center;padding:0}
 .page{padding:20px 16px 32px}.head h1{font-size:26px}.stats{gap:12px}.stats .card{padding:16px}.stats .sz{grid-column:1/-1}.stats .total{grid-column:1/-1}.tools select{flex:1 1 130px}
-.row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .pay{grid-area:2/2;padding:2px 10px}.row>:first-child{grid-area:1/1/3/2}.row .act{grid-area:1/3/3/4}.row img,.row .none{width:52px;height:52px}.row .c2,.row .bin{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{bottom:82px;width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}#pick .tools{flex-wrap:nowrap}#pick .tools select{flex:0 0 128px}.pf p{flex-basis:100%}.pf .btn{flex:1}}
+.row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .pay{grid-area:2/2;padding:2px 10px}.row>:first-child{grid-area:1/1/3/2}.row .act{grid-area:1/3/3/4}.row .none{width:52px;height:52px}.row .c2,.row .bin{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{bottom:82px;width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}#pick .tools{flex-wrap:nowrap}#pick .tools select{flex:0 0 128px}.pf p{flex-basis:100%}.pf .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -112,7 +112,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div id="list" aria-live="polite"></div>
 </div></div>
 <dialog id="view" aria-labelledby="vName"><div class="in">
-  <div class="vh"><div><h2 id="vName"></h2><p id="vReg"></p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="vh"><span id="vFace"></span><div><h2 id="vName"></h2><p id="vReg"></p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
   <dl id="facts"></dl>
   <div class="vb"><div><h3>Photo</h3><a id="aPhoto" target="_blank"><img alt="Player photo"></a></div><div id="vPay"><h3>Payment screenshot</h3><a id="aPay" target="_blank"><img alt="Payment screenshot"></a></div></div>
   <div class="vf"><button class="btn line bin" id="vDel"><svg class="i"><use href="#i-bin"/></svg>Delete player</button><a class="btn" id="vChat" target="_blank" rel="noopener">Message on WhatsApp</a></div>
@@ -136,6 +136,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div class="pf"><p class="err" id="pErr" role="alert"></p><p id="pCount" aria-live="polite"></p><button class="btn line" data-close>Cancel</button><button class="btn" id="pGo">Save players</button></div>
 </div></dialog>
 <div id="toast" role="status" hidden></div>
+<script src="/faces/framing.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -172,7 +173,7 @@ async function load() {
     if (!r.ok) throw 0;
     ({ players, teams } = await r.json());
     loaded = true; remember(true); busy(false);
-    show(true); render(); renderTeams();
+    show(true); render(); renderTeams(); frameNew();
   } catch {
     show(true); busy(false);
     if (!loaded) { $('total').textContent = '–'; for (const id of ['sStyle', 'sMem', 'sSize', 'tCount']) $(id).replaceChildren(); }
@@ -197,14 +198,41 @@ function render() {
   $('list').replaceChildren(...found.map(row));
   if (!found.length) $('list').append(el('div', 'card msg', players.length ? 'No players match your search.' : 'No one has registered yet. Share the form to get started.'));
 }
+// A player's photo, showing their face and torso.
+function framed(p, cls) {
+  const img = el('img'), box = el('span', cls + ' framed', img);
+  box.dataset.player = p.id;
+  img.loading = 'lazy'; img.alt = ''; img.onload = () => Framing.apply(img, p.crop); img.onerror = () => img.remove(); img.src = pic(p.photo);
+  Framing.apply(img, p.crop);
+  return box;
+}
+// Players whose photo hasn't been framed yet, such as those who registered before this was added.
+let framing = false;
+async function frameNew() {
+  if (framing) return;
+  framing = true;
+  try {
+    for (const { id, photo } of players.filter(p => !p.crop)) {
+      const img = new Image(); img.src = pic(photo);
+      if (!await img.decode().then(() => true, () => false)) continue;
+      const crop = await Framing.find(img) || Framing.guess(img.naturalWidth, img.naturalHeight);
+      const p = players.find(p => p.id === id);
+      if (!p) continue; // deleted, or signed out, in the meantime
+      p.crop = crop;
+      for (const shown of document.querySelectorAll(`[data-player="${id}"] img`)) { shown.onload = null; Framing.apply(shown, crop); }
+      const r = await fetch('/api/players?id=' + id, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ crop }) });
+      if (r.status === 401) break;
+    }
+  } catch (err) { console.warn('Photos will be framed on the next visit', err); } finally { framing = false; }
+}
 function row(p) {
-  const img = el('img'); img.loading = 'lazy'; img.alt = ''; img.src = pic(p.photo); img.onerror = () => img.replaceWith(el('div', 'none'));
   const open = el('button', 'btn line', 'View'); open.setAttribute('aria-label', 'View ' + p.name); open.onclick = () => view(p);
   const bin = el('button', 'btn line bin'); bin.innerHTML = '<svg class="i"><use href="#i-bin"/></svg>'; bin.setAttribute('aria-label', 'Delete ' + p.name); bin.onclick = () => ask(p);
-  return el('div', 'card row', img, el('div', '', el('b', '', p.name), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('span', 'pay' + (p.payment_mode === 'Cash' ? ' cash' : ''), p.payment_mode), el('div', 'act', open, bin));
+  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('span', 'pay' + (p.payment_mode === 'Cash' ? ' cash' : ''), p.payment_mode), el('div', 'act', open, bin));
 }
 function view(p) {
   current = p;
+  $('vFace').replaceChildren(framed(p, 'face'));
   $('vName').textContent = p.name; $('vReg').textContent = p.regNo;
   const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Payment mode', p.payment_mode], ['Team', p.team || 'Not in a team yet'],
@@ -243,7 +271,7 @@ $('sGo').onclick = async () => {
 };
 
 // Teams
-const face = p => { const i = el('img', 'face'); i.loading = 'lazy'; i.alt = ''; i.src = pic(p.photo); i.onerror = () => i.replaceWith(el('span', 'face')); return i; };
+const face = p => framed(p, 'face');
 function badge(name, src) {
   const letters = el('div', 'logo', name.split(' ').filter(Boolean).slice(0, 2).map(w => [...w][0].toUpperCase()).join('') || '?');
   if (!src) return letters;

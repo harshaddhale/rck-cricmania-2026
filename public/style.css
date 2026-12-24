@@ -6,6 +6,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:700;line-height:1.2;text-wrap:balance}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}button:disabled{opacity:.65;cursor:default}
 a{color:var(--navy)}
+.framed{position:relative;overflow:hidden}.framed img{position:absolute;max-width:none}
 svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .card{background:#fff;border-radius:12px;padding:24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:1.5px solid transparent;border-radius:10px;background:var(--navy);color:#fff;font-weight:500;text-decoration:none;transition:background .15s}
