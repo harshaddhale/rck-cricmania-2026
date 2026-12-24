@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CricMania 2026 squads</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+:root{--ok:#1d6b43;--okbg:#e6f4ec;--need:#8a4b00;--needbg:#fff4df}
+header{background:#34507f linear-gradient(115deg,#4c638f 0 46%,transparent 46%);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 230px}.brand img{width:38px}h1{font-size:24px}#sum{font-size:15px;color:#e6edf9}
+#groups{display:flex;gap:10px;flex-wrap:wrap}
+#groups button{text-align:left;padding:8px 14px;border:0;border-radius:10px;background:#fff;color:var(--ink);line-height:1.3;min-width:190px}
+#groups button:hover{background:var(--tint)}#groups button[aria-pressed=true]{background:#ffd766;color:#3b2600}
+#groups b{display:block;font-size:16px;font-weight:700}#groups span{display:block;font-size:14px}
+header :focus-visible{outline-color:#fff}
+main{padding:12px 16px 24px;display:grid;gap:6px}
+#note{font-size:15px;font-weight:500;color:var(--need);padding:0 4px}
+#list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.team{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,3fr) minmax(0,2fr) minmax(0,6fr);gap:6px;background:#fff;border-radius:12px;padding:6px}
+.who{display:flex;align-items:center;gap:10px;padding:0 6px}
+.logo{width:42px;height:42px;flex:none;border-radius:9px;object-fit:contain;display:grid;place-items:center;background:var(--tint);color:var(--navy);font-weight:700}
+.who h2{font-size:17px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.who p{font-size:14px;color:var(--soft)}
+.part{border-radius:8px;padding:4px 6px 5px;background:var(--needbg)}.part.full{background:var(--okbg)}.part.lead{background:var(--tint)}
+.part h3{font-size:14px;line-height:1.4;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.part h3 span{font-weight:700;color:var(--need)}.part.full h3 span{color:var(--ok)}
+.part ul{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin:2px 0 0;padding:0;list-style:none}
+.part li{text-align:center;font-size:13px;line-height:1.25}
+.face{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 1px;border-radius:50%;background:#d5dfef;color:var(--navy);font-weight:700}
+.free .face{background:none;border:2px dashed #c08a3e}
+.name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.over{grid-column:1/-1;font-size:14px;font-weight:500;color:var(--red);padding:2px 6px}
+.msg{text-align:center;display:grid;justify-items:center;gap:12px;padding:56px 20px}.msg h2{font-size:24px}.msg p{color:var(--soft)}
+/* Ten teams fit on a full HD screen without scrolling. */
+@media(min-width:1101px){header{padding-block:10px}main{padding-block:6px;gap:4px}#list{gap:4px}.team{padding:3px 4px;gap:4px}.part{padding:2px 6px 3px}.part h3{line-height:18px}.part ul{margin-top:0}.part li{line-height:16px}.face{width:34px;height:34px}.over{padding:0 6px}}
+@media(max-width:1100px){.team{grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,2fr)}.who{grid-column:1/-1;padding:4px 6px}.part.open{grid-column:1/-1}}
+@media(max-width:600px){header{padding:14px 16px}#groups{width:100%;display:grid;gap:6px}main{padding:10px 10px 24px}.team{grid-template-columns:minmax(0,1fr) minmax(0,3fr)}.part.senior{grid-column:1/-1}.part.lead h3{overflow:hidden}.part.open ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/favicon.svg" alt=""><div><h1>CricMania 2026 squads</h1><p id="sum" role="status"></p></div></div>
+  <div id="groups" role="group" aria-label="Show only the teams that still need" hidden></div>
+</header>
+<main><p id="note" role="status" hidden></p><ul id="list"></ul></main>
+<script src="/faces/framing.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+const pic = path => path.startsWith('samples/') ? '/' + path : '/api/players?file=' + encodeURIComponent(path);
+const letters = name => name.split(' ').slice(0, 2).map(w => [...w][0].toUpperCase()).join('');
+const EVERY = 5000; // how often to look for changes, in milliseconds
+let data, last = '', only = '', timer, loading = false;
+
+const faces = new Map(); // kept between updates, so that pictures don't flicker
+function face(p) {
+  if (!faces.has(p.id)) {
+    const box = el('span', 'face framed', letters(p.name)), img = new Image();
+    faces.set(p.id, box);
+    img.alt = ''; img.src = pic(p.photo);
+    img.decode().then(async () => {
+      Framing.apply(img, p.crop); box.replaceChildren(img);
+      if (!p.crop) Framing.find(img).then(crop => crop && Framing.apply(img, crop)).catch(() => {});
+    }).catch(() => faces.delete(p.id)); // the letters stay, and the next update tries again
+  }
+  return faces.get(p.id);
+}
+function person(p) {
+  const name = el('span', 'name', p.name); name.title = p.name;
+  return el('li', '', face(p), name);
+}
+function free() {
+  const li = el('li', 'free', el('span', 'face'), el('span', 'name', '\u00a0'));
+  li.setAttribute('aria-hidden', 'true'); // the heading already says how many are missing
+  return li;
+}
+function part(cls, label, status, size, people) {
+  const ul = el('ul', '', ...people.map(person), ...Array.from({ length: size - people.length }, free));
+  ul.style.setProperty('--n', size);
+  return el('section', 'part ' + cls, el('h3', '', label, ...(status ? [el('span', '', status)] : [])), ul);
+}
+const need = (t, g) => g.size - t.places[g.key].length;
+const total = t => data.groups.reduce((n, g) => n + need(t, g), 0);
+
+function logo(t) {
+  if (!t.logo) return el('span', 'logo', letters(t.name));
+  const img = el('img', 'logo'); img.alt = ''; img.src = pic(t.logo);
+  return img;
+}
+function row(t) {
+  const size = data.groups.reduce((n, g) => n + g.size, 0), missing = total(t);
+  const li = el('li', 'team', el('div', 'who', logo(t), el('div', '', el('h2', '', t.name), el('p', '', missing ? `${size - missing} of ${size} bought` : 'Squad complete'))),
+    part('lead', 'Icon', '', 1, t.lead ? [t.lead] : []),
+    ...data.groups.map(g => { const n = need(t, g); return part(g.key + (n ? '' : ' full'), g.label, n ? `Buy ${n} more` : '✓ Filled', g.size, t.places[g.key]); }));
+  if (t.over.length) li.append(el('p', 'over', 'No place left for ' + t.over.map(p => `${p.name} (${data.groups.find(g => g.key === p.group).label})`).join(', ')));
+  return li;
+}
+function message(title, text, button) {
+  $('groups').hidden = true; $('sum').textContent = ''; $('note').hidden = true;
+  $('list').replaceChildren(el('li', 'card msg', el('h2', '', title), el('p', '', text), ...(button ? [button] : [])));
+}
+function render() {
+  const { teams, groups, samples } = data;
+  if (!teams.length) return message('No teams yet', 'Add teams on the admin page. They appear here by themselves.');
+  const done = teams.filter(t => !total(t)).length;
+  $('sum').textContent = `${done} of ${teams.length} ${teams.length === 1 ? 'team' : 'teams'} complete${samples ? ', with sample data' : ''}`;
+  if (!$('groups').children.length) $('groups').append(...groups.map(g => {
+    const b = el('button', '', el('b'), el('span')); b.dataset.key = g.key;
+    b.onclick = () => { only = only === g.key ? '' : g.key; render(); };
+    return b;
+  }));
+  $('groups').hidden = false;
+  for (const b of $('groups').children) {
+    const g = groups.find(x => x.key === b.dataset.key), n = teams.reduce((sum, t) => sum + need(t, g), 0), waiting = teams.filter(t => need(t, g)).length;
+    b.setAttribute('aria-pressed', only === g.key);
+    b.firstChild.textContent = `${g.label}: ${waiting ? `${waiting} ${waiting === 1 ? 'team needs' : 'teams need'}` : 'all filled'}`;
+    b.lastChild.textContent = `${n} to buy, ${g.left < n ? 'only ' : ''}${g.left} unsold`;
+  }
+  const chosen = groups.find(g => g.key === only), rows = chosen ? teams.filter(t => need(t, chosen)) : teams;
+  $('note').hidden = !chosen;
+  $('note').textContent = !chosen ? '' : rows.length ? `Showing only the teams that still need: ${chosen.label}. Click the yellow button again to see every team.` : `Every team has filled: ${chosen.label}. Click the yellow button again to see every team.`;
+  $('list').replaceChildren(...rows.map(row));
+}
+async function load() {
+  if (loading) return;
+  loading = true; clearTimeout(timer);
+  try {
+    const r = await fetch('/api/squads');
+    if (r.status === 401) {
+      const a = el('a', 'btn', 'Go to sign in'); a.href = '/admin';
+      data = undefined; last = '';
+      return message('Please sign in', 'Sign in on the admin page, then open the squads again.', a);
+    }
+    if (!r.ok) throw 0;
+    const text = await r.text();
+    if (text !== last || !data) { data = JSON.parse(text); last = text; render(); }
+    else if ($('note').classList.contains('late')) render();
+    $('note').classList.remove('late');
+  } catch {
+    if (data) { $('note').hidden = false; $('note').classList.add('late'); $('note').textContent = "This page isn't updating. Check the internet connection. It keeps trying by itself."; }
+    else message("The squads couldn't be loaded", 'Check the internet connection. This page keeps trying by itself.');
+  } finally { loading = false; if (!document.hidden) timer = setTimeout(load, EVERY); }
+}
+document.addEventListener('visibilitychange', () => document.hidden ? clearTimeout(timer) : load());
+message('Loading the squads', 'This takes a moment.');
+load();
+}
+</script>
+</body>
+</html>

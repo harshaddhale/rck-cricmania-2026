@@ -56,6 +56,6 @@ test('every waiting player has the same chance', async () => {
 });
 test('age groups change on the birthday', () => {
   const on = dob => ageGroup(dob, '2026-12-24');
-  assert.deepEqual(['2006-12-25', '2006-12-24', '1996-12-25', '1996-12-24', '1976-12-25', '1976-12-24', '1950-01-01'].map(on),
-    ['Under 20', '20 to 29', '20 to 29', '30 to 39', '40 to 49', '50 and over', '50 and over']);
+  assert.deepEqual(['2006-12-25', '2006-12-24', '1996-12-25', '1996-12-24', '1976-12-25', '1976-12-24', '1971-12-25', '1971-12-24', '1950-01-01'].map(on),
+    ['Under 20', '20 to 29', '20 to 29', '30 to 39', '40 to 49', '50 to 54', '50 to 54', '55 and over', '55 and over']);
 });
