@@ -232,11 +232,18 @@ function problems(p) {
   };
 }
 
+// The auction category, by the same rule as groupOf in lib/rules.js: every woman is an Ann, and men are 55+ or open.
+function category({ gender, dob }) {
+  if (gender === 'Female') return 'Ann';
+  if (!gender || !dob || !realDate(dob)) return '';
+  return dob <= `${now.getFullYear() - 55}${today.slice(4)}` ? '55+' : 'Open';
+}
 // The player card and progress bar beside the form.
 function refresh() {
   const p = collect(), checks = Object.values(problems(p)), total = checks.length, done = checks.filter(c => !c).length;
   $('pName').textContent = p.name || 'Your player card';
-  $('pSub').textContent = p.style || 'Fills in as you go';
+  const cat = category(p);
+  $('pSub').textContent = [cat && cat + ' category', p.style].filter(Boolean).join(' · ') || 'Fills in as you go';
   $('pTags').replaceChildren(...[p.membership, p.size && 'T-shirt ' + p.size].filter(Boolean).map(t => Object.assign(document.createElement('span'), { textContent: t })));
   if (p.photo && $('pImg').src !== p.photo) $('pImg').src = p.photo;
   $('pImg').hidden = !p.photo; $('pIcon').toggleAttribute('hidden', !!p.photo);

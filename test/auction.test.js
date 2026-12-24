@@ -4,7 +4,7 @@ import { register } from '../lib/register.js';
 import { deletePlayer } from '../lib/players.js';
 import { createTeam, setIcon } from '../lib/teams.js';
 import { sellPlayer, undoSale } from '../lib/squads.js';
-import { ageGroup, showAuction, drawPlayer, restartAuction } from '../lib/auction.js';
+import { showAuction, drawPlayer, restartAuction } from '../lib/auction.js';
 import { ok, setup, ask, login } from './helpers.js';
 
 const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
@@ -48,17 +48,12 @@ test('a double click or a second screen uses up one player', async () => {
 test('sends no phone number or birth date to the big screen', async () => {
   const d = await pool(2);
   const { shown: [p] } = await draw(d, 0);
-  assert.deepEqual(Object.keys(p).sort(), ['age', 'crop', 'group', 'id', 'membership', 'name', 'photo', 'regNo', 'style', 'team', 'turn']);
+  assert.deepEqual(Object.keys(p).sort(), ['category', 'crop', 'group', 'id', 'membership', 'name', 'photo', 'regNo', 'style', 'team', 'turn']);
 });
 test('every waiting player has the same chance', async () => {
   const d = await pool(4), first = { 2: 0, 3: 0, 4: 0 };
   for (let i = 0; i < 900; i++) { first[(await draw(d, 0)).shown[0].id]++; await call(restartAuction, d); }
   for (const n of Object.values(first)) assert.ok(n > 210 && n < 390, JSON.stringify(first)); // 300 each, give or take 6 standard deviations
-});
-test('age groups change on the birthday', () => {
-  const on = dob => ageGroup(dob, '2026-12-24');
-  assert.deepEqual(['2006-12-25', '2006-12-24', '1996-12-25', '1996-12-24', '1976-12-25', '1976-12-24', '1971-12-25', '1971-12-24', '1950-01-01'].map(on),
-    ['Under 20', '20 to 29', '20 to 29', '30 to 39', '40 to 49', '50 to 54', '50 to 54', '55 and over', '55 and over']);
 });
 test('shows who bought the player, until the sale is undone', async () => {
   const d = await pool(2);

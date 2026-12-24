@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { register } from '../lib/register.js';
 import { createTeam, setIcon } from '../lib/teams.js';
 import { addSamples } from '../lib/samples.js';
-import { groupOf, fillPlaces, showSquads, sellPlayer, undoSale } from '../lib/squads.js';
+import { groupOf } from '../lib/rules.js';
+import { fillPlaces, showSquads, sellPlayer, undoSale } from '../lib/squads.js';
 import { ok, setup, ask, join, login } from './helpers.js';
 
 const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
@@ -12,13 +13,13 @@ const show = async d => (await showSquads(ask('', cookie), d)).json();
 const squad = (ann, senior, open) => Object.entries({ ann, senior, open }).flatMap(([group, n]) => Array.from({ length: n }, (_, i) => ({ id: group + i, group })));
 const sizes = ({ places, over }) => [places.ann.length, places.senior.length, places.open.length, over.length];
 
-test('an Ann stays an Ann at any age, and 55+ is only for men', () => {
-  const group = (membership, gender, dob) => groupOf({ membership, gender, dob }, '2026-12-24');
-  assert.equal(group('Ann', 'Female', '1950-01-01'), 'ann');
-  assert.equal(group('Ann', 'Female', '1995-01-01'), 'ann');
-  assert.equal(group('Rotarian', 'Male', '1971-12-24'), 'senior'); // 55 today
-  assert.equal(group('Rotarian', 'Male', '1971-12-25'), 'open'); // 55 tomorrow
-  assert.equal(group('Rotarian', 'Female', '1950-01-01'), 'open');
+test('every woman is an Ann, and men are 55+ or open', () => {
+  const group = (gender, dob, membership) => groupOf({ membership, gender, dob }, '2026-12-24');
+  assert.equal(group('Female', '1950-01-01', 'Ann'), 'ann');
+  assert.equal(group('Female', '1995-01-01', 'Rotarian'), 'ann'); // whatever her membership
+  assert.equal(group('Male', '1971-12-24', 'Rotarian'), 'senior'); // 55 today
+  assert.equal(group('Male', '1971-12-25', 'Rotarian'), 'open'); // 55 tomorrow
+  assert.equal(group('Male', '1995-01-01', 'Ann'), 'open');
 });
 test('players take the places of their group', () => {
   assert.deepEqual(sizes(fillPlaces(squad(3, 2, 6))), [3, 2, 6, 0]);

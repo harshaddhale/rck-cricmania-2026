@@ -261,14 +261,14 @@ const isIcon = p => teams.some(t => t.icon === p.id);
 function row(p) {
   const open = el('button', 'btn line', 'View'); open.setAttribute('aria-label', 'View ' + p.name); open.onclick = () => view(p);
   const bin = el('button', 'btn line bin'); bin.innerHTML = '<svg class="i"><use href="#i-bin"/></svg>'; bin.setAttribute('aria-label', 'Delete ' + p.name); bin.onclick = () => ask(p);
-  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name, ...(isIcon(p) ? [el('span', 'chip', '★ Icon')] : []), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, bin));
+  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name, ...(isIcon(p) ? [el('span', 'chip', '★ Icon')] : []), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.category, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, bin));
 }
 function view(p) {
   current = p;
   $('vFace').replaceChildren(framed(p, 'face'));
   $('vName').textContent = p.name; $('vReg').textContent = p.regNo;
   const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Team', p.team ? [p.team, isIcon(p) && 'icon player', teams.some(t => t.captain === p.id) && 'captain'].filter(Boolean).join(', ') : 'Not in a team yet'],
+  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Category', p.category], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Team', p.team ? [p.team, isIcon(p) && 'icon player', teams.some(t => t.captain === p.id) && 'captain'].filter(Boolean).join(', ') : 'Not in a team yet'],
     ['Registered', new Date(p.registered_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })]].map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v))));
   $('noPay').hidden = !!p.payment; $('aPay').hidden = !p.payment;
   for (const [id, path] of [['aPhoto', p.photo], ['aPay', p.payment]]) if (path) { $(id).href = pic(path); $(id).firstChild.src = pic(path); }
@@ -459,7 +459,7 @@ function renderPick() {
     return el('label', 'opt', radio, ...what);
   };
   const now = () => { const p = players.find(x => x.id === icon); const was = icon !== picking.icon && players.find(x => x.id === picking.icon); $('pNow').textContent = (p ? `Icon player and captain: ${p.name}.` : 'No icon player chosen.') + (was ? ` ${was.name} leaves the team.` : ''); $('pGo').disabled = icon === picking.icon; };
-  $('pList').replaceChildren(...found.map(p => choice(p.id, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.style} · ${p.membership}${p.team_id && p.id !== picking.icon ? ' · In this team' : ''}`)))));
+  $('pList').replaceChildren(...found.map(p => choice(p.id, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.category} · ${p.style}${p.team_id && p.id !== picking.icon ? ' · In this team' : ''}`)))));
   if (picking.icon && !q) $('pList').append(choice(null, el('div', '', el('b', '', 'No icon player'), el('small', '', 'The current one leaves the team'))));
   if (!found.length) $('pList').prepend(el('div', 'msg', q ? 'No players match your search.' : players.length ? 'Every registered player is already in a team.' : 'No one has registered yet.'));
   now();

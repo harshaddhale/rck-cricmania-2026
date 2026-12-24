@@ -52,7 +52,7 @@ footer{display:flex;align-items:center;gap:1rem;padding:0 3.2rem 1.8rem;min-heig
   <section id="player" hidden aria-live="polite">
     <div class="photo framed" id="photo"></div>
     <div class="info"><p class="reg" id="reg"></p><h2 id="name"></h2>
-      <dl id="facts"><div><dt>Playing style</dt><dd id="style"></dd></div><div><dt>Age group</dt><dd id="age"></dd></div><div><dt>Rotary membership</dt><dd id="member"></dd></div></dl>
+      <dl id="facts"><div><dt>Playing style</dt><dd id="style"></dd></div><div><dt>Category</dt><dd id="category"></dd></div><div><dt>Rotary membership</dt><dd id="member"></dd></div></dl>
       <p id="sold" role="status" hidden></p></div>
   </section>
 </main>
@@ -134,7 +134,7 @@ async function show(n, reveal) {
   if (at !== n || !auction) return;
   $('photo').replaceChildren(img || el('span', 'letters', p.name.split(' ').slice(0, 2).map(w => [...w][0].toUpperCase()).join('')));
   $('reg').textContent = p.regNo; $('name').textContent = p.name;
-  $('style').textContent = p.style; $('age').textContent = p.age; $('member').textContent = p.membership;
+  $('style').textContent = p.style; $('category').textContent = p.category; $('member').textContent = p.membership;
   $('stage').hidden = true; $('player').hidden = false;
   $('player').classList.toggle('in', Boolean(reveal));
   // A long name gets smaller letters, so that it takes at most two lines.
