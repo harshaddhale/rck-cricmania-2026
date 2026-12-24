@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { register } from '../lib/register.js';
 import { listPlayers, deletePlayer } from '../lib/players.js';
-import { createTeam, updateTeam, changePlayers } from '../lib/teams.js';
+import { createTeam, updateTeam, setIcon } from '../lib/teams.js';
 import { addSamples, removeSamples } from '../lib/samples.js';
-import { ok, setup, ask, login } from './helpers.js';
+import { ok, setup, ask, join, login } from './helpers.js';
 
 const png = 'data:image/png;base64,' + Buffer.from([0x89, 0x50, 0x4e, 0x47, 1]).toString('base64');
 const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
@@ -20,7 +20,7 @@ test('samples need the admin, and can be added twice without doubling', async ()
   assert.equal(players.length, 45);
   assert.deepEqual(teams.map(t => players.filter(p => p.team_id === t.id).length), [12, 10, 8, 0]);
   assert.deepEqual(teams.map(t => !!t.captain), [true, true, false, false]);
-  assert.deepEqual(teams.map(t => t.icon), [900001, 900016, null, null]);
+  assert.deepEqual(teams.map(t => t.icon), [900001, 900013, null, null]);
   assert.equal(players.at(-1).regNo, 'SAMPLE-01');
   for (const f of new Set([...players.flatMap(p => [p.photo, p.payment]), ...teams.map(t => t.logo)].filter(Boolean))) assert.ok(existsSync(new URL('../public/' + f, import.meta.url)), f);
   assert.equal((await register(ok, d)).regNo, 'CM26-001'); // samples use up no real number
@@ -30,12 +30,12 @@ test('removing samples leaves every real player, team, captain and picture', asy
   await register(ok, d);
   await register({ ...ok, name: 'Ravi' }, d);
   await call(createTeam, d, '', { name: 'Real', owner: 'Owner', logo: png });
-  await call(changePlayers, d, '?id=1', { add: [1], remove: [], captain: 1 });
+  await call(setIcon, d, '?id=1', { icon: 1 });
   const before = await list(d), files = [...d.files.keys()];
   await call(addSamples, d);
   // Mixed on purpose: a sample in the real team, a real player in a sample team, and an uploaded logo on a sample team.
-  await call(changePlayers, d, '?id=1', { add: [900045], remove: [] });
-  await call(changePlayers, d, '?id=900004', { add: [2], remove: [], captain: 2 });
+  await join(d, 1, [900045]);
+  await call(setIcon, d, '?id=900004', { icon: 2 });
   await call(updateTeam, d, '?id=900004', { name: 'Sample Warriors', owner: 'Owner', logo: png });
   assert.equal((await deletePlayer(ask('?id=900001', cookie, 'DELETE'), { ...d, del: async l => { assert.deepEqual(l, []); } })).status, 200);
   assert.equal((await call(removeSamples, d)).status, 200);

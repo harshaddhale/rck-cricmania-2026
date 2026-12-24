@@ -36,8 +36,10 @@ footer{display:flex;align-items:center;gap:1rem;padding:0 3.2rem 1.8rem;min-heig
 #stage h2{font-size:7rem;font-weight:900;line-height:1.05;overflow-wrap:anywhere}#stage p{font-size:2.1rem;color:#e6edf9;text-wrap:balance}#stage .btn{margin-top:1rem}
 #stage.mix{width:100%;max-width:none}#stage.mix h2{font-size:6.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.3}
 #say{color:#ffe08a}
-dialog{border:0;border-radius:1.4rem;padding:2.4rem;color:var(--ink);width:min(46rem,calc(100vw - 24px))}dialog::backdrop{background:#16233ab3}
-dialog h2{font-size:2.4rem;margin-bottom:1rem}dialog p{font-size:1.5rem}dialog div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1rem;margin-top:2rem}
+#sure{border:0;border-radius:1.4rem;padding:2.4rem;color:var(--ink);width:min(46rem,calc(100vw - 24px))}#sure::backdrop{background:#16233ab3}
+#sure h2{font-size:2.4rem;margin-bottom:1rem}#sure p{font-size:1.5rem}#sure div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1rem;margin-top:2rem}
+#sold{margin-top:1.4rem;padding:1rem 1.8rem;border-radius:1.3rem;background:#ffd766;color:#3b2600;font-size:2.6rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.sale{font-size:max(1.25rem,14px)}
 @media(prefers-reduced-motion:reduce){.in *{animation:none!important}}
 /* Phones and upright screens, for checking the page rather than for the auction. */
 @media(max-aspect-ratio:1/1){html{font-size:max(1.5vw,9px)}body{height:auto;min-height:100dvh;overflow:visible}header{flex-wrap:wrap}#player{grid-template-columns:minmax(0,1fr);gap:2.4rem}.photo{width:min(36rem,100%);justify-self:center}#name{font-size:4.6rem;margin-bottom:1.6rem}#facts dd{font-size:2.2rem}#facts div:first-child dd{font-size:3rem}#stage h2,#stage.mix h2{font-size:4rem}footer{flex-wrap:wrap;position:sticky;bottom:0;background:#34507f;padding-top:1.2rem}footer p{order:-1;flex-basis:100%;text-align:left}footer .go{flex:1}}
@@ -50,7 +52,8 @@ dialog h2{font-size:2.4rem;margin-bottom:1rem}dialog p{font-size:1.5rem}dialog d
   <section id="player" hidden aria-live="polite">
     <div class="photo framed" id="photo"></div>
     <div class="info"><p class="reg" id="reg"></p><h2 id="name"></h2>
-      <dl id="facts"><div><dt>Playing style</dt><dd id="style"></dd></div><div><dt>Age group</dt><dd id="age"></dd></div><div><dt>Rotary membership</dt><dd id="member"></dd></div></dl></div>
+      <dl id="facts"><div><dt>Playing style</dt><dd id="style"></dd></div><div><dt>Age group</dt><dd id="age"></dd></div><div><dt>Rotary membership</dt><dd id="member"></dd></div></dl>
+      <p id="sold" role="status" hidden></p></div>
   </section>
 </main>
 <footer id="bar" hidden>
@@ -58,12 +61,14 @@ dialog h2{font-size:2.4rem;margin-bottom:1rem}dialog p{font-size:1.5rem}dialog d
   <button class="btn quiet" id="again">New round</button>
   <p id="say" role="status"></p>
   <button class="btn quiet" id="back">Previous</button>
+  <button class="btn line" id="sell">Sold</button>
   <button class="btn go" id="next">Next player</button>
 </footer>
 <dialog id="sure" aria-labelledby="sTitle"><h2 id="sTitle">Start a new round?</h2>
-  <p>Everyone who isn't in a team goes back into the draw, including players already shown. Add the sold players to their teams first, on the admin page, so they aren't drawn again.</p>
+  <p>Everyone who hasn't been sold goes back into the draw, including players already shown. Players marked as sold stay in their teams.</p>
   <div><button class="btn line" id="sNo" autofocus>Keep going</button><button class="btn" id="sGo">Start new round</button></div></dialog>
 <script src="/faces/framing.js"></script>
+<script src="/sale.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -106,6 +111,10 @@ function bar() {
   $('count').replaceChildren(...(at < 0 ? [] : [el('span', '', 'Player ', el('b', '', String(at + 1)))]), el('span', '', el('b', '', String(waiting.length)), at < 0 ? ' in the draw' : ' still to come'));
   $('back').hidden = !shown.length; $('back').disabled = busy || at < 1;
   $('again').hidden = !shown.length; $('again').disabled = busy;
+  const team = shown[at]?.team;
+  $('sell').hidden = at < 0 || Boolean(team?.icon); $('sell').disabled = busy; $('sell').textContent = team ? 'Change sale' : 'Sold';
+  $('sold').hidden = !team;
+  $('sold').textContent = !team ? '' : team.icon ? `Icon player of ${team.name}` : team.points === null ? `In ${team.name}` : `Sold to ${team.name} for ${Sale.number(team.points)} points`;
   $('next').disabled = busy || (latest && !waiting.length);
   $('next').textContent = at < 0 ? 'Show first player' : latest ? 'Next player' : 'Next shown';
   $('next').hidden = at < 0 && !waiting.length;
@@ -147,7 +156,7 @@ async function shuffle(names, draw) {
   return draw;
 }
 async function next() {
-  if (busy || !auction || $('next').disabled || $('next').hidden || $('sure').open) return;
+  if (busy || !auction || $('next').disabled || $('next').hidden || document.querySelector('dialog[open]')) return;
   const { shown, waiting } = auction;
   busy = true; bar();
   try {
@@ -164,7 +173,7 @@ async function next() {
   } finally { busy = false; $('stage').setAttribute('aria-live', 'polite'); if (auction) bar(); }
 }
 async function previous() {
-  if (busy || !auction || at < 1 || $('sure').open) return;
+  if (busy || !auction || at < 1 || document.querySelector('dialog[open]')) return;
   await show(at - 1); bar();
 }
 async function load(message) {
@@ -182,6 +191,19 @@ async function load(message) {
     stage("The auction couldn't be loaded", 'Check the internet connection. Players already shown are saved.', b);
   }
 }
+/** After a sale: the same player stays on the screen. */
+async function refresh() {
+  const id = auction.shown[at]?.id;
+  try {
+    const fresh = await call('GET');
+    if (!fresh) return;
+    auction = fresh;
+    const n = auction.shown.findIndex(p => p.id === id);
+    if (n < 0) return load();
+    await show(n); bar();
+  } catch { await load("The sale was saved, but the screen couldn't be updated. Please try again."); }
+}
+$('sell').onclick = () => { if (!busy && auction?.shown[at]) Sale.open(auction.shown[at], { changed: refresh, signIn }); };
 $('next').onclick = next; $('back').onclick = previous;
 $('again').onclick = () => $('sure').showModal(); $('sNo').onclick = () => $('sure').close();
 $('sGo').onclick = async () => {
@@ -193,7 +215,7 @@ $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen()
 document.addEventListener('fullscreenchange', () => $('full').lastChild.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen');
 // Arrow keys, and the Page Up and Page Down that presentation clickers send. Space and Enter press the focused button.
 addEventListener('keydown', e => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.querySelector('dialog[open]') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
   if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); previous(); }
 });

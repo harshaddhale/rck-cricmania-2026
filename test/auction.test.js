@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from '../lib/register.js';
 import { deletePlayer } from '../lib/players.js';
-import { createTeam, changePlayers } from '../lib/teams.js';
+import { createTeam, setIcon } from '../lib/teams.js';
+import { sellPlayer, undoSale } from '../lib/squads.js';
 import { ageGroup, showAuction, drawPlayer, restartAuction } from '../lib/auction.js';
 import { ok, setup, ask, login } from './helpers.js';
 
@@ -15,7 +16,7 @@ async function pool(n) {
   const d = setup();
   for (let i = 1; i <= n; i++) await register({ ...ok, name: 'Player ' + i }, d);
   await call(createTeam, d, '', { name: 'Team', owner: 'Owner' });
-  await call(changePlayers, d, '?id=1', { add: [1], remove: [], captain: 1, icon: 1 });
+  await call(setIcon, d, '?id=1', { icon: 1 });
   return d;
 }
 
@@ -32,7 +33,7 @@ test('shows everyone without a team exactly once, then starts a new round', asyn
   assert.deepEqual(shown.map(p => p.id).sort(), [2, 3, 4, 5, 6, 7, 8]);
   assert.deepEqual(waiting, []);
   assert.deepEqual(await show(d), { shown, waiting, inTeams: 1, samples: false }); // a refreshed page shows the same
-  await call(changePlayers, d, '?id=1', { add: [2, 3], remove: [] }); // sold
+  for (const id of [2, 3]) await call(sellPlayer, d, '?id=' + id, { team: 1, points: 10 });
   assert.deepEqual((await (await call(restartAuction, d)).json()).waiting, ['Player 4', 'Player 5', 'Player 6', 'Player 7', 'Player 8']);
 });
 test('a double click or a second screen uses up one player', async () => {
@@ -47,7 +48,7 @@ test('a double click or a second screen uses up one player', async () => {
 test('sends no phone number or birth date to the big screen', async () => {
   const d = await pool(2);
   const { shown: [p] } = await draw(d, 0);
-  assert.deepEqual(Object.keys(p).sort(), ['age', 'crop', 'id', 'membership', 'name', 'photo', 'regNo', 'style', 'turn']);
+  assert.deepEqual(Object.keys(p).sort(), ['age', 'crop', 'group', 'id', 'membership', 'name', 'photo', 'regNo', 'style', 'team', 'turn']);
 });
 test('every waiting player has the same chance', async () => {
   const d = await pool(4), first = { 2: 0, 3: 0, 4: 0 };
@@ -58,4 +59,13 @@ test('age groups change on the birthday', () => {
   const on = dob => ageGroup(dob, '2026-12-24');
   assert.deepEqual(['2006-12-25', '2006-12-24', '1996-12-25', '1996-12-24', '1976-12-25', '1976-12-24', '1971-12-25', '1971-12-24', '1950-01-01'].map(on),
     ['Under 20', '20 to 29', '20 to 29', '30 to 39', '40 to 49', '50 to 54', '50 to 54', '55 and over', '55 and over']);
+});
+test('shows who bought the player, until the sale is undone', async () => {
+  const d = await pool(2);
+  assert.equal((await draw(d, 0)).shown[0].team, null);
+  await call(sellPlayer, d, '?id=2', { team: 1, points: 7500 });
+  assert.deepEqual((await show(d)).shown[0].team, { id: 1, name: 'Team', points: 7500, icon: false });
+  await call(undoSale, d, '?id=2');
+  assert.equal((await show(d)).shown[0].team, null);
+  assert.deepEqual((await (await call(restartAuction, d)).json()).waiting, ['Player 2']);
 });

@@ -1,5 +1,6 @@
 import { run } from '../lib/run.js';
-import { showSquads, savePoints } from '../lib/squads.js';
+import { showSquads, sellPlayer, undoSale } from '../lib/squads.js';
 
 export const GET = run(showSquads);
-export const PATCH = run(savePoints);
+export const PUT = run(sellPlayer);
+export const DELETE = run(undoSale);

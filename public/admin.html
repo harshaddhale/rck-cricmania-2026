@@ -75,8 +75,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .up{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.up .logo{width:84px;height:84px}.up label.btn{display:inline-flex;margin:0;cursor:pointer}.up .btn{min-height:44px}.up input:focus-visible+label{outline:3px solid #7ea2e0;outline-offset:2px}.sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #pick{width:min(620px,calc(100vw - 24px));height:min(820px,calc(100dvh - 24px))}#pick .in{height:100%;display:flex;flex-direction:column;padding:24px 24px 0}#pick .vh{margin-bottom:16px}#pick .vh p{color:var(--soft)}#pick .tools{margin-bottom:12px}
 #pList{flex:1;overflow:auto;margin:0 -24px;padding:4px 24px;border-top:1px solid var(--line)}
-.choice{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;border-bottom:1px solid var(--line)}.choice .btn{min-height:44px;padding:0 14px}.choice .btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.choice .btn.ic[aria-pressed=true]{background:linear-gradient(120deg,#e2a321,#ffe08a);border-color:#e2a321;color:#3b2600}
-.opt{flex:1;display:flex;align-items:center;gap:14px;padding:10px 0;cursor:pointer}.opt .face{width:44px;height:44px}.opt div{flex:1}.opt b{display:block;font-weight:500;overflow-wrap:anywhere}.opt small{color:var(--soft);font-size:14px}.opt input{width:22px;height:22px;flex:none;margin:0 2px;accent-color:var(--navy)}.opt:has(:disabled){cursor:default}.opt:has(:disabled) b{color:var(--soft)}.opt.off b,.opt.off .face{opacity:.6}
+.opt{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.opt .face{width:44px;height:44px}.opt div{flex:1}.opt b{display:block;font-weight:500;overflow-wrap:anywhere}.opt small{color:var(--soft);font-size:14px}.opt input{width:22px;height:22px;flex:none;margin:0 2px;accent-color:var(--navy)}
 #pick .pf{margin:0 -24px;padding:14px 24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px}.pf p{flex:1 1 150px;font-weight:500}.pf .err{flex:1 1 100%;margin:0}
 /* Placeholders shown while the players and teams load. */
 .sk{display:block;height:14px;border-radius:7px;animation:sk 1.4s linear infinite}
@@ -92,8 +91,8 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 @media(max-width:960px){.squad{grid-template-columns:minmax(0,1fr)}.squad>.cap{width:44%;justify-self:center}}
 @media(max-width:700px){#app{display:block;padding-bottom:72px}nav{position:fixed;z-index:2;inset:auto 0 0;height:66px;flex-direction:row;padding:0;border:0;border-top:1px solid var(--line);gap:0}nav img{display:none}nav button{margin:0}nav .on{border-left-color:transparent;background:var(--tint)}nav a,nav button{height:100%;align-content:center;padding:0}
 .page{padding:20px 16px 32px}.head h1{font-size:26px}.stats{gap:12px}.stats .card{padding:16px}.stats .sz{grid-column:1/-1}.stats .total{grid-column:1/-1}.tools select{flex:1 1 130px}
-.row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .pay{grid-area:2/2;padding:2px 10px}.row>:first-child{grid-area:1/1/3/2}.row .act{grid-area:1/3/3/4}.row .none{width:52px;height:52px}.row .c2,.row .bin{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{bottom:82px;width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}#pick .tools{flex-wrap:nowrap}#pick .tools select{flex:0 0 128px}.pf p{flex-basis:100%}.pf .btn{flex:1}
-.panel{padding:14px;gap:14px}.panel .th{padding:10px 12px}.panel .th h2{font-size:20px}.squad{gap:14px}.squad>.cap{width:78%}.squad ul{gap:10px}.squad li{flex-basis:calc((100% - 20px)/3 - .05px)}.team .act{padding:14px}.team .act .btn:first-child{flex:1}.choice .opt{flex-basis:100%}.choice .btn{margin:0 0 12px}.choice .opt+.btn{margin-left:98px}}
+.row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .pay{grid-area:2/2;padding:2px 10px}.row>:first-child{grid-area:1/1/3/2}.row .act{grid-area:1/3/3/4}.row .none{width:52px;height:52px}.row .c2,.row .bin{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{bottom:82px;width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}.pf p{flex-basis:100%}.pf .btn{flex:1}
+.panel{padding:14px;gap:14px}.panel .th{padding:10px 12px}.panel .th h2{font-size:20px}.squad{gap:14px}.squad>.cap{width:78%}.squad ul{gap:10px}.squad li{flex-basis:calc((100% - 20px)/3 - .05px)}.team .act{padding:14px}.team .act .btn:first-child{flex:1}}
 </style>
 </head>
 <body>
@@ -156,10 +155,10 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div class="vf"><button type="button" class="btn line" data-close>Cancel</button><button class="btn" id="eGo"></button></div>
 </form></dialog>
 <dialog id="pick" aria-labelledby="pTitle"><div class="in">
-  <div class="vh"><div><h2 id="pTitle"></h2><p>Tick the players, then choose the icon player, who also becomes captain unless you choose someone else.</p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div class="tools"><input class="field" type="search" id="pq" placeholder="Search players" aria-label="Search players"><select class="field" id="pStyle" aria-label="Playing style"><option value="">All styles</option></select></div>
-  <div id="pList"></div>
-  <div class="pf"><p class="err" id="pErr" role="alert"></p><p id="pCount" aria-live="polite"></p><button class="btn line" data-close>Cancel</button><button class="btn" id="pGo">Save team</button></div>
+  <div class="vh"><div><h2 id="pTitle"></h2><p>The icon player is also the captain. All other players join through the auction.</p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="tools"><input class="field" type="search" id="pq" placeholder="Search registered players" aria-label="Search registered players"></div>
+  <div id="pList" role="radiogroup" aria-labelledby="pTitle"></div>
+  <div class="pf"><p class="err" id="pErr" role="alert"></p><p id="pNow" aria-live="polite"></p><button class="btn line" data-close>Cancel</button><button class="btn" id="pGo">Save</button></div>
 </div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="/faces/framing.js"></script>
@@ -171,7 +170,7 @@ let players = [], teams = [], loaded = false, current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const pic = path => path.startsWith('samples/') ? '/' + path : '/api/players?file=' + encodeURIComponent(path);
-for (const [id, list] of [['fStyle', STYLES], ['pStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']], ['fPay', ['Online', 'Cash']]]) for (const o of list) $(id).add(new Option(o, o));
+for (const [id, list] of [['fStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']], ['fPay', ['Online', 'Cash']]]) for (const o of list) $(id).add(new Option(o, o));
 
 // The sign-in cookie can't be read here, so this only notes whether to expect the dashboard or the sign-in page.
 const HINT = 'cricmania-admin';
@@ -307,7 +306,7 @@ function badge(name, src) {
 const logoOf = t => badge(t.name, t.logo && pic(t.logo));
 const MANY = { Batsman: 'Batsmen', Bowler: 'Bowlers', 'All Rounder': 'All Rounders' };
 const mix = list => STYLES.map(s => [list.filter(p => p.style === s).length, s]).filter(([n]) => n).map(([n, s]) => `${n} ${n > 1 ? MANY[s] : s}`).join(', ');
-const SQUAD = 12; // players in a team, including the captain
+const SQUAD = 12; // players in a team, including the icon player
 const filled = n => `${n} of ${SQUAD} players${n > SQUAD ? ` (${n - SQUAD} too many)` : ''}`;
 const count = n => n === 1 ? '1 player' : n + ' players';
 function renderTeams() {
@@ -320,19 +319,19 @@ function renderTeams() {
     const box = el('div', 'squad');
     box.style.setProperty('--c', Math.max(6, Math.ceil(others.length / 2))); // always two rows, however large the team
     if (captain) box.append(mug(captain, ' cap', el('span', 'tag', 'Captain'), ...(captain.id === t.icon ? [el('span', 'ribbon', 'Icon Player'), drawn('stars', '★★★★★', 'Icon player')] : [])));
-    else if (squad.length) {
+    else {
       const set = el('button', 'btn line', 'Choose icon player'); set.setAttribute('aria-label', 'Choose icon player of ' + t.name); set.onclick = () => pickFor(t);
-      box.append(el('div', 'cap empty', el('p', '', t.icon ? 'No captain yet' : 'No icon player yet'), set));
+      box.append(el('div', 'cap empty', el('p', '', 'No icon player yet'), set));
     }
     if (others.length) box.append(el('ul', '', ...others.map(p => el('li', '', mug(p, '', ...(p.id === t.icon ? [drawn('star', '★', 'Icon player')] : []))))));
-    else box.append(el('p', 'empty', captain ? 'No other players yet' : 'No players chosen yet'));
-    const choose = el('button', 'btn', 'Players & captain'); choose.setAttribute('aria-label', 'Players & captain of ' + t.name); choose.onclick = () => pickFor(t);
+    else box.append(el('p', 'empty', 'Players bought in the auction appear here'));
+    const choose = el('button', 'btn', 'Icon player'); choose.setAttribute('aria-label', 'Icon player of ' + t.name); choose.onclick = () => pickFor(t);
     const icon = (id, label, cls, go) => { const b = el('button', 'btn line' + cls); b.innerHTML = `<svg class="i"><use href="#${id}"/></svg>`; b.setAttribute('aria-label', label + ' ' + t.name); b.onclick = go; return b; };
     return el('article', 'card team', el('div', 'panel', el('div', 'th', logoOf(t), el('div', '', el('h2', '', t.name), el('p', '', 'Owner: ' + t.owner))), box,
         ...(squad.length ? [el('p', 'mix', `${filled(squad.length)}: ${mix(squad)}`)] : [])),
       el('div', 'act', choose, icon('i-pen', 'Edit', '', () => editTeam(t)), icon('i-bin', 'Delete', ' bin', () => askTeam(t))));
   }));
-  if (!teams.length) $('teams').append(el('div', 'card msg', 'No teams yet. Add your first team to start choosing players.'));
+  if (!teams.length) $('teams').append(el('div', 'card msg', 'No teams yet. Add your first team, then choose its icon player.'));
 }
 async function send(method, url, data) {
   const r = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
@@ -384,7 +383,7 @@ $('edit').firstElementChild.addEventListener('submit', async e => {
   try {
     const body = await send(team ? 'PUT' : 'POST', '/api/teams' + (team ? '?id=' + team.id : ''), { name: $('eName').value, owner: $('eOwner').value, logo: newLogo });
     if (!body) return;
-    $('edit').close(); toast(team ? 'Team saved.' : 'Team added. You can now choose its players.');
+    $('edit').close(); toast(team ? 'Team saved.' : 'Team added. You can now choose its icon player.');
     await load();
   } catch (err) { $('eErr').textContent = problem(err); } finally { $('eGo').disabled = false; }
 });
@@ -407,47 +406,34 @@ async function addSamples(b) {
   try { if (await send('POST', '/api/samples')) { toast('Sample data added.'); await load(); } } catch (err) { toast(problem(err)); } finally { b.disabled = false; }
 }
 
-let picking, leader, icon, chosen = new Set();
+let picking, icon;
 function pickFor(t) {
-  picking = t; chosen = new Set(players.filter(p => p.team_id === t.id).map(p => p.id));
-  leader = t.captain; icon = t.icon;
-  $('pTitle').textContent = 'Players & captain of ' + t.name; $('pq').value = $('pStyle').value = ''; $('pErr').textContent = '';
+  picking = t; icon = t.icon;
+  $('pTitle').textContent = 'Icon player of ' + t.name; $('pq').value = ''; $('pErr').textContent = '';
   renderPick(); $('pick').showModal(); $('pList').scrollTop = 0;
 }
-const named = id => players.find(p => p.id === id)?.name;
-const roles = () => icon && icon === leader ? `Icon player and captain: ${named(icon)}` : `${icon ? 'Icon player: ' + named(icon) : 'No icon player yet'}. ${leader ? 'Captain: ' + named(leader) : 'No captain yet'}`;
-function countPick() { const list = players.filter(p => chosen.has(p.id)); $('pCount').textContent = list.length ? `${filled(list.length)}: ${mix(list)}. ${roles()}.` : `Choose up to ${SQUAD} players.`; }
 function renderPick() {
-  const q = $('pq').value.trim().toLowerCase(), elsewhere = p => p.team_id && p.team_id !== picking.id;
-  // Players already in this team first, then everyone available, then players in other teams.
-  const rank = p => p.team_id === picking.id ? 0 : elsewhere(p) ? 2 : 1;
-  const found = players.filter(p => (!q || [p.name, p.whatsapp, p.regNo].some(v => v.toLowerCase().includes(q))) && (!$('pStyle').value || p.style === $('pStyle').value))
-    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-  const buttons = new Map(); // of the players shown, to make them icon player or captain
-  const boxes = new Map();
-  const mark = () => { for (const [id, b] of boxes) b.disabled = !chosen.has(id) && chosen.size >= SQUAD; for (const [id, [star, lead]] of buttons) { star.hidden = lead.hidden = !chosen.has(id); star.textContent = (id === icon ? '★' : '☆') + ' Icon'; star.setAttribute('aria-pressed', id === icon); lead.setAttribute('aria-pressed', id === leader); } countPick(); };
-  $('pList').replaceChildren(...found.map(p => {
-    const box = el('input'); box.type = 'checkbox'; box.checked = chosen.has(p.id); box.disabled = Boolean(elsewhere(p));
-    box.onchange = () => { if (box.checked) chosen.add(p.id); else { chosen.delete(p.id); if (leader === p.id) leader = null; if (icon === p.id) icon = null; } mark(); };
-    if (!box.disabled) boxes.set(p.id, box);
-    const star = el('button', 'btn line ic'); star.setAttribute('aria-label', `Icon player: ${p.name}`);
-    star.onclick = () => { if (icon === p.id) icon = null; else icon = leader = p.id; mark(); }; // icon players are captains by default
-    const lead = el('button', 'btn line', 'Captain'); lead.setAttribute('aria-label', `Captain: ${p.name}`); lead.onclick = () => { leader = leader === p.id ? null : p.id; mark(); };
-    buttons.set(p.id, [star, lead]);
-    return el('div', 'choice', el('label', 'opt' + (box.disabled ? ' off' : ''), box, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.style} · ${p.membership}${box.disabled ? ' · In ' + p.team : ''}`))), star, lead);
-  }));
-  if (!found.length) $('pList').append(el('div', 'msg', players.length ? 'No players match your search.' : 'No one has registered yet.'));
-  mark();
+  const q = $('pq').value.trim().toLowerCase();
+  const free = players.filter(p => !p.team_id || p.team_id === picking.id); // players in other teams can't be chosen
+  const found = free.filter(p => !q || [p.name, p.whatsapp, p.regNo].some(v => v.toLowerCase().includes(q)))
+    .sort((a, b) => (b.id === picking.icon) - (a.id === picking.icon) || a.name.localeCompare(b.name));
+  const choice = (id, ...what) => {
+    const radio = el('input'); radio.type = 'radio'; radio.name = 'icon'; radio.checked = icon === id;
+    radio.onchange = () => { icon = id; now(); };
+    return el('label', 'opt', radio, ...what);
+  };
+  const now = () => { const p = players.find(x => x.id === icon); const was = icon !== picking.icon && players.find(x => x.id === picking.icon); $('pNow').textContent = (p ? `Icon player and captain: ${p.name}.` : 'No icon player chosen.') + (was ? ` ${was.name} leaves the team.` : ''); $('pGo').disabled = icon === picking.icon; };
+  $('pList').replaceChildren(...found.map(p => choice(p.id, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.style} · ${p.membership}${p.team_id && p.id !== picking.icon ? ' · Bought by this team' : ''}`)))));
+  if (picking.icon && !q) $('pList').append(choice(null, el('div', '', el('b', '', 'No icon player'), el('small', '', 'The current one leaves the team'))));
+  if (!found.length) $('pList').prepend(el('div', 'msg', q ? 'No players match your search.' : players.length ? 'Every registered player is already in a team.' : 'No one has registered yet.'));
+  now();
 }
-for (const id of ['pq', 'pStyle']) $(id).addEventListener('input', renderPick);
+$('pq').addEventListener('input', renderPick);
 $('pGo').onclick = async () => {
-  const had = new Set(players.filter(p => p.team_id === picking.id).map(p => p.id));
   $('pGo').disabled = true; $('pErr').textContent = '';
   try {
-    const body = await send('PATCH', '/api/teams?id=' + picking.id, { add: [...chosen].filter(id => !had.has(id)), remove: [...had].filter(id => !chosen.has(id)),
-      captain: leader === picking.captain ? undefined : leader, icon: icon === picking.icon ? undefined : icon });
-    if (!body) return;
-    $('pick').close(); toast(body.warning || `${picking.name} saved with ${count(chosen.size)}.`);
+    if (!await send('PATCH', '/api/teams?id=' + picking.id, { icon })) return;
+    $('pick').close(); toast(icon ? `Icon player of ${picking.name} saved.` : `${picking.name} has no icon player now.`);
     await load();
   } catch (err) { $('pErr').textContent = problem(err); } finally { $('pGo').disabled = false; }
 };

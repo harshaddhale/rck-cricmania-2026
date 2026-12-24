@@ -27,7 +27,7 @@ main{padding:12px 16px 24px;display:grid;gap:6px}
 .part{border-radius:8px;padding:2px 4px;background:var(--needbg)}.part.full{background:var(--okbg)}.part.lead{background:var(--tint)}
 .part h3{font-size:14px;line-height:18px;padding:0 4px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.part h3 span{font-weight:700;color:var(--need)}.part.full h3 span{color:var(--ok)}
 .part ul{margin:0;padding:0;list-style:none}
-.line{display:flex;align-items:center;gap:10px;width:100%;height:var(--row);padding:0 4px;border:0;border-radius:6px;background:none;font-size:15px;text-align:left}
+.seat{display:flex;align-items:center;gap:10px;width:100%;height:var(--row);padding:0 4px;border:0;border-radius:6px;background:none;font-size:15px;text-align:left}
 .face{flex:none;display:grid;place-items:center;width:calc(var(--row) - 3px);height:calc(var(--row) - 3px);border-radius:50%;background:#d5dfef;color:var(--navy);font-size:12px;font-weight:700}
 .free .face{background:none;border:2px dashed #c08a3e}
 .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -35,9 +35,9 @@ main{padding:12px 16px 24px;display:grid;gap:6px}
 .part.extra{background:var(--bg)}
 .who>div{flex:1}.left{text-align:right;font-size:13px;line-height:1.2;color:var(--soft)}.left b{display:block;font-size:20px;color:var(--navy);white-space:nowrap}
 .buy:hover{background:#ffffffb3}.pts{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}.pts.none{font-size:14px;font-weight:500;color:var(--need)}.buy:hover .pts{text-decoration:underline}
-dialog{border:0;border-radius:14px;padding:24px;color:inherit;width:min(400px,calc(100vw - 24px))}dialog::backdrop{background:#16233a99}
-dialog h2{font-size:22px;overflow-wrap:anywhere}dialog p{color:var(--soft)}dialog label{display:block;font-weight:500;margin:16px 0 6px}dialog .field{font-size:20px;font-weight:500}dialog .err{color:var(--red);margin-top:8px}
-.act{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+
+
+
 .msg{grid-column:1/-1;text-align:center;display:grid;justify-items:center;gap:12px;padding:56px 20px}.msg h2{font-size:24px}.msg p{color:var(--soft)}
 @media(max-width:600px){header{padding:14px 16px}#groups{width:100%;display:grid;gap:6px}main{padding:10px 10px 24px}}
 /* On a full HD screen, rows take the height that lets two rows of cards, so ten teams, fit without scrolling. */
@@ -50,12 +50,9 @@ dialog h2{font-size:22px;overflow-wrap:anywhere}dialog p{color:var(--soft)}dialo
   <div class="brand"><img src="/favicon.svg" alt=""><div><h1>CricMania 2026 squads</h1><p id="sum" role="status"></p></div></div>
   <div id="groups" role="group" aria-label="Show only the teams that still need" hidden></div>
 </header>
-<dialog id="buy" aria-labelledby="bName"><form><h2 id="bName"></h2><p id="bTeam"></p>
-  <label for="bPoints">Points the player was bought for</label><input class="field" id="bPoints" inputmode="numeric" autocomplete="off" placeholder="For example 12,500">
-  <p id="bLeft"></p><p class="err" id="bErr" role="alert"></p>
-  <div class="act"><button type="button" class="btn line" id="bNo">Cancel</button><button class="btn" id="bGo">Save</button></div></form></dialog>
 <main><p id="note" role="status" hidden></p><ul id="list"></ul></main>
 <script src="/faces/framing.js"></script>
+<script src="/sale.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -78,17 +75,17 @@ function face(p) {
   }
   return faces.get(p.id);
 }
-const number = n => n.toLocaleString('en-US');
+const { number } = Sale;
 function person(p, team) {
   const name = el('span', 'name', p.name); name.title = p.name;
-  if (p === team.lead) return el('li', '', el('div', 'line', face(p), name, el('span', 'tag', 'Icon'))); // the icon player isn't bought
-  const has = p.points !== null, buy = el('button', 'line buy', face(p), name, el('span', 'pts' + (has ? '' : ' none'), has ? number(p.points) : 'Add points'));
-  buy.setAttribute('aria-label', `${p.name}, ${has ? number(p.points) + ' points. Change' : 'add points'}`);
-  buy.onclick = () => enter(p, team);
+  if (p === team.lead) return el('li', '', el('div', 'seat', face(p), name, el('span', 'tag', 'Icon'))); // the icon player isn't bought
+  const has = p.points !== null, buy = el('button', 'seat buy', face(p), name, el('span', 'pts' + (has ? '' : ' none'), has ? number(p.points) : 'Add points'));
+  buy.setAttribute('aria-label', `${p.name}, ${has ? number(p.points) + ' points. Change sale' : 'add points'}`);
+  buy.onclick = () => correct(p, team);
   return el('li', '', buy);
 }
 function free(cls) {
-  const li = el('li', 'free', el('div', 'line', el('span', 'face'), ...(cls === 'lead' ? [el('span', 'name', 'Not chosen yet'), el('span', 'tag', 'Icon')] : [])));
+  const li = el('li', 'free', el('div', 'seat', el('span', 'face'), ...(cls === 'lead' ? [el('span', 'name', 'Not chosen yet'), el('span', 'tag', 'Icon')] : [])));
   if (cls === 'lead') return li;
   li.setAttribute('aria-hidden', 'true'); // the heading already says how many are missing
   return li;
@@ -117,6 +114,11 @@ function message(title, text, button) {
   $('groups').hidden = true; $('sum').textContent = ''; $('note').hidden = true;
   $('list').replaceChildren(el('li', 'card msg', el('h2', '', title), el('p', '', text), ...(button ? [button] : [])));
 }
+function signedOut() {
+  const a = el('a', 'btn', 'Go to sign in'); a.href = '/admin';
+  data = undefined; last = '';
+  message('Please sign in', 'Sign in on the admin page, then open the squads again.', a);
+}
 function render() {
   const { teams, groups, samples } = data;
   if (!teams.length) return message('No teams yet', 'Add teams on the admin page. They appear here by themselves.');
@@ -139,41 +141,14 @@ function render() {
   $('note').textContent = !chosen ? '' : rows.length ? `Showing only the teams that still need: ${chosen.label}. Click the yellow button again to see every team.` : `Every team has filled: ${chosen.label}. Click the yellow button again to see every team.`;
   $('list').replaceChildren(...rows.map(row));
 }
-let buying; // the player and team in the dialog
-const typed = () => $('bPoints').value.replace(/[,\s]/g, '');
-function enter(p, team) {
-  buying = { p, room: team.left + (p.points ?? 0) };
-  $('bName').textContent = p.name; $('bTeam').textContent = team.name;
-  $('bPoints').value = p.points === null ? '' : number(p.points);
-  $('bErr').textContent = ''; preview(); $('buy').showModal(); $('bPoints').select();
-}
-function preview() {
-  const points = Number(typed());
-  $('bLeft').textContent = /^\d*$/.test(typed()) && points <= buying.room ? `Leaves the team ${number(buying.room - points)} points.` : `The team has ${number(buying.room)} points for this player.`;
-}
-$('bPoints').oninput = () => { $('bErr').textContent = ''; preview(); };
-$('bNo').onclick = () => $('buy').close();
-$('buy').firstElementChild.onsubmit = async e => {
-  e.preventDefault();
-  if (!/^\d*$/.test(typed())) return $('bErr').textContent = 'Please enter a whole number, or leave it empty.';
-  $('bGo').disabled = true; $('bErr').textContent = '';
-  try {
-    const r = await fetch('/api/squads?id=' + buying.p.id, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ points: typed() ? Number(typed()) : null }) });
-    if (!r.ok) return $('bErr').textContent = (await r.json()).message;
-    $('buy').close(); await load(true);
-  } catch { $('bErr').textContent = "The points couldn't be saved. Check your internet connection."; } finally { $('bGo').disabled = false; }
-};
+const correct = (p, team) => Sale.open({ ...p, team: { id: team.id, points: p.points } }, { changed: () => load(true), signIn: signedOut });
 let again = false;
 async function load(now) {
   if (loading) { again ||= now === true; return; } // an answer already on its way may be from before the change
   loading = true; clearTimeout(timer);
   try {
     const r = await fetch('/api/squads');
-    if (r.status === 401) {
-      const a = el('a', 'btn', 'Go to sign in'); a.href = '/admin';
-      data = undefined; last = '';
-      return message('Please sign in', 'Sign in on the admin page, then open the squads again.', a);
-    }
+    if (r.status === 401) return signedOut();
     if (!r.ok) throw 0;
     const text = await r.text();
     if (text !== last || !data) { data = JSON.parse(text); last = text; render(); }
