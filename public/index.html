@@ -36,12 +36,14 @@ fieldset{border:0;margin:0;padding:0}
 .opts label:hover span{border-color:var(--navy)}
 .opts :checked+span{background:var(--navy);border-color:var(--navy);color:#fff}.opts :checked+span svg{color:#fff}
 .opts :focus-visible+span,.drop:focus-within{outline:3px solid #7ea2e0;outline-offset:2px}
-.drop{position:relative;display:grid;place-items:center;height:190px;border:1.5px dashed var(--edge);border-radius:12px;background:var(--bg);overflow:hidden;text-align:center;color:var(--navy);font-weight:500;transition:background .15s}
+.drop{position:relative;display:flex;align-items:center;gap:16px;padding:14px;border:1.5px dashed var(--edge);border-radius:12px;background:var(--bg);transition:background .15s}
 .drop:hover,.drop.over{background:var(--tint)}
-.drop span{display:grid;justify-items:center;gap:8px;padding:12px}.drop svg.i{width:32px;height:32px}
+.thumb{width:84px;height:84px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#fff;color:var(--navy)}.thumb svg{width:34px;height:34px}.thumb img{width:100%;height:100%;object-fit:cover}
+.drop p{flex:1}.drop b{display:block;font-weight:500}.drop small{display:block;font-size:14px;line-height:1.4;color:var(--soft)}
 .drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
-.drop img{width:100%;height:187px;object-fit:contain}
-.again{font-size:14px;color:var(--soft);margin-top:6px}
+[data-f=payment] .thumb img{object-fit:contain}
+.has{border-style:solid;border-color:var(--line)}
+[data-f=paymentMode] span{padding:16px 8px;gap:4px}[data-f=paymentMode] em{font-style:normal}[data-f=paymentMode] svg{margin-bottom:4px}[data-f=paymentMode] small{font-size:14px;font-weight:400;color:var(--soft)}[data-f=paymentMode] :checked+span small{color:#fff}
 .bad .field,.bad .opts span,.bad .drop,.bad .tel span{border-color:var(--red)}
 aside{display:grid;gap:16px;text-align:center}
 .face{width:112px;height:112px;margin:0 auto 14px;border-radius:50%;background:var(--tint);color:var(--navy);display:grid;place-items:center;overflow:hidden}
@@ -55,7 +57,7 @@ aside h2{margin:0;overflow-wrap:anywhere}#pSub{color:var(--soft)}
 #done svg{width:64px;height:64px;color:#1c8a4d}#done h2{font-size:28px;margin:12px 0 20px}
 #regNo{display:block;font-size:44px;line-height:1.2;color:var(--navy);background:var(--tint);border-radius:12px;padding:16px;margin-bottom:18px}
 #done .btn{margin-top:22px}
-@media(min-width:620px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}[data-f=membership] .opts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:620px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}[data-f=paymentMode] span{display:grid;grid-template-columns:auto 1fr;justify-content:start;column-gap:14px;padding:14px 18px;text-align:left}[data-f=paymentMode] svg{grid-row:1/3;margin:0}[data-f=paymentMode] em{align-self:end}[data-f=paymentMode] small{align-self:start}[data-f=membership] .opts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:960px){form{grid-template-columns:minmax(0,1fr) 320px}aside{position:sticky;top:24px}}
 /* Below desktop width the player card becomes a bar fixed to the bottom of the screen. */
 @media(max-width:959px){html{scroll-padding-bottom:130px}
@@ -67,7 +69,7 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
 #send{grid-area:send;width:auto;min-height:48px;font-size:16px}
 .prog{grid-area:prog;display:flex;align-items:center;gap:12px;margin-top:10px}.bar{flex:1}#count{font-size:14px;line-height:1.3}
 #formErr{grid-area:err}}
-@media(max-width:619px){.hero{padding:26px 22px 150px;align-items:flex-start}.hero>svg{top:auto;height:136px}aside.card{margin:0 -16px -40px;padding:12px 16px 14px}.card{padding:20px 16px}main{padding:16px 16px 40px}}
+@media(max-width:619px){.drop{flex-wrap:wrap;gap:12px 14px}.drop .btn{width:100%;min-height:44px}.thumb{width:72px;height:72px}.hero{padding:26px 22px 150px;align-items:flex-start}.hero>svg{top:auto;height:136px}aside.card{margin:0 -16px -40px;padding:12px 16px 14px}.card{padding:20px 16px}main{padding:16px 16px 40px}}
 </style>
 </head>
 <body>
@@ -78,6 +80,8 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.500c1-4 4-6 8-6s7 2 8 6"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></symbol>
 <symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M9.500 12l2 2 3.500-4M11 18.500h2"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/><path d="M6 12h.01M18 12h.01"/></symbol>
 </defs></svg>
 <div class="top"><div><b><img src="/favicon.svg" alt="">RCK CricMania</b><a href="/admin"><svg class="i"><use href="#i-user"/></svg>Admin</a></div></div>
 <main>
@@ -103,11 +107,10 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
   <fieldset data-f="style" data-o="Batsman|Bowler|All Rounder" data-i="bat|ball|both"><legend>Playing style</legend></fieldset>
   <fieldset data-f="size" data-o="XS|S|M|L|XL|2XL|3XL"><legend>T-shirt size</legend></fieldset>
 </div></section>
-<section class="card"><h2>Photo and payment</h2><div class="grid two">
-  <div data-f="photo"><label class="q" for="photo">Your photo</label><div class="drop"><span><svg class="i"><use href="#i-cam"/></svg>Choose a photo</span><img alt="Your chosen photo" hidden><input type="file" id="photo" accept="image/*" aria-describedby="e-photo"></div><p class="again" hidden>Tap the picture to change it.</p><p class="err" id="e-photo"></p></div>
-  <div class="grid" style="align-content:start"><fieldset data-f="paymentMode" data-o="Online|Cash"><legend>Payment mode</legend></fieldset>
-  <p id="cash" style="margin-top:-8px" hidden>No screenshot is needed for cash.</p>
-  <div data-f="payment" hidden><label class="q" for="payment">Payment screenshot</label><div class="drop"><span><svg class="i"><use href="#i-bill"/></svg>Choose the screenshot</span><img alt="Your chosen payment screenshot" hidden><input type="file" id="payment" accept="image/*" aria-describedby="e-payment"></div><p class="again" hidden>Tap the picture to change it.</p><p class="err" id="e-payment"></p></div></div>
+<section class="card" data-f="photo"><h2><label for="photo">Your photo</label></h2><div class="drop"><div class="thumb"><svg class="i"><use href="#i-cam"/></svg><img alt="Your chosen photo" hidden></div><p><b data-done="Photo added">Add a clear photo</b><small>Your face should be easy to see.</small></p><span class="btn line" aria-hidden="true">Choose</span><input type="file" id="photo" accept="image/*" aria-describedby="e-photo"></div><p class="err" id="e-photo"></p></section>
+<section class="card"><h2>Payment</h2><div class="grid">
+  <fieldset data-f="paymentMode" data-o="Online|Cash" data-i="phone|cash" data-s="Upload your screenshot|No screenshot needed"><legend>Payment mode</legend></fieldset>
+  <div data-f="payment" hidden><label class="q" for="payment">Payment screenshot</label><div class="drop"><div class="thumb"><svg class="i"><use href="#i-bill"/></svg><img alt="Your chosen payment screenshot" hidden></div><p><b data-done="Screenshot added">Add your screenshot</b><small>It should show the amount and the date.</small></p><span class="btn line" aria-hidden="true">Choose</span><input type="file" id="payment" accept="image/*" aria-describedby="e-payment"></div><p class="err" id="e-payment"></p></div>
 </div></section>
 </div>
 <aside class="card">
@@ -131,9 +134,9 @@ const form = $('form'), send = $('send'), images = {}, reading = {}, DRAFT = 'cr
 const box = f => form.querySelector(`[data-f=${f}]`);
 
 for (const fs of form.querySelectorAll('fieldset[data-o]')) {
-  const f = fs.dataset.f, icons = fs.dataset.i?.split('|');
+  const f = fs.dataset.f, icons = fs.dataset.i?.split('|'), notes = fs.dataset.s?.split('|');
   fs.insertAdjacentHTML('beforeend', `<div class="opts">${fs.dataset.o.split('|').map((o, i) =>
-    `<label><input type="radio" name="${f}" id="${f}-${i}" value="${o}" aria-describedby="e-${f}"><span>${icons ? `<svg class="i"><use href="#i-${icons[i]}"/></svg>` : ''}${o}</span></label>`).join('')}</div><p class="err" id="e-${f}"></p>`);
+    `<label><input type="radio" name="${f}" id="${f}-${i}" value="${o}" aria-describedby="e-${f}"><span>${icons ? `<svg class="i"><use href="#i-${icons[i]}"/></svg>` : ''}${notes ? `<em>${o}</em><small>${notes[i]}</small>` : o}</span></label>`).join('')}</div><p class="err" id="e-${f}"></p>`);
 }
 const pad = n => String(n).padStart(2, '0'), now = new Date();
 const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
@@ -177,7 +180,9 @@ function shrink(file, maxW, maxH) {
 function showImage(f, src) {
   const b = box(f), img = b.querySelector('img');
   if (src) img.src = src; else img.removeAttribute('src');
-  img.hidden = !src; b.querySelector('.drop span').hidden = !!src; b.querySelector('.again').hidden = !src;
+  img.hidden = !src; b.querySelector('.thumb svg').toggleAttribute('hidden', !!src);
+  b.querySelector('.drop').classList.toggle('has', !!src); b.querySelector('.drop .btn').textContent = src ? 'Change' : 'Choose';
+  const title = b.querySelector('.drop b'); title.dataset.todo ??= title.textContent; title.textContent = src ? title.dataset.done : title.dataset.todo;
   refresh();
 }
 for (const [f, w, h] of [['photo', 1200, 1600], ['payment', 1200, 3000]]) {
@@ -218,7 +223,7 @@ function problems(p) {
 // The player card and progress bar beside the form.
 function refresh() {
   const p = collect(), checks = Object.values(problems(p)), total = checks.length, done = checks.filter(c => !c).length;
-  box('payment').hidden = p.paymentMode !== 'Online'; $('cash').hidden = p.paymentMode !== 'Cash';
+  box('payment').hidden = p.paymentMode !== 'Online';
   $('pName').textContent = p.name || 'Your player card';
   $('pSub').textContent = p.style || 'Fills in as you go';
   $('pTags').replaceChildren(...[p.membership, p.size && 'T-shirt ' + p.size].filter(Boolean).map(t => Object.assign(document.createElement('span'), { textContent: t })));
