@@ -1,4 +1,4 @@
-# RCK CricMania 2026: player registration and teams
+# RCK CricMania 2026-27: player registration and teams
 
 - `public/index.html`: the form. Payment happens outside the form. Players choose Online, and upload a screenshot of it, or Cash.
 - `public/faces/`: finds the face in a photo, in the browser, so that lists and cards show the face and torso. The stored photo isn't changed.
