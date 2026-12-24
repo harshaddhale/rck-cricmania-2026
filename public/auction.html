@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CricMania 2026 auction</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+/* Everything is sized in rem, and 1rem follows the screen, so the page looks the same on any projector. */
+html{font-size:min(1vw,1.7778vh)}
+body{height:100vh;height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font-size:1.3rem;color:#fff;overflow:hidden;background:#34507f linear-gradient(115deg,#4c638f 0 46%,transparent 46%)}
+header{display:flex;align-items:center;gap:1.1rem;padding:1.8rem 3.2rem 0}header img{width:3.4rem}header h1{font-size:2rem;flex:1}
+.count{display:flex;gap:1.6rem;font-size:1.7rem;font-weight:500}.count b{font-weight:900}
+main{display:grid;align-items:center;padding:1.4rem 3.2rem}
+.btn{min-height:4.2rem;padding:0 2rem;border-radius:.9rem;border-width:.12rem;font-size:1.5rem;gap:.7rem}.btn svg.i{width:1.8rem;height:1.8rem}
+.btn.go{background:#ffd766;color:#3b2600;font-weight:700;padding:0 3rem}.btn.go:hover{background:#ffe08a}
+.btn.quiet{background:none;border-color:#ffffff66;color:#fff}.btn.quiet:hover{background:#ffffff1f}
+:focus-visible{outline-color:#fff}
+footer{display:flex;align-items:center;gap:1rem;padding:0 3.2rem 1.8rem;min-height:6rem}footer p{flex:1;text-align:right;font-weight:500;padding-right:.6rem}
+/* The player */
+#player{display:grid;grid-template-columns:36rem minmax(0,1fr);gap:4rem;align-items:center}
+.photo{width:36rem;aspect-ratio:1;border-radius:2rem;background:#dce6f5;box-shadow:0 1.4rem 3.6rem #14233f73}
+.photo .letters{position:absolute;inset:0;display:grid;place-items:center;font-size:12rem;font-weight:900;color:var(--navy)}
+.reg{font-size:1.7rem;font-weight:500;color:#dbe5f6}
+#name{font-size:6.8rem;font-weight:900;line-height:1.04;letter-spacing:-.01em;margin:.4rem 0 2.6rem;overflow-wrap:anywhere}
+#facts{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;color:var(--ink)}
+#facts div{padding:1.3rem 1.8rem 1.5rem;border-radius:1.3rem;background:#fff}#facts div:first-child{grid-column:1/-1}
+#facts dt{font-size:1.5rem;color:var(--soft)}#facts dd{margin:0;font-size:2.9rem;font-weight:700;line-height:1.15}#facts div:first-child dd{font-size:4.4rem;color:var(--navy)}
+.in .photo{animation:pop .55s cubic-bezier(.2,.9,.3,1)}.in .info>*{animation:rise .5s .12s cubic-bezier(.2,.8,.3,1) backwards}.in #facts{animation-delay:.24s}
+@keyframes pop{from{transform:scale(.86);opacity:0}}@keyframes rise{from{transform:translateY(2.4rem);opacity:0}}
+/* Before the first player, while names shuffle, and messages */
+#stage{justify-self:center;text-align:center;display:grid;justify-items:center;gap:1.6rem;max-width:76rem}
+#stage h2{font-size:7rem;font-weight:900;line-height:1.05;overflow-wrap:anywhere}#stage p{font-size:2.1rem;color:#e6edf9;text-wrap:balance}#stage .btn{margin-top:1rem}
+#stage.mix{width:100%;max-width:none}#stage.mix h2{font-size:6.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.3}
+#say{color:#ffe08a}
+dialog{border:0;border-radius:1.4rem;padding:2.4rem;color:var(--ink);width:min(46rem,calc(100vw - 24px))}dialog::backdrop{background:#16233ab3}
+dialog h2{font-size:2.4rem;margin-bottom:1rem}dialog p{font-size:1.5rem}dialog div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1rem;margin-top:2rem}
+@media(prefers-reduced-motion:reduce){.in *{animation:none!important}}
+/* Phones and upright screens, for checking the page rather than for the auction. */
+@media(max-aspect-ratio:1/1){html{font-size:max(1.5vw,9px)}body{height:auto;min-height:100dvh;overflow:visible}header{flex-wrap:wrap}#player{grid-template-columns:minmax(0,1fr);gap:2.4rem}.photo{width:min(36rem,100%);justify-self:center}#name{font-size:4.6rem;margin-bottom:1.6rem}#facts dd{font-size:2.2rem}#facts div:first-child dd{font-size:3rem}#stage h2,#stage.mix h2{font-size:4rem}footer{flex-wrap:wrap;position:sticky;bottom:0;background:#34507f;padding-top:1.2rem}footer p{order:-1;flex-basis:100%;text-align:left}footer .go{flex:1}}
+</style>
+</head>
+<body>
+<header><img src="/favicon.svg" alt=""><h1>CricMania 2026 Player Auction</h1><div class="count" id="count"></div></header>
+<main>
+  <div id="stage" aria-live="polite"></div>
+  <section id="player" hidden aria-live="polite">
+    <div class="photo framed" id="photo"></div>
+    <div class="info"><p class="reg" id="reg"></p><h2 id="name"></h2>
+      <dl id="facts"><div><dt>Playing style</dt><dd id="style"></dd></div><div><dt>Age group</dt><dd id="age"></dd></div><div><dt>Rotary membership</dt><dd id="member"></dd></div></dl></div>
+  </section>
+</main>
+<footer id="bar" hidden>
+  <button class="btn quiet" id="full"><svg class="i" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>Full screen</button>
+  <button class="btn quiet" id="again">New round</button>
+  <p id="say" role="status"></p>
+  <button class="btn quiet" id="back">Previous</button>
+  <button class="btn go" id="next">Next player</button>
+</footer>
+<dialog id="sure" aria-labelledby="sTitle"><h2 id="sTitle">Start a new round?</h2>
+  <p>Everyone who isn't in a team goes back into the draw, including players already shown. Add the sold players to their teams first, on the admin page, so they aren't drawn again.</p>
+  <div><button class="btn line" id="sNo" autofocus>Keep going</button><button class="btn" id="sGo">Start new round</button></div></dialog>
+<script src="/faces/framing.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+const pic = path => path.startsWith('samples/') ? '/' + path : '/api/players?file=' + encodeURIComponent(path);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const count = n => n === 1 ? '1 player' : n + ' players';
+let auction, at = -1, busy = false; // at: which of the shown players is on the screen
+
+async function call(method, data) {
+  const r = await fetch('/api/auction', { method, ...(data && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }) });
+  if (r.status === 401) { signIn(); return null; }
+  if (!r.ok) throw 0;
+  return r.json();
+}
+function stage(title, text, button) {
+  $('player').hidden = true; $('stage').hidden = false; $('stage').className = '';
+  $('stage').replaceChildren(el('h2', '', title), ...[text].flat().filter(Boolean).map(t => el('p', '', t)), ...(button ? [button] : []));
+}
+function signIn() {
+  const a = el('a', 'btn go', 'Go to sign in'); a.href = '/admin';
+  $('bar').hidden = true; $('count').replaceChildren(); auction = null;
+  if ($('sure').open) $('sure').close();
+  stage('Please sign in', 'Sign in on the admin page, then open the auction again.', a);
+}
+const cache = new Map(); // photos that are ready to show, by player
+function photo(p) {
+  if (!cache.has(p.id)) cache.set(p.id, (async () => {
+    const img = new Image(); img.alt = ''; img.src = pic(p.photo);
+    try { await img.decode(); } catch { cache.delete(p.id); return null; }
+    Framing.apply(img, p.crop || await Framing.find(img).catch(() => null));
+    return img;
+  })());
+  return cache.get(p.id);
+}
+function bar() {
+  const { shown, waiting, samples } = auction, latest = at === shown.length - 1;
+  $('bar').hidden = false;
+  $('count').replaceChildren(...(at < 0 ? [] : [el('span', '', 'Player ', el('b', '', String(at + 1)))]), el('span', '', el('b', '', String(waiting.length)), at < 0 ? ' in the draw' : ' still to come'));
+  $('back').hidden = !shown.length; $('back').disabled = busy || at < 1;
+  $('again').hidden = !shown.length; $('again').disabled = busy;
+  $('next').disabled = busy || (latest && !waiting.length);
+  $('next').textContent = at < 0 ? 'Show first player' : latest ? 'Next player' : 'Next shown';
+  $('next').hidden = at < 0 && !waiting.length;
+  $('say').textContent = at >= 0 && latest && !waiting.length ? 'That was the last player.' : samples ? 'Sample players are in this draw.' : '';
+}
+function start() {
+  const { waiting, inTeams } = auction;
+  at = -1;
+  if (waiting.length) stage('Ready to start', [`${count(waiting.length)} in the draw. Each one has an equal chance, and is shown once.`, inTeams && `${count(inTeams)} already in a team ${inTeams === 1 ? 'is' : 'are'} left out.`]);
+  else stage('No players to draw', inTeams ? 'Everyone who has registered is already in a team.' : 'No one has registered yet.');
+  bar();
+}
+async function show(n, reveal) {
+  const p = auction.shown[n];
+  at = n;
+  const img = await Promise.race([photo(p), wait(8000)]);
+  if (at !== n || !auction) return;
+  $('photo').replaceChildren(img || el('span', 'letters', p.name.split(' ').slice(0, 2).map(w => [...w][0].toUpperCase()).join('')));
+  $('reg').textContent = p.regNo; $('name').textContent = p.name;
+  $('style').textContent = p.style; $('age').textContent = p.age; $('member').textContent = p.membership;
+  $('stage').hidden = true; $('player').hidden = false;
+  $('player').classList.toggle('in', Boolean(reveal));
+  // A long name gets smaller letters, so that it takes at most two lines.
+  const name = $('name'); name.style.fontSize = '';
+  for (let size = parseFloat(getComputedStyle(name).fontSize); name.offsetHeight > size * 2.2 && size > 12;) name.style.fontSize = (size *= 0.92) / parseFloat(getComputedStyle(document.documentElement).fontSize) + 'rem';
+}
+/** Runs through names while the draw is on its way. The server picks the player; the names shown here are only for suspense. */
+async function shuffle(names, draw) {
+  if (calm.matches) return draw;
+  stage('', ''); $('stage').className = 'mix'; $('stage').setAttribute('aria-live', 'off');
+  const title = $('stage').firstChild;
+  let done = false; draw.then(() => done = true, () => done = true);
+  for (let pause = 60, spent = 0, i = Math.floor(Math.random() * names.length); spent < 2400 || !done; i++) {
+    title.textContent = names[i % names.length];
+    if (done || spent < 1200) pause = spent > 1200 ? pause * 1.18 : 60;
+    await wait(pause); spent += pause;
+    pause = Math.min(pause, 380);
+  }
+  return draw;
+}
+async function next() {
+  if (busy || !auction || $('next').disabled || $('next').hidden || $('sure').open) return;
+  const { shown, waiting } = auction;
+  busy = true; bar();
+  try {
+    if (at < shown.length - 1) await show(at + 1);
+    else {
+      const fresh = await shuffle(waiting, call('POST', { turn: shown.at(-1)?.turn ?? 0 }).then(async a => { if (a?.shown.length) await Promise.race([photo(a.shown.at(-1)), wait(8000)]); return a; }));
+      if (!fresh) return;
+      auction = fresh;
+      if (fresh.shown.length) await show(fresh.shown.length - 1, true); else start();
+    }
+  } catch {
+    // The draw may have been saved even though the answer got lost, so ask again before showing anything.
+    await load("The next player couldn't be loaded. Please try again.");
+  } finally { busy = false; $('stage').setAttribute('aria-live', 'polite'); if (auction) bar(); }
+}
+async function previous() {
+  if (busy || !auction || at < 1 || $('sure').open) return;
+  await show(at - 1); bar();
+}
+async function load(message) {
+  try {
+    const fresh = await call('GET');
+    if (!fresh) return;
+    const grew = auction && fresh.shown.length > auction.shown.length;
+    auction = fresh;
+    if (auction.shown.length) await show(auction.shown.length - 1); else start();
+    bar();
+    if (message && !grew) setTimeout(() => $('say').textContent = message);
+  } catch {
+    const b = el('button', 'btn go', 'Try again'); b.onclick = () => load();
+    auction = null; $('bar').hidden = true;
+    stage("The auction couldn't be loaded", 'Check the internet connection. Players already shown are saved.', b);
+  }
+}
+$('next').onclick = next; $('back').onclick = previous;
+$('again').onclick = () => $('sure').showModal(); $('sNo').onclick = () => $('sure').close();
+$('sGo').onclick = async () => {
+  $('sGo').disabled = true;
+  try { const fresh = await call('DELETE'); if (fresh) { auction = fresh; start(); } } catch { $('say').textContent = "The new round couldn't be started. Please try again."; } finally { $('sGo').disabled = false; if ($('sure').open) $('sure').close(); }
+};
+$('full').hidden = !document.documentElement.requestFullscreen;
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.addEventListener('fullscreenchange', () => $('full').lastChild.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen');
+// Arrow keys, and the Page Up and Page Down that presentation clickers send. Space and Enter press the focused button.
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); previous(); }
+});
+load();
+}
+</script>
+</body>
+</html>

@@ -5,8 +5,9 @@
 - `api/register.js`: saves a registration. Details go to Neon Postgres, pictures to a private Vercel Blob store.
 - `public/admin.html`: the admin page at `/admin`. Sign in with `ADMIN_PASSWORD` to view, search, download and delete players, and to manage teams.
 - The Teams tab of the admin page holds the teams, each with a name, logo, owner, players picked from the registrations, an icon player and a captain. The icon player becomes captain unless someone else is chosen. A team has at most 12 players, including the captain, and a player can be in one team.
+- `public/auction.html`: the auction screen at `/auction`, for a projector. It shows one random player at a time, for the owners to bid on. `lib/auction.js` draws from everyone who isn't in a team and hasn't been shown yet, each with the same chance. The age groups are set at the top of that file.
 - Add sample data, at the bottom of the admin page, adds made-up players and teams for testing (`lib/samples.js`). Remove sample data takes out only those.
-- `api/players.js`, `api/teams.js` and `api/session.js`: the data and sign-in behind the admin page.
+- `api/players.js`, `api/teams.js`, `api/auction.js` and `api/session.js`: the data and sign-in behind the admin page.
 
 ## Put it live on Vercel
 
