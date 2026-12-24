@@ -19,33 +19,30 @@ header{background:#34507f linear-gradient(115deg,#4c638f 0 46%,transparent 46%);
 header :focus-visible{outline-color:#fff}
 main{padding:12px 16px 24px;display:grid;gap:6px}
 #note{font-size:15px;font-weight:500;color:var(--need);padding:0 4px}
-/* Ten teams fit on a full HD screen without scrolling, five in a row. */
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px;margin:0;padding:0;list-style:none}
-.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:5px;background:#fff;border-radius:12px;padding:8px}
-.who,.part.ann,.part.open,.part.extra{grid-column:1/-1}.part.senior{grid-column:span 2}
-.part.ann,.part.open,.part.extra{order:1} /* the icon player and the two 55+ places share the first row */
+#list{--row:34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.team{display:grid;align-content:start;gap:4px;background:#fff;border-radius:12px;padding:6px}
 .who{display:flex;align-items:center;gap:10px;padding:0 4px 2px}
 .logo{width:42px;height:42px;flex:none;border-radius:9px;object-fit:contain;display:grid;place-items:center;background:var(--tint);color:var(--navy);font-weight:700}
 .who h2{font-size:17px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.who p{font-size:14px;color:var(--soft)}
-.part{border-radius:8px;padding:4px 6px 5px;background:var(--needbg)}.part.full{background:var(--okbg)}.part.lead{background:var(--tint)}
-.part h3{font-size:14px;line-height:1.4;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.part h3 span{font-weight:700;color:var(--need)}.part.full h3 span{color:var(--ok)}
-.part ul{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px 4px;margin:2px 0 0;padding:0;list-style:none}
-.part li{text-align:center;font-size:13px;line-height:1.25}
-.face{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 1px;border-radius:50%;background:#d5dfef;color:var(--navy);font-weight:700}
-.part.open ul,.part.extra ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+.part{border-radius:8px;padding:2px 4px;background:var(--needbg)}.part.full{background:var(--okbg)}.part.lead{background:var(--tint)}
+.part h3{font-size:14px;line-height:18px;padding:0 4px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.part h3 span{font-weight:700;color:var(--need)}.part.full h3 span{color:var(--ok)}
+.part ul{margin:0;padding:0;list-style:none}
+.line{display:flex;align-items:center;gap:10px;width:100%;height:var(--row);padding:0 4px;border:0;border-radius:6px;background:none;font-size:15px;text-align:left}
+.face{flex:none;display:grid;place-items:center;width:calc(var(--row) - 3px);height:calc(var(--row) - 3px);border-radius:50%;background:#d5dfef;color:var(--navy);font-size:12px;font-weight:700}
 .free .face{background:none;border:2px dashed #c08a3e}
-.name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:14px;font-weight:700;color:var(--navy)}
 .part.extra{background:var(--bg)}
 .who>div{flex:1}.left{text-align:right;font-size:13px;line-height:1.2;color:var(--soft)}.left b{display:block;font-size:20px;color:var(--navy);white-space:nowrap}
-.buy{display:block;width:100%;padding:0;border:0;border-radius:8px;background:none;font-size:13px;line-height:inherit}
-.buy:hover{background:#ffffffb3}.pts{display:block;font-weight:700;color:var(--navy);text-decoration:underline transparent}.pts.none{font-weight:500;color:var(--need)}.buy:hover .pts{text-decoration-color:currentColor}
+.buy:hover{background:#ffffffb3}.pts{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}.pts.none{font-size:14px;font-weight:500;color:var(--need)}.buy:hover .pts{text-decoration:underline}
 dialog{border:0;border-radius:14px;padding:24px;color:inherit;width:min(400px,calc(100vw - 24px))}dialog::backdrop{background:#16233a99}
 dialog h2{font-size:22px;overflow-wrap:anywhere}dialog p{color:var(--soft)}dialog label{display:block;font-weight:500;margin:16px 0 6px}dialog .field{font-size:20px;font-weight:500}dialog .err{color:var(--red);margin-top:8px}
 .act{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .msg{grid-column:1/-1;text-align:center;display:grid;justify-items:center;gap:12px;padding:56px 20px}.msg h2{font-size:24px}.msg p{color:var(--soft)}
 @media(max-width:600px){header{padding:14px 16px}#groups{width:100%;display:grid;gap:6px}main{padding:10px 10px 24px}}
-/* Points add a line to every player, so ten teams need tighter spacing to fit on a full HD screen. */
-@media(min-width:1101px){header{padding-block:8px}main{padding-block:6px}#list{gap:6px}.team{padding:6px;gap:4px}.part{padding:2px 6px 3px}.part h3{line-height:18px}.part ul{margin-top:0;row-gap:2px}.part li{line-height:16px}.face{width:36px;height:36px;margin-bottom:0}}
+/* On a full HD screen, rows take the height that lets two rows of cards, so ten teams, fit without scrolling. */
+@media(min-width:1101px){header{padding-block:8px}main{padding-block:6px}#list{gap:6px}}
+@media(min-width:1672px) and (min-height:940px){#list{--row:clamp(24px,calc((100vh - 380px)/24),40px)}}
 </style>
 </head>
 <body>
@@ -84,21 +81,21 @@ function face(p) {
 const number = n => n.toLocaleString('en-US');
 function person(p, team) {
   const name = el('span', 'name', p.name); name.title = p.name;
-  if (p === team.lead) return el('li', '', face(p), name); // the icon player isn't bought
-  const has = p.points !== null, buy = el('button', 'buy', face(p), name, el('span', 'pts' + (has ? '' : ' none'), has ? number(p.points) : 'Add points'));
+  if (p === team.lead) return el('li', '', el('div', 'line', face(p), name, el('span', 'tag', 'Icon'))); // the icon player isn't bought
+  const has = p.points !== null, buy = el('button', 'line buy', face(p), name, el('span', 'pts' + (has ? '' : ' none'), has ? number(p.points) : 'Add points'));
   buy.setAttribute('aria-label', `${p.name}, ${has ? number(p.points) + ' points. Change' : 'add points'}`);
   buy.onclick = () => enter(p, team);
   return el('li', '', buy);
 }
-function free() {
-  const li = el('li', 'free', el('span', 'face'), el('span', 'name', '\u00a0'), el('span', 'pts', '\u00a0'));
+function free(cls) {
+  const li = el('li', 'free', el('div', 'line', el('span', 'face'), ...(cls === 'lead' ? [el('span', 'name', 'Not chosen yet'), el('span', 'tag', 'Icon')] : [])));
+  if (cls === 'lead') return li;
   li.setAttribute('aria-hidden', 'true'); // the heading already says how many are missing
   return li;
 }
 function part(cls, label, status, size, people, team) {
-  const ul = el('ul', '', ...people.map(p => person(p, team)), ...Array.from({ length: cls === 'extra' ? 0 : size - people.length }, free));
-  ul.style.setProperty('--n', size);
-  return el('section', 'part ' + cls, el('h3', '', label, ...(status ? [el('span', '', status)] : [])), ul);
+  const ul = el('ul', '', ...people.map(p => person(p, team)), ...Array.from({ length: cls === 'extra' ? 0 : size - people.length }, () => free(cls)));
+  return el('section', 'part ' + cls, ...(label ? [el('h3', '', label, ...(status ? [el('span', '', status)] : []))] : []), ul);
 }
 const need = (t, g) => g.size - t.places[g.key].length;
 const total = t => data.groups.reduce((n, g) => n + need(t, g), 0);
@@ -111,7 +108,7 @@ function logo(t) {
 function row(t) {
   const size = data.groups.reduce((n, g) => n + g.size, 0), missing = total(t);
   const li = el('li', 'team', el('div', 'who', logo(t), el('div', '', el('h2', '', t.name), el('p', '', missing ? `${size - missing} of ${size} bought` : 'Squad complete')), el('p', 'left', el('b', '', number(t.left)), 'points left')),
-    part('lead', 'Icon', '', 1, t.lead ? [t.lead] : [], t),
+    part('lead', '', '', 1, t.lead ? [t.lead] : [], t),
     ...data.groups.map(g => { const n = need(t, g); return part(g.key + (n ? '' : ' full'), g.label, n ? `Buy ${n} more` : '✓ Filled', g.size, t.places[g.key], t); }));
   if (t.over.length) li.append(part('extra', 'Extra', '', t.over.length, t.over, t)); // bought, so their points must stay visible
   return li;
