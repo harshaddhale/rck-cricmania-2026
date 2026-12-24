@@ -45,31 +45,40 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 #facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin-bottom:22px}#facts div{display:block}#facts dt{font-size:14px}#facts dd{font-weight:500;overflow-wrap:anywhere}
 .vf{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:22px}
 #sure{width:min(420px,calc(100vw - 24px))}#sure .in{padding:26px;display:grid;gap:14px}#sure h2{font-size:22px;overflow-wrap:anywhere}#sure .vf{margin:6px 0 0;justify-content:flex-end}
-#teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
-#teams .msg{grid-column:1/-1}.team{display:flex;flex-direction:column;gap:18px;padding:20px}.th{display:flex;align-items:center;gap:14px}.th>div:last-child{flex:1}.th h2{font-size:19px;overflow-wrap:anywhere}.th p{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+#teams{display:grid;gap:22px}
+.team{padding:0;overflow:hidden}.th{display:flex;align-items:center;gap:14px}.th>div:last-child{flex:1}.th h2{font-size:19px;overflow-wrap:anywhere}.th p{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
 .logo{width:64px;height:64px;flex:none;border-radius:14px;border:1px solid var(--line);background:#fff;object-fit:contain;padding:4px}div.logo{display:grid;place-items:center;padding:0;background:var(--navy);color:#fff;font-weight:700;font-size:21px}
-.squad{flex:1;border-top:1px solid var(--line);padding-top:16px}.squad h3{font-size:15px;margin-bottom:10px}.squad p{color:var(--soft);font-size:15px}
-.squad ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.squad li{display:flex;align-items:center;gap:10px}.squad li span:nth-child(2){flex:1;overflow-wrap:anywhere}.squad li span:last-child{color:var(--soft);font-size:14px}
+/* Team card: the captain large on the left, the other players in small photos on the right. */
+.panel{position:relative;overflow:hidden;display:grid;gap:18px;padding:22px;background:#4c638f}.panel:before{content:"";position:absolute;right:-12%;top:-30%;width:62%;aspect-ratio:1;border-radius:50%;background:var(--navy)}.panel>*{position:relative}
+.panel .th,.panel .mix{background:#fff;border-radius:16px;padding:10px 18px}.panel .th h2{font-size:24px}.panel .mix{text-align:center;font-weight:500;color:var(--deep)}
+.squad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:18px;align-items:start}
+.squad ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.squad li{display:flex;flex:0 0 calc((100% - 48px)/5)}
+.mug{margin:0;flex:1;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--ink);color:#fff;text-align:center;position:relative}
+.shot{display:block;aspect-ratio:1;background:var(--tint)}.mug figcaption{flex:1;display:grid;place-items:center;padding:7px 6px;font-size:14px;line-height:1.25;font-weight:500;overflow-wrap:anywhere}
+.cap{border-radius:16px}.cap figcaption{padding:12px;font-size:23px;font-weight:700}.cap .tag{position:absolute;left:12px;top:12px;padding:3px 12px;border-radius:99px;background:var(--amber);color:var(--ink);font-size:14px;font-weight:700}
+.empty{display:grid;place-content:center;justify-items:center;gap:14px;min-height:170px;padding:20px;border:2px dashed #ffffff80;border-radius:16px;color:#fff;text-align:center}.cap.empty{aspect-ratio:1}.squad>.empty:only-child{grid-column:1/-1}
 .face{width:34px;height:34px;flex:none;border-radius:50%;background:var(--tint)}#view .face{display:block;width:64px;height:64px}
-.team .act{display:flex;gap:8px}.team .btn{min-height:44px;padding:0 14px}.team .act .btn:first-child{flex:1}
+.team .act{display:flex;gap:8px;padding:16px 22px}.team .btn{min-height:44px;padding:0 14px}.team .act .btn:first-child{margin-right:auto;padding:0 24px}
 #edit,#pick{width:min(480px,calc(100vw - 24px))}#edit form{padding:26px;display:grid;gap:18px}#edit .vh{margin:0}#edit div>label:first-child{font-weight:500;display:block;margin-bottom:8px}#edit .vf{margin:0;justify-content:flex-end}
 .up{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.up .logo{width:84px;height:84px}.up label.btn{display:inline-flex;margin:0;cursor:pointer}.up .btn{min-height:44px}.up input:focus-visible+label{outline:3px solid #7ea2e0;outline-offset:2px}.sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #pick{width:min(620px,calc(100vw - 24px));height:min(820px,calc(100dvh - 24px))}#pick .in{height:100%;display:flex;flex-direction:column;padding:24px 24px 0}#pick .vh{margin-bottom:16px}#pick .vh p{color:var(--soft)}#pick .tools{margin-bottom:12px}
 #pList{flex:1;overflow:auto;margin:0 -24px;padding:4px 24px;border-top:1px solid var(--line)}
-.opt{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.opt .face{width:44px;height:44px}.opt div{flex:1}.opt b{display:block;font-weight:500;overflow-wrap:anywhere}.opt small{color:var(--soft);font-size:14px}.opt input{width:22px;height:22px;flex:none;margin:0 2px;accent-color:var(--navy)}.opt.off{cursor:default}.opt.off b,.opt.off .face{opacity:.6}
+.choice{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;border-bottom:1px solid var(--line)}.choice .btn{min-height:44px;padding:0 14px}.choice .btn[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.opt{flex:1;display:flex;align-items:center;gap:14px;padding:10px 0;cursor:pointer}.opt .face{width:44px;height:44px}.opt div{flex:1}.opt b{display:block;font-weight:500;overflow-wrap:anywhere}.opt small{color:var(--soft);font-size:14px}.opt input{width:22px;height:22px;flex:none;margin:0 2px;accent-color:var(--navy)}.opt.off{cursor:default}.opt.off b,.opt.off .face{opacity:.6}
 #pick .pf{margin:0 -24px;padding:14px 24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px}.pf p{flex:1 1 150px;font-weight:500}.pf .err{flex:1 1 100%;margin:0}
 /* Placeholders shown while the players and teams load. */
 .sk{display:block;height:14px;border-radius:7px;animation:sk 1.4s linear infinite}
 .sk.sk.sk{background:linear-gradient(90deg,#e3e9f3 30%,#f4f7fc 50%,#e3e9f3 70%) 0/300% 100%}
 @keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
 .total .sk{width:72px;height:48px;margin:6px 0}.total .sk.sk.sk{background-image:linear-gradient(90deg,#ffffff38 30%,#ffffff70 50%,#ffffff38 70%)}dd .sk{width:24px;margin:5px 0}.sizes i.sk{border-radius:4px 4px 0 0}
-.sk.face,.row .sk.none{height:56px;border-radius:50%}.sk.face{height:34px}.sk.logo{border:0;height:64px;border-radius:14px}.sk.b{height:44px;width:74px;border-radius:10px}.sk+.sk.t{margin-top:9px}.row .sk.pay{width:62px;height:26px;padding:0;border-radius:99px}
+.sk.face,.row .sk.none{height:56px;border-radius:50%}.sk.face{height:34px}.sk.logo{border:0;height:64px;border-radius:14px}.sk.b{height:44px;width:74px;border-radius:10px}.sk+.sk.t{margin-top:9px}.panel .sk.bar{height:84px;border-radius:16px}.sk.shot{width:100%;height:auto;border-radius:12px}.panel .sk.sk.sk{background-image:linear-gradient(90deg,#ffffff30 30%,#ffffff5c 50%,#ffffff30 70%)}.row .sk.pay{width:62px;height:26px;padding:0;border-radius:99px}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:13px 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:500}
-@media(max-width:1080px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 76px auto}.row .c3,.row .c4{display:none}}
+@media(max-width:1080px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 76px auto}.row .c3,.row .c4{display:none}.squad li{flex-basis:calc((100% - 36px)/4)}}
 @media(max-width:700px){#app{display:block;padding-bottom:72px}nav{position:fixed;z-index:2;inset:auto 0 0;height:66px;flex-direction:row;padding:0;border:0;border-top:1px solid var(--line);gap:0}nav img{display:none}nav button{margin:0}nav .on{border-left-color:transparent;background:var(--tint)}nav a,nav button{height:100%;align-content:center;padding:0}
 .page{padding:20px 16px 32px}.head h1{font-size:26px}.stats{gap:12px}.stats .card{padding:16px}.stats .sz{grid-column:1/-1}.stats .total{grid-column:1/-1}.tools select{flex:1 1 130px}
-.row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .pay{grid-area:2/2;padding:2px 10px}.row>:first-child{grid-area:1/1/3/2}.row .act{grid-area:1/3/3/4}.row .none{width:52px;height:52px}.row .c2,.row .bin{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{bottom:82px;width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}#pick .tools{flex-wrap:nowrap}#pick .tools select{flex:0 0 128px}.pf p{flex-basis:100%}.pf .btn{flex:1}}
+.row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .pay{grid-area:2/2;padding:2px 10px}.row>:first-child{grid-area:1/1/3/2}.row .act{grid-area:1/3/3/4}.row .none{width:52px;height:52px}.row .c2,.row .bin{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{bottom:82px;width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}#pick .tools{flex-wrap:nowrap}#pick .tools select{flex:0 0 128px}.pf p{flex-basis:100%}.pf .btn{flex:1}
+.panel{padding:14px;gap:14px}.panel .th{padding:10px 12px}.panel .th h2{font-size:20px}.squad{grid-template-columns:minmax(0,1fr);gap:14px}.squad>.cap{width:78%;justify-self:center}.squad ul{gap:10px}.squad li{flex-basis:calc((100% - 20px)/3)}.mug figcaption{font-size:13px}.cap figcaption{font-size:20px}.team .act{padding:14px}.team .act .btn:first-child{flex:1}.choice .opt{flex-basis:100%}.choice .btn{margin:0 0 12px 98px}}
 </style>
 </head>
 <body>
@@ -130,10 +139,10 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div class="vf"><button type="button" class="btn line" data-close>Cancel</button><button class="btn" id="eGo"></button></div>
 </form></dialog>
 <dialog id="pick" aria-labelledby="pTitle"><div class="in">
-  <div class="vh"><div><h2 id="pTitle"></h2><p>A player can be in one team.</p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="vh"><div><h2 id="pTitle"></h2><p>Tick the players, then make one of them captain. A player can be in one team.</p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="tools"><input class="field" type="search" id="pq" placeholder="Search players" aria-label="Search players"><select class="field" id="pStyle" aria-label="Playing style"><option value="">All styles</option></select></div>
   <div id="pList"></div>
-  <div class="pf"><p class="err" id="pErr" role="alert"></p><p id="pCount" aria-live="polite"></p><button class="btn line" data-close>Cancel</button><button class="btn" id="pGo">Save players</button></div>
+  <div class="pf"><p class="err" id="pErr" role="alert"></p><p id="pCount" aria-live="polite"></p><button class="btn line" data-close>Cancel</button><button class="btn" id="pGo">Save team</button></div>
 </div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="/faces/framing.js"></script>
@@ -161,8 +170,8 @@ function skeleton() {
   $('list').replaceChildren(...['46%', '62%', '38%', '54%', '48%', '58%'].map(w => el('div', 'card row', bone('none'), el('div', '', bone('', w), bone('t', '70%')),
     el('div', 'c2', bone('', '64%')), el('div', 'c3', bone('', '76%')), el('div', 'c4', bone('', '26px')), bone('pay'), el('div', 'act', bone('b')))));
   $('tCount').replaceChildren(bone('', '70px'));
-  $('teams').replaceChildren(...['58%', '44%', '66%'].map(w => el('div', 'card team', el('div', 'th', bone('logo'), el('div', '', bone('', w), bone('t', '80%'))),
-    el('div', 'squad', bone('', '34%'), ...['52%', '64%', '46%'].map(n => { const line = el('div', 'th', bone('face'), el('div', '', bone('', n))); line.style.marginTop = '12px'; return line; })), bone('b', '100%'))));
+  $('teams').replaceChildren(...['58%', '44%', '66%'].map(w => el('div', 'card team', el('div', 'panel', bone('bar'),
+    el('div', 'squad', bone('shot cap'), el('ul', '', ...Array.from({ length: 10 }, () => el('li', '', bone('shot')))))), el('div', 'act', bone('b', w)))));
 }
 function show(signedIn) { $('login').hidden = signedIn; $('app').hidden = !signedIn; if (!signedIn) { loaded = false; remember(false); players = []; teams = []; $('teams').replaceChildren(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('list').replaceChildren(); $('pw').focus(); } }
 async function load() {
@@ -235,7 +244,7 @@ function view(p) {
   $('vFace').replaceChildren(framed(p, 'face'));
   $('vName').textContent = p.name; $('vReg').textContent = p.regNo;
   const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Payment mode', p.payment_mode], ['Team', p.team || 'Not in a team yet'],
+  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Payment mode', p.payment_mode], ['Team', p.team ? p.team + (teams.some(t => t.captain === p.id) ? ' (captain)' : '') : 'Not in a team yet'],
     ['Registered', new Date(p.registered_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })]].map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v))));
   $('vPay').hidden = !p.payment;
   for (const [id, path] of [['aPhoto', p.photo], ['aPay', p.payment]]) if (path) { $(id).href = pic(path); $(id).firstChild.src = pic(path); }
@@ -285,11 +294,20 @@ function renderTeams() {
   $('tCount').textContent = teams.length === 1 ? '1 team' : teams.length + ' teams';
   $('teams').replaceChildren(...teams.map(t => {
     const squad = players.filter(p => p.team_id === t.id).sort((a, b) => a.name.localeCompare(b.name));
-    const box = el('div', 'squad', el('h3', '', count(squad.length)), el('p', '', squad.length ? mix(squad) : 'No players chosen yet.'));
-    if (squad.length) box.append(el('ul', '', ...squad.map(p => el('li', '', face(p), el('span', '', p.name), el('span', '', p.style)))));
-    const choose = el('button', 'btn', 'Choose players'); choose.setAttribute('aria-label', 'Choose players for ' + t.name); choose.onclick = () => pickFor(t);
+    const mug = (p, cls, ...more) => el('figure', 'mug' + cls, framed(p, 'shot'), el('figcaption', '', p.name), ...more);
+    const captain = squad.find(p => p.id === t.captain), others = squad.filter(p => p !== captain);
+    const box = el('div', 'squad');
+    if (captain) box.append(mug(captain, ' cap', el('span', 'tag', 'Captain')));
+    else if (squad.length) {
+      const set = el('button', 'btn line', 'Set captain'); set.setAttribute('aria-label', 'Set captain of ' + t.name); set.onclick = () => pickFor(t);
+      box.append(el('div', 'cap empty', el('p', '', 'No captain yet'), set));
+    }
+    if (others.length) box.append(el('ul', '', ...others.map(p => el('li', '', mug(p, '')))));
+    else box.append(el('p', 'empty', captain ? 'No other players yet' : 'No players chosen yet'));
+    const choose = el('button', 'btn', 'Players & captain'); choose.setAttribute('aria-label', 'Players & captain of ' + t.name); choose.onclick = () => pickFor(t);
     const icon = (id, label, cls, go) => { const b = el('button', 'btn line' + cls); b.innerHTML = `<svg class="i"><use href="#${id}"/></svg>`; b.setAttribute('aria-label', label + ' ' + t.name); b.onclick = go; return b; };
-    return el('article', 'card team', el('div', 'th', logoOf(t), el('div', '', el('h2', '', t.name), el('p', '', 'Owner: ' + t.owner))), box,
+    return el('article', 'card team', el('div', 'panel', el('div', 'th', logoOf(t), el('div', '', el('h2', '', t.name), el('p', '', 'Owner: ' + t.owner))), box,
+        ...(squad.length ? [el('p', 'mix', `${count(squad.length)}: ${mix(squad)}`)] : [])),
       el('div', 'act', choose, icon('i-pen', 'Edit', '', () => editTeam(t)), icon('i-bin', 'Delete', ' bin', () => askTeam(t))));
   }));
   if (!teams.length) $('teams').append(el('div', 'card msg', 'No teams yet. Add your first team to start choosing players.'));
@@ -349,35 +367,41 @@ $('edit').firstElementChild.addEventListener('submit', async e => {
   } catch (err) { $('eErr').textContent = problem(err); } finally { $('eGo').disabled = false; }
 });
 
-let picking, chosen = new Set();
+let picking, leader, chosen = new Set();
 function pickFor(t) {
   picking = t; chosen = new Set(players.filter(p => p.team_id === t.id).map(p => p.id));
-  $('pTitle').textContent = 'Choose players for ' + t.name; $('pq').value = $('pStyle').value = ''; $('pErr').textContent = '';
+  leader = t.captain;
+  $('pTitle').textContent = 'Players & captain of ' + t.name; $('pq').value = $('pStyle').value = ''; $('pErr').textContent = '';
   renderPick(); $('pick').showModal(); $('pList').scrollTop = 0;
 }
-function countPick() { const list = players.filter(p => chosen.has(p.id)); $('pCount').textContent = list.length ? `${count(list.length)} chosen: ${mix(list)}` : 'No players chosen'; }
+function countPick() { const list = players.filter(p => chosen.has(p.id)); $('pCount').textContent = list.length ? `${count(list.length)}: ${mix(list)}. ${leader ? 'Captain: ' + players.find(p => p.id === leader)?.name : 'No captain yet'}.` : 'No players chosen'; }
 function renderPick() {
   const q = $('pq').value.trim().toLowerCase(), elsewhere = p => p.team_id && p.team_id !== picking.id;
   // Players already in this team first, then everyone available, then players in other teams.
   const rank = p => p.team_id === picking.id ? 0 : elsewhere(p) ? 2 : 1;
   const found = players.filter(p => (!q || [p.name, p.whatsapp, p.regNo].some(v => v.toLowerCase().includes(q))) && (!$('pStyle').value || p.style === $('pStyle').value))
     .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  const buttons = new Map(); // of the players shown, to make them captain
+  const mark = () => { for (const [id, b] of buttons) { const on = id === leader; b.hidden = !chosen.has(id); b.textContent = on ? 'Captain' : 'Make captain'; b.setAttribute('aria-pressed', on); } countPick(); };
   $('pList').replaceChildren(...found.map(p => {
     const box = el('input'); box.type = 'checkbox'; box.checked = chosen.has(p.id); box.disabled = Boolean(elsewhere(p));
-    box.onchange = () => { box.checked ? chosen.add(p.id) : chosen.delete(p.id); countPick(); };
-    return el('label', 'opt' + (box.disabled ? ' off' : ''), box, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.style} · ${p.membership}${box.disabled ? ' · In ' + p.team : ''}`)));
+    box.onchange = () => { if (box.checked) chosen.add(p.id); else { chosen.delete(p.id); if (leader === p.id) leader = null; } mark(); };
+    const lead = el('button', 'btn line'); lead.setAttribute('aria-label', `Captain: ${p.name}`); lead.onclick = () => { leader = leader === p.id ? null : p.id; mark(); };
+    buttons.set(p.id, lead);
+    return el('div', 'choice', el('label', 'opt' + (box.disabled ? ' off' : ''), box, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.style} · ${p.membership}${box.disabled ? ' · In ' + p.team : ''}`))), lead);
   }));
   if (!found.length) $('pList').append(el('div', 'msg', players.length ? 'No players match your search.' : 'No one has registered yet.'));
-  countPick();
+  mark();
 }
 for (const id of ['pq', 'pStyle']) $(id).addEventListener('input', renderPick);
 $('pGo').onclick = async () => {
   const had = new Set(players.filter(p => p.team_id === picking.id).map(p => p.id));
   $('pGo').disabled = true; $('pErr').textContent = '';
   try {
-    const body = await send('PATCH', '/api/teams?id=' + picking.id, { add: [...chosen].filter(id => !had.has(id)), remove: [...had].filter(id => !chosen.has(id)) });
+    const body = await send('PATCH', '/api/teams?id=' + picking.id, { add: [...chosen].filter(id => !had.has(id)), remove: [...had].filter(id => !chosen.has(id)),
+      captain: leader === picking.captain ? undefined : leader });
     if (!body) return;
-    $('pick').close(); toast(body.warning || `${picking.name} now has ${count(chosen.size)}.`);
+    $('pick').close(); toast(body.warning || `${picking.name} saved with ${count(chosen.size)}.`);
     await load();
   } catch (err) { $('pErr').textContent = problem(err); } finally { $('pGo').disabled = false; }
 };

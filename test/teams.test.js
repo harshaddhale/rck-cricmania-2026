@@ -78,3 +78,37 @@ test('a player can be in one team, and is freed when removed or when the team is
   await call(deleteTeam, d, '?id=2');
   assert.deepEqual(await squads(), { 2: null, 3: null });
 });
+test('a team has at most one captain, who must be one of its players', async () => {
+  const d = setup();
+  for (const n of ['One', 'Two', 'Three']) await register({ ...ok, name: 'Player ' + n }, d);
+  for (const n of [1, 2]) await call(createTeam, d, '', team(n));
+  const save = async (id, change) => (await call(changePlayers, d, '?id=' + id, { add: [], remove: [], ...change })).status;
+  const captains = async () => (await list(d)).teams.map(t => t.captain);
+  await save(1, { add: [1, 2], captain: 1 });
+  await save(2, { add: [3], captain: 1 }); // plays for team 1
+  assert.deepEqual(await captains(), [1, null]);
+  await save(1, { captain: 2 });
+  await save(1, {}); // keeps the captain
+  assert.deepEqual(await captains(), [2, null]);
+  await save(1, { remove: [2] });
+  await save(1, { add: [2] }); // coming back doesn't make them captain again
+  assert.deepEqual(await captains(), [null, null]);
+  await save(1, { captain: 2 });
+  await save(1, { captain: null });
+  assert.deepEqual(await captains(), [null, null]);
+  await save(1, { captain: 1 });
+  assert.equal((await deletePlayer(ask('?id=1', cookie, 'DELETE'), d)).status, 200);
+  assert.deepEqual(await captains(), [null, null]);
+  for (const captain of ['1', 1.5, 0, {}]) assert.equal(await save(1, { captain }), 400);
+});
+test('captains can be set on teams saved before captains were added', async () => {
+  for (const first of ['list', 'save']) {
+    const d = setup();
+    await register(ok, d);
+    await call(createTeam, d, '', team(1));
+    await d.sql`ALTER TABLE teams DROP COLUMN captain`;
+    if (first === 'list') assert.equal((await list(d)).teams[0].captain, null);
+    assert.equal((await call(changePlayers, d, '?id=1', { add: [1], remove: [], captain: 1 })).status, 200);
+    assert.equal((await list(d)).teams[0].captain, 1);
+  }
+});
