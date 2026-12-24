@@ -58,6 +58,13 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 #pList{flex:1;overflow:auto;margin:0 -24px;padding:4px 24px;border-top:1px solid var(--line)}
 .opt{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.opt .face{width:44px;height:44px}.opt div{flex:1}.opt b{display:block;font-weight:500;overflow-wrap:anywhere}.opt small{color:var(--soft);font-size:14px}.opt input{width:22px;height:22px;flex:none;margin:0 2px;accent-color:var(--navy)}.opt.off{cursor:default}.opt.off b,.opt.off .face{opacity:.6}
 #pick .pf{margin:0 -24px;padding:14px 24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px}.pf p{flex:1 1 150px;font-weight:500}.pf .err{flex:1 1 100%;margin:0}
+/* Placeholders shown while the players and teams load. */
+.sk{display:block;height:14px;border-radius:7px;animation:sk 1.4s linear infinite}
+.sk.sk.sk{background:linear-gradient(90deg,#e3e9f3 30%,#f4f7fc 50%,#e3e9f3 70%) 0/300% 100%}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+.total .sk{width:72px;height:48px;margin:6px 0}.total .sk.sk.sk{background-image:linear-gradient(90deg,#ffffff38 30%,#ffffff70 50%,#ffffff38 70%)}dd .sk{width:24px;margin:5px 0}.sizes i.sk{border-radius:4px 4px 0 0}
+.sk.face,.row .sk.none{height:56px;border-radius:50%}.sk.face{height:34px}.sk.logo{border:0;height:64px;border-radius:14px}.sk.b{height:44px;width:74px;border-radius:10px}.sk+.sk.t{margin-top:9px}.row .sk.pay{width:62px;height:26px;padding:0;border-radius:99px}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:13px 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:500}
 @media(max-width:1080px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 76px auto}.row .c3,.row .c4{display:none}}
 @media(max-width:700px){#app{display:block;padding-bottom:72px}nav{position:fixed;z-index:2;inset:auto 0 0;height:66px;flex-direction:row;padding:0;border:0;border-top:1px solid var(--line);gap:0}nav img{display:none}nav button{margin:0}nav .on{border-left-color:transparent;background:var(--tint)}nav a,nav button{height:100%;align-content:center;padding:0}
@@ -133,22 +140,42 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 {
 const $ = id => document.getElementById(id);
 const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann', 'RSSK Staff'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
-let players = [], teams = [], current;
+let players = [], teams = [], loaded = false, current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const pic = path => '/api/players?file=' + encodeURIComponent(path);
 for (const [id, list] of [['fStyle', STYLES], ['pStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']], ['fPay', ['Online', 'Cash']]]) for (const o of list) $(id).add(new Option(o, o));
 
-function show(signedIn) { $('login').hidden = signedIn; $('app').hidden = !signedIn; if (!signedIn) { players = []; teams = []; $('teams').replaceChildren(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('list').replaceChildren(); $('pw').focus(); } }
+// The sign-in cookie can't be read here, so this only notes whether to expect the dashboard or the sign-in page.
+const HINT = 'cricmania-admin';
+function remember(on) { try { on ? localStorage.setItem(HINT, '1') : localStorage.removeItem(HINT); } catch {} }
+function expected() { try { return localStorage.getItem(HINT) === '1'; } catch { return false; } }
+const bone = (cls = '', width) => { const e = el('span', 'sk ' + cls); if (width) e.style.width = width; return e; };
+const busy = on => { for (const id of ['pPlayers', 'pTeams']) { $(id).inert = on; $(id).setAttribute('aria-busy', on); } };
+function skeleton() {
+  busy(true);
+  $('total').replaceChildren(bone());
+  for (const [id, names] of [['sStyle', STYLES], ['sMem', MEMBERS]]) $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', n), el('dd', '', bone()))));
+  $('sSize').replaceChildren(...SIZES.map((s, i) => { const bar = el('i', 'sk'); bar.style.height = [22, 34, 48, 52, 40, 28, 18][i] + 'px'; return el('div', '', bar, el('span', '', s)); }));
+  $('list').replaceChildren(...['46%', '62%', '38%', '54%', '48%', '58%'].map(w => el('div', 'card row', bone('none'), el('div', '', bone('', w), bone('t', '70%')),
+    el('div', 'c2', bone('', '64%')), el('div', 'c3', bone('', '76%')), el('div', 'c4', bone('', '26px')), bone('pay'), el('div', 'act', bone('b')))));
+  $('tCount').replaceChildren(bone('', '70px'));
+  $('teams').replaceChildren(...['58%', '44%', '66%'].map(w => el('div', 'card team', el('div', 'th', bone('logo'), el('div', '', bone('', w), bone('t', '80%'))),
+    el('div', 'squad', bone('', '34%'), ...['52%', '64%', '46%'].map(n => { const line = el('div', 'th', bone('face'), el('div', '', bone('', n))); line.style.marginTop = '12px'; return line; })), bone('b', '100%'))));
+}
+function show(signedIn) { $('login').hidden = signedIn; $('app').hidden = !signedIn; if (!signedIn) { loaded = false; remember(false); players = []; teams = []; $('teams').replaceChildren(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('list').replaceChildren(); $('pw').focus(); } }
 async function load() {
+  if (!loaded && (expected() || !$('app').hidden)) { show(true); skeleton(); }
   try {
     const r = await fetch('/api/players');
     if (r.status === 401) return show(false);
     if (!r.ok) throw 0;
     ({ players, teams } = await r.json());
+    loaded = true; remember(true); busy(false);
     show(true); render(); renderTeams();
   } catch {
-    show(true);
+    show(true); busy(false);
+    if (!loaded) { $('total').textContent = '–'; for (const id of ['sStyle', 'sMem', 'sSize', 'tCount']) $(id).replaceChildren(); }
     for (const id of ['list', 'teams']) {
       const again = el('button', 'btn', 'Try again'); again.onclick = load;
       $(id).replaceChildren(el('div', 'card msg', el('p', '', "The players and teams couldn't be loaded."), again));
@@ -341,7 +368,7 @@ $('login').firstElementChild.addEventListener('submit', async e => {
   const b = e.target.querySelector('button'); b.disabled = true; $('pwErr').textContent = '';
   try {
     const r = await fetch('/api/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
-    if (r.ok) { $('pw').value = ''; await load(); } else $('pwErr').textContent = (await r.json()).message;
+    if (r.ok) { $('pw').value = ''; remember(true); await load(); } else $('pwErr').textContent = (await r.json()).message;
   } catch { $('pwErr').textContent = 'Could not sign in. Check your internet connection.'; } finally { b.disabled = false; }
 });
 $('out').onclick = async () => {
