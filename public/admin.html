@@ -73,6 +73,8 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .total .sk{width:72px;height:48px;margin:6px 0}.total .sk.sk.sk{background-image:linear-gradient(90deg,#ffffff38 30%,#ffffff70 50%,#ffffff38 70%)}dd .sk{width:24px;margin:5px 0}.sizes i.sk{border-radius:4px 4px 0 0}
 .sk.face,.row .sk.none{height:56px;border-radius:50%}.sk.face{height:34px}.sk.logo{border:0;height:64px;border-radius:14px}.sk.b{height:44px;width:74px;border-radius:10px}.sk+.sk.t{margin-top:9px}.panel .sk.bar{height:84px;border-radius:16px}.sk.shot{width:100%;height:auto;border-radius:12px}.panel .sk.sk.sk{background-image:linear-gradient(90deg,#ffffff30 30%,#ffffff5c 50%,#ffffff30 70%)}.row .sk.pay{width:62px;height:26px;padding:0;border-radius:99px}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
+.samples{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;margin-top:28px;color:var(--soft)}.samples p{flex:0 1 auto}.samples .btn{min-height:44px;padding:0 16px}
+.samples.on{justify-content:space-between;margin:0 0 20px;padding:12px 16px;border-radius:12px;background:#fdf0d8;color:#5f3b00}.samples.on p{flex:1 1 240px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:13px 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:500}
 @media(max-width:1080px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 76px auto}.row .c3,.row .c4{display:none}.squad li{flex-basis:calc((100% - 36px)/4)}}
 @media(max-width:700px){#app{display:block;padding-bottom:72px}nav{position:fixed;z-index:2;inset:auto 0 0;height:66px;flex-direction:row;padding:0;border:0;border-top:1px solid var(--line);gap:0}nav img{display:none}nav button{margin:0}nav .on{border-left-color:transparent;background:var(--tint)}nav a,nav button{height:100%;align-content:center;padding:0}
@@ -153,7 +155,7 @@ const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rot
 let players = [], teams = [], loaded = false, current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
-const pic = path => '/api/players?file=' + encodeURIComponent(path);
+const pic = path => path.startsWith('samples/') ? '/' + path : '/api/players?file=' + encodeURIComponent(path);
 for (const [id, list] of [['fStyle', STYLES], ['pStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']], ['fPay', ['Online', 'Cash']]]) for (const o of list) $(id).add(new Option(o, o));
 
 // The sign-in cookie can't be read here, so this only notes whether to expect the dashboard or the sign-in page.
@@ -182,7 +184,7 @@ async function load() {
     if (!r.ok) throw 0;
     ({ players, teams } = await r.json());
     loaded = true; remember(true); busy(false);
-    show(true); render(); renderTeams(); frameNew();
+    show(true); render(); renderTeams(); renderSamples(); frameNew();
   } catch {
     show(true); busy(false);
     if (!loaded) { $('total').textContent = '–'; for (const id of ['sStyle', 'sMem', 'sSize', 'tCount']) $(id).replaceChildren(); }
@@ -276,7 +278,7 @@ $('sGo').onclick = async () => {
     $('sure').close(); if ($('view').open) $('view').close();
     toast(body.warning || body.message || `${name} was deleted.`);
     await load();
-  } catch { $('sErr').textContent = `${name} couldn't be deleted. Please try again.`; } finally { $('sGo').disabled = false; }
+  } catch { $('sErr').textContent = `${name[0].toUpperCase() + name.slice(1)} couldn't be deleted. Please try again.`; } finally { $('sGo').disabled = false; }
 };
 
 // Teams
@@ -366,6 +368,24 @@ $('edit').firstElementChild.addEventListener('submit', async e => {
     await load();
   } catch (err) { $('eErr').textContent = problem(err); } finally { $('eGo').disabled = false; }
 });
+
+// Sample data: a notice at the top while it is there, and a quiet offer to add it at the bottom while it isn't.
+const isSample = x => x.id > 900000;
+function renderSamples() {
+  const p = players.filter(isSample).length, t = teams.filter(isSample).length, on = p + t > 0;
+  document.querySelectorAll('.samples').forEach(e => e.remove());
+  for (const page of [$('pPlayers'), $('pTeams')]) {
+    const b = el('button', 'btn line', on ? 'Remove sample data' : 'Add sample data');
+    b.onclick = on ? () => sure({ name: 'the sample data', url: '/api/samples', keep: 'Keep it',
+      text: `This removes the ${count(p)} and ${t === 1 ? '1 team' : t + ' teams'} marked as samples. Real registrations, and teams you added yourself, stay.` }) : () => addSamples(b);
+    const bar = el('div', 'samples' + (on ? ' on' : ''), el('p', '', on ? `Sample data is on. Its ${count(p)} and ${t === 1 ? '1 team' : t + ' teams'} are included in the totals and the Excel download.` : 'Want to test the design?'), b);
+    on ? page.querySelector('.head').after(bar) : page.append(bar);
+  }
+}
+async function addSamples(b) {
+  b.disabled = true;
+  try { if (await send('POST', '/api/samples')) { toast('Sample data added.'); await load(); } } catch (err) { toast(problem(err)); } finally { b.disabled = false; }
+}
 
 let picking, leader, chosen = new Set();
 function pickFor(t) {
