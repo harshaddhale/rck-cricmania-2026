@@ -4,7 +4,7 @@ import { register } from '../lib/register.js';
 import { listPlayers, deletePlayer } from '../lib/players.js';
 import { createTeam, updateTeam, setIcon, deleteTeam } from '../lib/teams.js';
 import { sellPlayer, undoSale, showSquads } from '../lib/squads.js';
-import { ok, setup, ask, join, login } from './helpers.js';
+import { ok, man, setup, ask, join, login } from './helpers.js';
 
 const png = 'data:image/png;base64,' + Buffer.from([0x89, 0x50, 0x4e, 0x47, 1]).toString('base64');
 const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
@@ -71,7 +71,7 @@ test('players are freed when the team is deleted, and leave it when they are del
 });
 test('the icon player joins the team as its captain, and the previous one leaves', async () => {
   const d = setup();
-  for (const n of ['One', 'Two', 'Three']) await register({ ...ok, name: 'Player ' + n }, d);
+  for (const n of ['One', 'Two', 'Three']) await register({ ...man, name: 'Player ' + n }, d);
   for (const n of [1, 2]) await call(createTeam, d, '', team(n));
   const save = async (id, icon) => (await call(setIcon, d, '?id=' + id, { icon })).status;
   const now = async () => { const { teams, players } = await list(d); return [teams.map(t => [t.icon, t.captain]), players.filter(p => p.team_id).map(p => [p.id, p.team_id])]; };
@@ -89,6 +89,8 @@ test('the icon player joins the team as its captain, and the previous one leaves
   assert.deepEqual(await now(), [[[null, null], [null, null]], []]);
   for (const icon of ['1', 1.5, 0, {}, undefined]) assert.equal(await save(1, icon), 400);
   assert.deepEqual([await save(99, 1), await save(1, 99)], [404, 404]);
+  await register({ ...ok, name: 'Woman' }, d);
+  assert.equal(await save(1, 4), 409);
   await save(1, 1);
   await deletePlayer(ask('?id=1', cookie, 'DELETE'), d);
   assert.deepEqual(await now(), [[[null, null], [null, null]], []]);
@@ -96,7 +98,7 @@ test('the icon player joins the team as its captain, and the previous one leaves
 test('icon players can be set on teams saved before they were added', async () => {
   for (const first of ['list', 'save']) {
     const d = setup();
-    await register(ok, d);
+    await register(man, d);
     await call(createTeam, d, '', team(1));
     await d.sql`ALTER TABLE teams DROP COLUMN captain, DROP COLUMN icon`;
     if (first === 'list') assert.equal((await list(d)).teams[0].captain, null);
@@ -106,7 +108,7 @@ test('icon players can be set on teams saved before they were added', async () =
 });
 test('a full team from before keeps its players, and only changes who the icon player is', async () => {
   const d = setup();
-  await register(ok, d);
+  await register(man, d);
   await d.sql`INSERT INTO players (name, name_key, dob, gender, whatsapp, membership, style, size, photo, payment_mode)
     SELECT 'P' || n, 'p' || n, '1990-01-01', 'Male', '1', 'Ann', 'Bowler', 'M', 'photos/x.jpg', 'Cash' FROM generate_series(2, 13) n`;
   await call(createTeam, d, '', team(1));
@@ -119,7 +121,7 @@ test('a full team from before keeps its players, and only changes who the icon p
 });
 test('a team has one or two owners, and can retain one who is a player for 5,000 points', async () => {
   const d = setup();
-  for (const n of ['One', 'Two', 'Three', 'Four']) await register({ ...ok, name: 'Player ' + n }, d);
+  for (const n of ['One', 'Two', 'Three', 'Four']) await register({ ...man, name: 'Player ' + n }, d);
   const owners = (...list) => ({ owners: list.map(([name, player, retain]) => ({ name, player, retain })) });
   const save = async (id, list, n = id) => (await call(updateTeam, d, '?id=' + id, team(n, owners(...list)))).status;
   const squads = async () => (await (await showSquads(ask('', cookie), d)).json()).teams.map(t => [t.left, ...Object.values(t.places).flat().map(p => [p.id, p.retained])]);
@@ -150,11 +152,11 @@ test('a team has one or two owners, and can retain one who is a player for 5,000
 });
 test('a retained owner who becomes the icon player costs nothing', async () => {
   const d = setup();
-  await register(ok, d);
+  await register(man, d);
   await call(createTeam, d, '', team(1, { owners: [{ name: 'Asha', player: 1, retain: true }] }));
   assert.equal((await call(setIcon, d, '?id=1', { icon: 1 })).status, 200);
   const { teams: [t] } = await (await showSquads(ask('', cookie), d)).json();
-  assert.deepEqual([t.left, t.lead.id, t.places.ann], [100000, 1, []]);
+  assert.deepEqual([t.left, t.lead.id, t.places.open], [100000, 1, []]);
   assert.equal((await list(d)).teams[0].owners[0].retained, false);
   await deletePlayer(ask('?id=1', cookie, 'DELETE'), d);
   assert.deepEqual((await list(d)).teams[0].owners, [{ name: 'Asha', player: null, retained: false }]);
@@ -170,7 +172,7 @@ test('owners work on tables made before there could be two', async () => {
 });
 test('an owner can only be retained while the team has a place in their group', async () => {
   const d = setup();
-  for (const n of ['One', 'Two', 'Three', 'Four']) await register({ ...ok, name: 'Player ' + n }, d); // all Anns
+  for (const n of ['One', 'Two', 'Three', 'Four']) await register({ ...ok, name: 'Player ' + n }, d); // all women
   await call(createTeam, d, '', team(1));
   const retain = async (player, name = 'Asha') => (await call(updateTeam, d, '?id=1', team(1, { owners: [{ name, player, retain: true }] }))).status;
   for (const id of [1, 2]) await call(sellPlayer, d, '?id=' + id, { team: 1, points: 1 });

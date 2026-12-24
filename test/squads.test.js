@@ -5,18 +5,18 @@ import { createTeam, setIcon } from '../lib/teams.js';
 import { addSamples } from '../lib/samples.js';
 import { groupOf } from '../lib/rules.js';
 import { fillPlaces, showSquads, sellPlayer, undoSale } from '../lib/squads.js';
-import { ok, setup, ask, join, login } from './helpers.js';
+import { ok, man, setup, ask, join, login } from './helpers.js';
 
 const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
 const call = (action, d, q = '', body = {}) => action(new Request('http://x/api/x' + q, { method: 'POST', headers: { cookie }, body: JSON.stringify(body) }), d);
 const show = async d => (await showSquads(ask('', cookie), d)).json();
-const squad = (ann, senior, open) => Object.entries({ ann, senior, open }).flatMap(([group, n]) => Array.from({ length: n }, (_, i) => ({ id: group + i, group })));
-const sizes = ({ places, over }) => [places.ann.length, places.senior.length, places.open.length, over.length];
+const squad = (female, senior, open) => Object.entries({ female, senior, open }).flatMap(([group, n]) => Array.from({ length: n }, (_, i) => ({ id: group + i, group })));
+const sizes = ({ places, over }) => [places.female.length, places.senior.length, places.open.length, over.length];
 
-test('every woman is an Ann, and men are 55+ or open', () => {
+test('every woman is in the female group, and men are 55+ or open', () => {
   const group = (gender, dob, membership) => groupOf({ membership, gender, dob }, '2026-12-24');
-  assert.equal(group('Female', '1950-01-01', 'Ann'), 'ann');
-  assert.equal(group('Female', '1995-01-01', 'Rotarian'), 'ann'); // whatever her membership
+  assert.equal(group('Female', '1950-01-01', 'Ann'), 'female');
+  assert.equal(group('Female', '1995-01-01', 'Rotarian'), 'female'); // whatever her membership
   assert.equal(group('Male', '1971-12-24', 'Rotarian'), 'senior'); // 55 today
   assert.equal(group('Male', '1971-12-25', 'Rotarian'), 'open'); // 55 tomorrow
   assert.equal(group('Male', '1995-01-01', 'Ann'), 'open');
@@ -24,7 +24,7 @@ test('every woman is an Ann, and men are 55+ or open', () => {
 test('players take the places of their group', () => {
   assert.deepEqual(sizes(fillPlaces(squad(3, 2, 6))), [3, 2, 6, 0]);
   assert.deepEqual(sizes(fillPlaces(squad(0, 0, 0))), [0, 0, 0, 0]);
-  assert.deepEqual(sizes(fillPlaces(squad(5, 0, 1))), [3, 0, 1, 2]); // more Anns don't take open places
+  assert.deepEqual(sizes(fillPlaces(squad(5, 0, 1))), [3, 0, 1, 2]); // more women don't take open places
   const owner = { id: 'owner', group: 'senior', retained: true };
   assert.equal(fillPlaces([...squad(0, 2, 0), owner]).places.senior[0], owner);
   assert.deepEqual(sizes(fillPlaces(squad(0, 3, 0))), [0, 2, 0, 1]); // a third 55+ man has no place
@@ -34,7 +34,6 @@ test('shows each team, without its icon player in a place, and who is left', asy
   const d = setup();
   assert.equal((await showSquads(ask(''), d)).status, 401);
   assert.deepEqual((await show(d)).teams, []);
-  const man = { ...ok, gender: 'Male', membership: 'Rotarian' };
   for (const p of [{ ...man, name: 'Icon', dob: '1960-01-01' }, { ...ok, name: 'Ann' }, { ...man, name: 'Senior', dob: '1960-01-01' }, { ...man, name: 'Open' }, { ...ok, name: 'Ann left' }]) await register(p, d);
   await call(createTeam, d, '', { name: 'Team', owners: [{ name: 'Owner' }] });
   await call(createTeam, d, '', { name: 'Empty', owners: [{ name: 'Owner' }] });
@@ -45,7 +44,7 @@ test('shows each team, without its icon player in a place, and who is left', asy
   assert.deepEqual(Object.values(team.places).map(l => l.map(p => p.name)), [['Ann'], ['Senior'], []]);
   assert.deepEqual(Object.keys(team.lead).sort(), ['crop', 'group', 'id', 'name', 'photo', 'points', 'retained']); // no phone number or birth date
   assert.deepEqual([empty.lead, sizes(empty)], [null, [0, 0, 0, 0]]);
-  assert.deepEqual(groups.map(g => [g.key, g.size, g.left]), [['ann', 3, 1], ['senior', 2, 0], ['open', 6, 1]]);
+  assert.deepEqual(groups.map(g => [g.key, g.size, g.left]), [['female', 3, 1], ['senior', 2, 0], ['open', 6, 1]]);
   assert.equal(samples, false);
 });
 test('the samples have one complete squad', async () => {
@@ -57,7 +56,7 @@ test('the samples have one complete squad', async () => {
 });
 const market = async (names = ['Icon', 'One', 'Two', 'Free']) => {
   const d = setup();
-  for (const name of names) await register({ ...ok, name }, d);
+  for (const name of names) await register({ ...(name === names[0] ? man : ok), name }, d);
   for (const n of [1, 2]) await call(createTeam, d, '', { name: 'Team ' + n, owners: [{ name: 'Owner' }] });
   await call(setIcon, d, '?id=1', { icon: 1 });
   return { d, sell: async (id, team, points) => (await call(sellPlayer, d, '?id=' + id, { team, points })).status,
@@ -73,7 +72,7 @@ test('a sale takes points from the team, and can be corrected or undone', async 
   assert.deepEqual([await sell(2, 1, 50000), await left()], [200, [10000, 100000]]); // other points
   assert.deepEqual([await sell(2, 2, 50000), await left()], [200, [60000, 50000]]); // another team
   assert.deepEqual([await undo(2), await undo(2), await left()], [200, 404, [60000, 100000]]);
-  assert.deepEqual((await show(d)).teams.map(t => t.places.ann.map(p => p.name)), [['Two'], []]);
+  assert.deepEqual((await show(d)).teams.map(t => t.places.female.map(p => p.name)), [['Two'], []]);
 });
 test('refuses wrong sales', async () => {
   const { d, sell, undo } = await market();
@@ -87,7 +86,7 @@ test('refuses wrong sales', async () => {
 test('a team can only buy the players it still has a place for', async () => {
   const { d, sell, undo } = await market(Array.from({ length: 20 }, (_, i) => 'Player ' + i));
   await d.sql`UPDATE players SET membership = 'Rotarian', gender = 'Male', dob = CASE WHEN id < 10 THEN '1950-01-01' ELSE '1995-01-01' END WHERE id > 5`;
-  // 2 to 5 are Anns, 6 to 9 are 55+ men, 10 to 20 are open. Team 2 has no icon player yet.
+  // 2 to 5 are women, 6 to 9 are 55+ men, 10 to 20 are open. Team 2 has no icon player yet.
   const buy = async ids => { const got = []; for (const id of ids) got.push(await sell(id, 2, 1)); return got; };
   assert.deepEqual(await buy([2, 3, 4, 5]), [200, 200, 200, 409]);
   assert.deepEqual(await buy([6, 7, 8]), [200, 200, 409]);

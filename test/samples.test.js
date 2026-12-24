@@ -5,7 +5,7 @@ import { register } from '../lib/register.js';
 import { listPlayers, deletePlayer } from '../lib/players.js';
 import { createTeam, updateTeam, setIcon } from '../lib/teams.js';
 import { addSamples, removeSamples } from '../lib/samples.js';
-import { ok, setup, ask, join, login } from './helpers.js';
+import { ok, man, setup, ask, join, login } from './helpers.js';
 
 const png = 'data:image/png;base64,' + Buffer.from([0x89, 0x50, 0x4e, 0x47, 1]).toString('base64');
 const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
@@ -27,8 +27,8 @@ test('samples need the admin, and can be added twice without doubling', async ()
 });
 test('removing samples leaves every real player, team, captain and picture', async () => {
   const d = setup();
-  await register(ok, d);
-  await register({ ...ok, name: 'Ravi' }, d);
+  await register(man, d);
+  await register({ ...man, name: 'Ravi' }, d);
   await call(createTeam, d, '', { name: 'Real', owners: [{ name: 'Owner' }], logo: png });
   await call(setIcon, d, '?id=1', { icon: 1 });
   const before = await list(d), files = [...d.files.keys()];
@@ -42,7 +42,7 @@ test('removing samples leaves every real player, team, captain and picture', asy
   assert.deepEqual(await list(d), before);
   assert.deepEqual([...d.files.keys()], files);
   assert.equal((await call(removeSamples, d)).status, 200);
-  assert.equal((await register({ ...ok, name: 'New' }, d)).regNo, 'CM26-003');
+  assert.equal((await register({ ...man, name: 'New' }, d)).regNo, 'CM26-003');
 });
 test('samples can be added to tables made by the first live version', async () => {
   const d = setup();

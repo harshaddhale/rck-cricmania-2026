@@ -163,7 +163,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div class="vf"><button type="button" class="btn line" data-close>Cancel</button><button class="btn" id="eGo"></button></div>
 </form></dialog>
 <dialog id="pick" aria-labelledby="pTitle"><div class="in">
-  <div class="vh"><div><h2 id="pTitle"></h2><p>The icon player is also the captain. All other players join through the auction.</p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="vh"><div><h2 id="pTitle"></h2><p>The icon player is a man, and also the captain. All other players join through the auction.</p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="tools"><input class="field" type="search" id="pq" placeholder="Search registered players" aria-label="Search registered players"></div>
   <div id="pList" role="radiogroup" aria-labelledby="pTitle"></div>
   <div class="pf"><p class="err" id="pErr" role="alert"></p><p id="pNow" aria-live="polite"></p><button class="btn line" data-close>Cancel</button><button class="btn" id="pGo">Save</button></div>
@@ -450,7 +450,8 @@ function pickFor(t) {
 }
 function renderPick() {
   const q = $('pq').value.trim().toLowerCase();
-  const free = players.filter(p => !p.team_id || p.team_id === picking.id); // players in other teams can't be chosen
+  // Icon players are men, and players in other teams can't be chosen. A woman chosen before that rule stays listed, so she can be replaced.
+  const free = players.filter(p => p.id === picking.icon || p.gender === 'Male' && (!p.team_id || p.team_id === picking.id));
   const found = free.filter(p => !q || [p.name, p.whatsapp, p.regNo].some(v => v.toLowerCase().includes(q)))
     .sort((a, b) => (b.id === picking.icon) - (a.id === picking.icon) || a.name.localeCompare(b.name));
   const choice = (id, ...what) => {

@@ -27,7 +27,7 @@ footer{display:flex;align-items:center;gap:1rem;padding:0 3.2rem 1.8rem;min-heig
 .reg{font-size:1.7rem;font-weight:500;color:#dbe5f6}
 #name{font-size:6.8rem;font-weight:900;line-height:1.04;letter-spacing:-.01em;margin:.4rem 0 2.6rem;overflow-wrap:anywhere}
 #facts{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;color:var(--ink)}
-#facts div{padding:1.3rem 1.8rem 1.5rem;border-radius:1.3rem;background:#fff}#facts div:first-child{grid-column:1/-1}
+#facts div{padding:1.3rem 1.8rem 1.5rem;border-radius:1.3rem;background:#fff}#facts div:first-child,#facts .wide{grid-column:1/-1}
 #facts dt{font-size:1.5rem;color:var(--soft)}#facts dd{margin:0;font-size:2.9rem;font-weight:700;line-height:1.15}#facts div:first-child dd{font-size:4.4rem;color:var(--navy)}
 .in .photo{animation:pop .55s cubic-bezier(.2,.9,.3,1)}.in .info>*{animation:rise .5s .12s cubic-bezier(.2,.8,.3,1) backwards}.in #facts{animation-delay:.24s}
 @keyframes pop{from{transform:scale(.86);opacity:0}}@keyframes rise{from{transform:translateY(2.4rem);opacity:0}}
@@ -52,7 +52,7 @@ footer{display:flex;align-items:center;gap:1rem;padding:0 3.2rem 1.8rem;min-heig
   <section id="player" hidden aria-live="polite">
     <div class="photo framed" id="photo"></div>
     <div class="info"><p class="reg" id="reg"></p><h2 id="name"></h2>
-      <dl id="facts"><div><dt>Playing style</dt><dd id="style"></dd></div><div><dt>Category</dt><dd id="category"></dd></div><div><dt>Rotary membership</dt><dd id="member"></dd></div></dl>
+      <dl id="facts"><div><dt>Playing style</dt><dd id="style"></dd></div><div><dt>Category</dt><dd id="category"></dd></div><div id="memberBox"><dt>Rotary membership</dt><dd id="member"></dd></div></dl>
       <p id="sold" role="status" hidden></p></div>
   </section>
 </main>
@@ -134,7 +134,10 @@ async function show(n, reveal) {
   if (at !== n || !auction) return;
   $('photo').replaceChildren(img || el('span', 'letters', p.name.split(' ').slice(0, 2).map(w => [...w][0].toUpperCase()).join('')));
   $('reg').textContent = p.regNo; $('name').textContent = p.name;
-  $('style').textContent = p.style; $('category').textContent = p.category; $('member').textContent = p.membership;
+  $('style').textContent = p.style; $('member').textContent = p.membership;
+  // A woman's category names her membership too, so it takes the whole row.
+  const woman = p.group === 'female';
+  $('category').textContent = woman ? `${p.membership} (Female)` : p.category; $('memberBox').hidden = woman; $('category').parentNode.classList.toggle('wide', woman);
   $('stage').hidden = true; $('player').hidden = false;
   $('player').classList.toggle('in', Boolean(reveal));
   // A long name gets smaller letters, so that it takes at most two lines.
