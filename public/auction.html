@@ -13,6 +13,7 @@
 html{font-size:min(1vw,1.7778vh)}
 body{height:100vh;height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font-size:1.3rem;color:#fff;overflow:hidden;background:#34507f linear-gradient(115deg,#4c638f 0 46%,transparent 46%)}
 header{display:flex;align-items:center;gap:1.1rem;padding:1.8rem 3.2rem 0}header img{width:3.4rem}header h1{font-size:2rem;flex:1}
+.home{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:.9rem;color:#fff;opacity:.75}.home:hover{background:#ffffff1f;opacity:1}.home svg.i{width:2rem;height:2rem}
 .count{display:flex;gap:1.6rem;font-size:1.7rem;font-weight:500}.count b{font-weight:900}
 main{display:grid;align-items:center;padding:1.4rem 3.2rem}
 .btn{min-height:4.2rem;padding:0 2rem;border-radius:.9rem;border-width:.12rem;font-size:1.5rem;gap:.7rem}.btn svg.i{width:1.8rem;height:1.8rem}
@@ -46,7 +47,7 @@ footer{display:flex;align-items:center;gap:1rem;padding:0 3.2rem 1.8rem;min-heig
 </style>
 </head>
 <body>
-<header><img src="/favicon.svg" alt=""><h1>CricMania <span style="white-space:nowrap">2026-27</span> Player Auction</h1><div class="count" id="count"></div></header>
+<header><a class="home" href="/admin" aria-label="Back to the admin page" title="Back to the admin page"><svg class="i" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></a><img src="/favicon.svg" alt=""><h1>CricMania <span style="white-space:nowrap">2026-27</span> Player Auction</h1><div class="count" id="count"></div></header>
 <main>
   <div id="stage" aria-live="polite"></div>
   <section id="player" hidden aria-live="polite">

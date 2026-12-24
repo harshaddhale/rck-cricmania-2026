@@ -43,16 +43,18 @@ main{padding:12px 16px 24px;display:grid;gap:6px}
 @media(max-width:600px){header{padding:14px 16px}#groups{width:100%;display:grid;gap:6px}main{padding:10px 10px 24px}}
 /* Four teams across on a wide screen. If it is also tall, rows take the height that lets two rows of cards, so eight teams, fit without scrolling. */
 @media(min-width:1101px){header{padding-block:8px}main{padding-block:6px}#list{gap:6px}}
-@media(min-width:1350px){#list{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(min-width:1350px) and (min-height:940px){#list{--row:clamp(24px,calc((100vh - 380px)/24),40px)}}
+@container page (min-width:1200px){#list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-height:940px){@container page (min-width:1200px){#list{--row:clamp(24px,calc((100vh - 380px)/24),40px)}}}
 </style>
 </head>
 <body>
+<div class="shell"><div id="menu"></div><script src="/menu.js"></script><div>
 <header>
   <div class="brand"><img src="/favicon.svg" alt=""><div><h1>CricMania <span style="white-space:nowrap">2026-27</span> squads</h1><p id="sum" role="status"></p></div></div>
   <div id="groups" role="group" aria-label="Show only the teams that still need" hidden></div>
 </header>
 <main><ul id="misfits" role="status" hidden></ul><p id="note" role="status" hidden></p><ul id="list"></ul></main>
+</div></div>
 <script src="/faces/framing.js"></script>
 <script src="/sale.js"></script>
 <script>
@@ -118,11 +120,12 @@ function message(title, text, button) {
 }
 function signedOut() {
   const a = el('a', 'btn', 'Go to sign in'); a.href = '/admin';
-  data = undefined; last = '';
+  data = undefined; last = ''; Menu.show(false);
   message('Please sign in', 'Sign in on the admin page, then open the squads again.', a);
 }
 function render() {
   const { teams, groups, samples } = data;
+  Menu.show(true);
   if (!teams.length) return message('No teams yet', 'Add teams on the admin page. They appear here by themselves.');
   const done = teams.filter(t => !total(t)).length;
   $('sum').textContent = `${done} of ${teams.length} ${teams.length === 1 ? 'team' : 'teams'} complete${samples ? ', with sample data' : ''}`;
@@ -167,6 +170,7 @@ async function load(now) {
     else message("The squads couldn't be loaded", 'Check the internet connection. This page keeps trying by itself.');
   } finally { loading = false; if (again) { again = false; load(); } else if (!document.hidden) timer = setTimeout(load, EVERY); }
 }
+Menu.onSignOut(() => { clearTimeout(timer); signedOut(); }, text => { $('note').hidden = false; $('note').textContent = text; });
 document.addEventListener('visibilitychange', () => document.hidden ? clearTimeout(timer) : load());
 message('Loading the squads', 'This takes a moment.');
 load();
