@@ -58,9 +58,10 @@ aside h2{margin:0;overflow-wrap:anywhere}#pSub{color:var(--soft)}
 #regNo{display:block;font-size:44px;line-height:1.2;color:var(--navy);background:var(--tint);border-radius:12px;padding:16px;margin-bottom:18px}
 #done .btn{margin-top:22px}
 @media(min-width:620px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}[data-f=paymentMode] span{display:grid;grid-template-columns:auto 1fr;justify-content:start;column-gap:14px;padding:14px 18px;text-align:left}[data-f=paymentMode] svg{grid-row:1/3;margin:0}[data-f=paymentMode] em{align-self:end}[data-f=paymentMode] small{align-self:start}[data-f=membership] .opts{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(min-width:960px){form{grid-template-columns:minmax(0,1fr) 320px}aside{position:sticky;top:24px}}
+@media(min-width:960px){form{grid-template-columns:minmax(0,1fr) 320px}aside{position:sticky;top:24px}
+#end{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:0 28px;align-items:center}#end #act{display:contents}#end #count{margin-top:8px}#formErr{grid-column:1/-1;margin-top:14px}}
 /* Below desktop width the player card becomes a bar fixed to the bottom of the screen. */
-@media(max-width:959px){html{scroll-padding-bottom:130px}
+@media(max-width:959px){#end{display:none}html{scroll-padding-bottom:130px}
 aside.card{position:sticky;bottom:0;z-index:1;margin:0 -20px -56px;padding:12px 20px 14px;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px #1c2b4026;grid-template:"face name send" "face sub send" "prog prog prog" "err err err"/48px minmax(0,1fr) auto;gap:0 12px;align-items:center;text-align:left}
 aside>div:not(.prog){display:contents}aside>.tags{display:none!important}
 .face{grid-area:face;width:48px;height:48px;margin:0}.face svg{width:26px;height:26px}
@@ -112,12 +113,13 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
   <fieldset data-f="paymentMode" data-o="Online|Cash" data-i="phone|cash" data-s="Upload your screenshot|No screenshot needed"><legend>Payment mode</legend></fieldset>
   <div data-f="payment" hidden><label class="q" for="payment">Payment screenshot</label><div class="drop"><div class="thumb"><svg class="i"><use href="#i-bill"/></svg><img alt="Your chosen payment screenshot" hidden></div><p><b data-done="Screenshot added">Add your screenshot</b><small>It should show the amount and the date.</small></p><span class="btn line" aria-hidden="true">Choose</span><input type="file" id="payment" accept="image/*" aria-describedby="e-payment"></div><p class="err" id="e-payment"></p></div>
 </div></section>
+<section class="card" id="end"></section>
 </div>
 <aside class="card">
   <div><div class="face"><svg class="i" id="pIcon"><use href="#i-user"/></svg><img id="pImg" alt="" hidden></div><h2 id="pName">Your player card</h2><p id="pSub">Fills in as you go</p></div>
   <div class="tags" id="pTags"></div>
-  <div class="prog"><div class="bar"><i id="bar"></i></div><p id="count"></p></div>
-  <div><button class="btn" id="send">Register</button><p class="err" id="formErr" role="alert"></p></div>
+  <div class="prog" id="prog"><div class="bar"><i id="bar"></i></div><p id="count"></p></div>
+  <div id="act"><button class="btn" id="send">Register</button><p class="err" id="formErr" role="alert"></p></div>
 </aside>
 </form>
 <section class="card" id="done" tabindex="-1" hidden>
@@ -138,6 +140,10 @@ for (const fs of form.querySelectorAll('fieldset[data-o]')) {
   fs.insertAdjacentHTML('beforeend', `<div class="opts">${fs.dataset.o.split('|').map((o, i) =>
     `<label><input type="radio" name="${f}" id="${f}-${i}" value="${o}" aria-describedby="e-${f}"><span>${icons ? `<svg class="i"><use href="#i-${icons[i]}"/></svg>` : ''}${notes ? `<em>${o}</em><small>${notes[i]}</small>` : o}</span></label>`).join('')}</div><p class="err" id="e-${f}"></p>`);
 }
+// On desktop the progress and Register button end the form. On smaller screens they stay in the bottom bar.
+const desktop = matchMedia('(min-width:960px)');
+const place = () => (desktop.matches ? $('end') : form.querySelector('aside')).append($('prog'), $('act'));
+desktop.addEventListener('change', place); place();
 const pad = n => String(n).padStart(2, '0'), now = new Date();
 const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 for (let d = 1; d <= 31; d++) $('dd').add(new Option(d, pad(d)));
