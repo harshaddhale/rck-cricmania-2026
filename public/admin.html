@@ -164,8 +164,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 <script>
 {
 const $ = id => document.getElementById(id);
-// RSSK Staff is no longer on the form, but players who chose it earlier keep it.
-const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann', 'RSSK Staff'], CATEGORIES = ['Female', '55+', 'Open'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann'], CATEGORIES = ['Female', '55+', 'Open'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 let retainPoints = 0, players = [], teams = [], loaded = false, current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
