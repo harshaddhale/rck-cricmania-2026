@@ -248,7 +248,7 @@ function problems(p) {
 function category({ gender, dob, membership }) {
   if (gender === 'Female') return membership ? `${membership} (Female)` : 'Female';
   if (!gender || !dob || !realDate(dob)) return '';
-  return dob <= `${now.getFullYear() - 50}${today.slice(4)}` ? '50+ category' : 'Open category';
+  return dob <= `${now.getFullYear() - 51}${today.slice(4)}` ? '50+ category' : 'Open category';
 }
 // The player card and progress bar beside the form.
 function refresh() {

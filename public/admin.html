@@ -175,12 +175,13 @@ for (const [id, list] of [['fStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['M
 const HINT = 'cricmania-admin';
 function remember(on) { try { on ? localStorage.setItem(HINT, '1') : localStorage.removeItem(HINT); } catch {} }
 function expected() { try { return localStorage.getItem(HINT) === '1'; } catch { return false; } }
+const wording = name => name === 'Open' ? 'Open (up to 50)' : name; // the dashboard says which men are open
 const bone = (cls = '', width) => { const e = el('span', 'sk ' + cls); if (width) e.style.width = width; return e; };
 const busy = on => { for (const id of ['pPlayers', 'pTeams']) { $(id).inert = on; $(id).setAttribute('aria-busy', on); } };
 function skeleton() {
   busy(true);
   $('total').replaceChildren(bone());
-  for (const [id, names] of [['sCat', CATEGORIES], ['sStyle', STYLES], ['sMem', MEMBERS]]) $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', n), el('dd', '', bone()))));
+  for (const [id, names] of [['sCat', CATEGORIES], ['sStyle', STYLES], ['sMem', MEMBERS]]) $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', wording(n)), el('dd', '', bone()))));
   $('sSize').replaceChildren(...SIZES.map((s, i) => { const bar = el('i', 'sk'); bar.style.height = [22, 34, 48, 52, 40, 28, 18][i] + 'px'; return el('div', '', bar, el('span', '', s)); }));
   $('list').replaceChildren(...['46%', '62%', '38%', '54%', '48%', '58%'].map(w => el('div', 'card row', bone('none'), el('div', '', bone('', w), bone('t', '70%')),
     el('div', 'c2', bone('', '64%')), el('div', 'c3', bone('', '76%')), el('div', 'c4', bone('', '26px')), el('div', 'act', bone('b')))));
@@ -208,7 +209,7 @@ async function load() {
   }
 }
 function tally(id, key, names) {
-  $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', n), el('dd', '', String(players.filter(p => p[key] === n).length)))));
+  $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', wording(n)), el('dd', '', String(players.filter(p => p[key] === n).length)))));
 }
 function render() {
   $('total').textContent = players.length;

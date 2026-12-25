@@ -17,8 +17,8 @@ test('every woman is in the female group, and men are 50+ or open', () => {
   const group = (gender, dob, membership) => groupOf({ membership, gender, dob }, '2026-12-24');
   assert.equal(group('Female', '1950-01-01', 'Ann'), 'female');
   assert.equal(group('Female', '1995-01-01', 'Rotarian'), 'female'); // whatever her membership
-  assert.equal(group('Male', '1976-12-24', 'Rotarian'), 'senior'); // 50 today
-  assert.equal(group('Male', '1976-12-25', 'Rotarian'), 'open'); // 50 tomorrow
+  assert.equal(group('Male', '1975-12-24', 'Rotarian'), 'senior'); // 51 today
+  assert.equal(group('Male', '1975-12-25', 'Rotarian'), 'open'); // 51 tomorrow, so still 50
   assert.equal(group('Male', '1995-01-01', 'Ann'), 'open');
 });
 test('players take the places of their group', () => {
@@ -91,7 +91,7 @@ test('a team can only buy the players it still has a place for', async () => {
   assert.deepEqual(await buy([2, 3, 4, 5]), [200, 200, 200, 409]);
   assert.deepEqual(await buy([6, 7, 8]), [200, 200, 409]);
   assert.deepEqual(await buy([10, 11, 12, 13, 14, 15, 16]), [200, 200, 200, 200, 200, 200, 409]);
-  assert.match((await (await call(sellPlayer, d, '?id=8', { team: 2, points: 1 })).json()).message, /^Team 2 already has its 2 men aged 50\+\.$/);
+  assert.match((await (await call(sellPlayer, d, '?id=8', { team: 2, points: 1 })).json()).message, /^Team 2 already has its 2 men aged over 50\.$/);
   assert.equal(await sell(7, 2, 9), 200); // points can be corrected in a full team
   assert.equal(await sell(8, 1, 1), 200);
   assert.equal(await sell(8, 2, 1), 409); // moving a player follows the same rule
