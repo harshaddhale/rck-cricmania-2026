@@ -289,7 +289,7 @@ form.addEventListener('submit', async e => {
     const res = await fetch('/api/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(player) }).then(r => r.json());
     if (!res.ok) { $('formErr').textContent = res.message || 'Something went wrong. Please try again.'; return; }
     try { sessionStorage.removeItem(DRAFT); } catch {}
-    $('regNo').textContent = res.regNo; $('who').textContent = player.name;
+    $('regNo').textContent = res.regNo; $('who').textContent = res.name;
     form.hidden = true; $('done').hidden = false; $('done').focus(); $('done').scrollIntoView({ block: 'center' });
   } catch {
     $('formErr').textContent = "Your registration didn't go through. Check your internet connection and tap Register again. Your answers are still here.";

@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { register } from '../lib/register.js';
 import { listPlayers, framePlayer, deletePlayer } from '../lib/players.js';
 import { signIn } from '../lib/session.js';
+import { titleCase } from '../lib/names.js';
 import { ok, setup, ask, login } from './helpers.js';
 
 test('saves, numbers, and refuses the same player twice', async () => {
   const d = setup();
-  assert.deepEqual(await register(ok, d), { ok: true, regNo: 'CM26-001' });
+  assert.deepEqual(await register(ok, d), { ok: true, regNo: 'CM26-001', name: 'Asha Patil' });
   assert.match((await register({ ...ok, name: 'asha patil' }, d)).message, /CM26-001/);
   assert.equal((await register({ ...ok, name: 'Ravi Patil' }, d)).regNo, 'CM26-002');
   assert.equal(d.files.size, 4);
@@ -23,6 +24,14 @@ test('a failed upload saves nothing', async () => {
   const put = d.put;
   await assert.rejects(register(ok, { ...d, put: (n, ...a) => n.startsWith('payments') ? Promise.reject(new Error('down')) : put(n, ...a) }));
   assert.equal((await register(ok, d)).ok, true);
+});
+test('names are saved in Title Case, and initials are kept', async () => {
+  for (const [typed, saved] of [['SUBHASH G KUTTE', 'Subhash G Kutte'], ['nilesh kutte', 'Nilesh Kutte'], ['Rtn Ashish Bhosale', 'Rtn Ashish Bhosale'], ['RTN DR OM RAUT', 'Rtn Dr Om Raut'],
+    ['sk sharma', 'SK Sharma'], ['AB Patil', 'AB Patil'], ['a.b. PATIL', 'A.B. Patil'], ["JOEL D'SOUZA", "Joel D'Souza"], ['Ian McDonald', 'Ian McDonald'], ['anne-marie', 'Anne-Marie'], ['हर्षद ढाले', 'हर्षद ढाले']])
+    assert.equal(titleCase(typed), saved);
+  const d = setup();
+  assert.equal((await register({ ...ok, name: ' MANISH  harlalka ' }, d)).name, 'Manish Harlalka');
+  assert.match((await register({ ...ok, name: 'Manish Harlalka' }, d)).message, /already registered/);
 });
 test('refuses bad input', async () => {
   const d = setup();
@@ -76,11 +85,11 @@ test('sign-in needs the right password and an unexpired, untampered cookie', asy
 });
 test('admin can list, download, see pictures and delete', async () => {
   const d = setup(), cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
-  await register({ ...ok, name: '=<b>Asha' }, d);
+  await register({ ...ok, name: '=<b>asha' }, d);
   await register({ ...ok, name: 'Ravi' }, d);
   const { players } = await (await listPlayers(ask('', cookie), d)).json();
   assert.deepEqual(players.map(p => p.regNo), ['CM26-002', 'CM26-001']);
-  assert.ok((await (await listPlayers(ask('?csv', cookie), d)).text()).includes(`"'=<b>Asha"`));
+  assert.ok((await (await listPlayers(ask('?csv', cookie), d)).text()).includes(`"'=<b>asha"`));
   const q = '?file=' + players[0].photo;
   assert.equal((await listPlayers(ask(q), d)).status, 401);
   assert.equal((await listPlayers(ask(q, cookie), d)).headers.get('content-type'), 'image/jpeg');
