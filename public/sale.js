@@ -53,7 +53,7 @@ const Sale = (() => {
     $('group').textContent = 'Category: ' + data.groups.find(g => g.key === player.group).one;
     $('teams').replaceChildren(...data.teams.map(t => {
       const s = status(t), radio = el('input');
-      radio.type = 'radio'; radio.name = 'saleTeam'; radio.value = t.id; radio.checked = own(t); radio.disabled = Boolean(s.full);
+      radio.type = 'radio'; radio.name = 'saleTeam'; radio.value = t.id; radio.disabled = Boolean(s.full); radio.checked = now.team ? t.id === now.team && !s.full : own(t);
       return el('label', s.need ? 'need' : '', radio, el('span', '', el('b', '', t.name), el('small', '', s.text)), el('span', 'has', number(room(t))));
     }));
     if (!data.teams.length) $('teams').append(el('p', '', 'No teams yet. Add teams on the admin page.'));
@@ -72,10 +72,10 @@ const Sale = (() => {
     } catch { fail(problem); } finally { for (const b of ['go', 'undo']) $(b).disabled = false; }
   }
 
-  /** player: { id, name, group, team }, where team is { id, points } once sold. changed runs after a saved change, signIn when the admin is signed out. */
-  async function open(player, { changed, signIn }) {
+  /** player: { id, name, group, team }, where team is { id, points } once sold. changed runs after a saved change, signIn when the admin is signed out. team: the id of a team to choose at once. */
+  async function open(player, { changed, signIn, team }) {
     if (!box) build();
-    const mine = now = { player, changed, signIn };
+    const mine = now = { player, changed, signIn, team };
     $('name').textContent = player.name; $('group').textContent = 'Loading the teams';
     $('teams').replaceChildren(); $('left').textContent = ''; fail('');
     $('points').value = player.team?.points == null ? '' : number(player.team.points);
@@ -90,7 +90,7 @@ const Sale = (() => {
       now.data = await r.json();
       if (now !== mine) return;
       show();
-      (player.team ? $('points') : box.querySelector('input[name=saleTeam]:not(:disabled)') ?? $('no')).focus();
+      (player.team || chosen() ? $('points') : box.querySelector('input[name=saleTeam]:not(:disabled)') ?? $('no')).focus();
     } catch { if (now === mine) fail("The teams couldn't be loaded. Check your internet connection, then open this again."); }
   }
   return { open, number };

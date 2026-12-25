@@ -6,65 +6,105 @@
 <meta name="robots" content="noindex">
 <title>CricMania 2026-27 auction</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Roboto:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="/style.css">
 <style>
 /* Everything is sized in rem, and 1rem follows the screen, so the page looks the same on any projector. */
-html{font-size:min(1vw,1.7778vh)}
-body{height:100vh;height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font-size:1.3rem;color:#fff;overflow:hidden;background:#34507f linear-gradient(115deg,#4c638f 0 46%,transparent 46%)}
-header{display:flex;align-items:center;gap:1.1rem;padding:1.8rem 3.2rem 0}header img{width:3.4rem}header h1{font-size:2rem;flex:1}
-.home{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:.9rem;color:#fff;opacity:.75}.home:hover{background:#ffffff1f;opacity:1}.home svg.i{width:2rem;height:2rem}
-.count{display:flex;gap:1.6rem;font-size:1.7rem;font-weight:500}.count b{font-weight:900}
-main{display:grid;align-items:center;padding:1.4rem 3.2rem}
-.btn{min-height:4.2rem;padding:0 2rem;border-radius:.9rem;border-width:.12rem;font-size:1.5rem;gap:.7rem}.btn svg.i{width:1.8rem;height:1.8rem}
-.btn.go{background:#ffd766;color:#3b2600;font-weight:700;padding:0 3rem}.btn.go:hover{background:#ffe08a}
-.btn.quiet{background:none;border-color:#ffffff66;color:#fff}.btn.quiet:hover{background:#ffffff1f}
+html{font-size:min(1vw,1.7778vh);--sun:#ffd23f;--dark:#0c1a47;--cat:#4db5ff;--big:"Barlow Condensed","Arial Narrow",Roboto,sans-serif}
+body{height:100vh;height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;font-size:1.3rem;color:#fff;overflow:hidden;background:#1a3aa6;
+  background-image:linear-gradient(112deg,transparent 0 58%,#ffffff0d 58% 66%,transparent 66% 71%,#ffffff12 71% 74%,transparent 74%),linear-gradient(180deg,#2450cf,#14297c)}
+body.female{--cat:#ff8cc3}body.senior{--cat:#4fe09a}
+header{display:flex;align-items:center;gap:1.1rem;padding:1.3rem 2.4rem 1.1rem}header img{width:3rem}header h1{font:700 2.5rem/1 var(--big);flex:1}
+.home{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:.9rem;color:#fff}.home:hover{background:#ffffff1f}.home svg.i{width:2rem;height:2rem}
+#count{display:flex;align-items:center;gap:1.4rem;font-size:1.6rem;font-weight:500}#count b{font:800 2.5rem/1 var(--big)}
+#count i{width:16rem;height:.8rem;border-radius:1rem;background:#ffffff33;overflow:hidden}#count i::before{content:"";display:block;height:100%;width:var(--done);border-radius:1rem;background:var(--sun);transition:width .6s}
 :focus-visible{outline-color:#fff}
-footer{display:flex;align-items:center;gap:1rem;padding:0 3.2rem 1.8rem;min-height:6rem}footer p{flex:1;text-align:right;font-weight:500;padding-right:.6rem}
-/* The player */
-#player{display:grid;grid-template-columns:36rem minmax(0,1fr);gap:4rem;align-items:center}
-.photo{width:36rem;aspect-ratio:1;border-radius:2rem;background:#dce6f5;box-shadow:0 1.4rem 3.6rem #14233f73}
-.photo .letters{position:absolute;inset:0;display:grid;place-items:center;font-size:12rem;font-weight:900;color:var(--navy)}
-.reg{font-size:1.7rem;font-weight:500;color:#dbe5f6}
-#name{font-size:6.8rem;font-weight:900;line-height:1.04;letter-spacing:-.01em;margin:.4rem 0 2.6rem;overflow-wrap:anywhere}
-#facts{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;color:var(--ink)}
-#facts div{padding:1.3rem 1.8rem 1.5rem;border-radius:1.3rem;background:#fff}#facts div:first-child,#facts .wide{grid-column:1/-1}
-#facts dt{font-size:1.5rem;color:var(--soft)}#facts dd{margin:0;font-size:2.9rem;font-weight:700;line-height:1.15}#facts div:first-child dd{font-size:4.4rem;color:var(--navy)}
-.in .photo{animation:pop .55s cubic-bezier(.2,.9,.3,1)}.in .info>*{animation:rise .5s .12s cubic-bezier(.2,.8,.3,1) backwards}.in #facts{animation-delay:.24s}
-@keyframes pop{from{transform:scale(.86);opacity:0}}@keyframes rise{from{transform:translateY(2.4rem);opacity:0}}
+/* The player: a photo that stands on the team strip, and the details beside it. */
+main{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden;container-type:size}
+main>*{grid-area:1/1}
+#player,#stage{--photo:min(46rem,100cqh);display:grid;grid-template:minmax(0,1fr)/var(--photo) minmax(0,1fr);gap:5.4rem;min-height:0}#stage{padding-left:4rem;gap:5rem}
+.pic{position:relative;align-self:end;width:var(--photo);height:var(--photo)}
+.pic::before{content:"";position:absolute;inset:0 -2.4rem 0 0;background:var(--cat);clip-path:polygon(0 0,100% 0,calc(100% - 5rem) 100%,0 100%)}
+#photo{position:absolute;inset:0;background:#dce6f5;clip-path:polygon(0 0,100% 0,calc(100% - 5rem) 100%,0 100%)}
+#photo .letters{position:absolute;inset:0;display:grid;place-items:center;font:800 15rem/1 var(--big);color:var(--navy)}
+.info{align-self:center;padding:.6rem 2.8rem .6rem 0}
+.reg{display:flex;align-items:center;gap:1.2rem;font-size:1.7rem;font-weight:500}
+#category{padding:.35rem 1.4rem;background:var(--cat);color:var(--dark);font:800 2.5rem/1.15 var(--big);clip-path:polygon(.8rem 0,100% 0,calc(100% - .8rem) 100%,0 100%)}
+#name{font:800 9.6rem/.92 var(--big);margin:1.1rem 0 1.6rem;overflow-wrap:anywhere}
+#facts{margin:0;display:flex;flex-wrap:wrap;gap:1rem 3.4rem}#facts div{display:grid;grid-template-columns:auto auto;column-gap:1.1rem;align-items:center}
+#facts svg{grid-row:1/3;width:4.6rem;height:4.6rem;padding:.8rem;border-radius:1.1rem;background:#ffffff1f}
+#facts dt{font-size:1.4rem;color:#d5dffa;line-height:1.3}#facts dd{margin:0;font:700 3.1rem/1 var(--big)}
+#sold{display:flex;align-items:center;gap:1.4rem;margin-top:1.8rem;padding:1rem 1.6rem;background:var(--sun);color:var(--dark);border-radius:1.1rem}
+#sold .crest{width:5.4rem;height:5.4rem}#sold p{flex:1;font-size:1.5rem;font-weight:500;line-height:1.25}#sold p b{display:block;font:800 3.2rem/1 var(--big);overflow-wrap:anywhere}#sold strong{font:800 5.4rem/.9 var(--big);white-space:nowrap}
+#stamp{position:absolute;left:2rem;bottom:1.8rem;padding:.2rem 2rem .4rem;background:var(--red);color:#fff;font:800 5.6rem/1 var(--big);transform:rotate(-7deg);box-shadow:0 .8rem 0 #0c1a4766}
 /* Before the first player, while names shuffle, and messages */
-#stage{justify-self:center;text-align:center;display:grid;justify-items:center;gap:1.6rem;max-width:76rem}
-#stage h2{font-size:7rem;font-weight:900;line-height:1.05;overflow-wrap:anywhere}#stage p{font-size:2.1rem;color:#e6edf9;text-wrap:balance}#stage .btn{margin-top:1rem}
-#stage.mix{width:100%;max-width:none}#stage.mix h2{font-size:6.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.3}
+#stage .ball{align-self:center;width:calc(var(--photo) - 3rem);filter:none}
+#stage .words{align-self:center;padding-right:3.2rem}
+#stage h2{font:800 9.4rem/.92 var(--big);overflow-wrap:anywhere}#stage p{font-size:2rem;color:#e3eafd;margin-top:1.6rem;max-width:46rem;text-wrap:balance}#stage a.btn,#stage button.btn{margin-top:2.4rem}
+#stage.mix .ball{animation:spin .7s linear infinite}
+#stage.mix .words{overflow:hidden;display:grid;gap:.6rem}#stage.mix .words>*{font:800 9rem/1.1 var(--big);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;max-width:none}
+#stage.mix p{font-size:5rem!important;opacity:.4;color:#fff}#stage.mix h2{color:var(--sun)}
+/* The teams, with what each still needs in this player's category. Click one to sell to it. */
+#teams{position:relative;background:var(--dark);padding:1rem 2.4rem 1.2rem}
+#need{font-size:1.5rem;font-weight:500;margin-bottom:.7rem}#need b{color:var(--sun)}
+#strip{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));gap:.7rem}
+#strip button{position:relative;display:grid;grid-template:1fr auto auto/auto minmax(0,1fr);gap:.1rem .6rem;align-items:center;padding:.7rem;border:.16rem solid transparent;border-radius:.9rem;background:#fff;color:var(--ink);text-align:left;transition:transform .15s}
+#strip button:not(:disabled):hover{transform:translateY(-.4rem);border-color:var(--sun)}#strip button:disabled{opacity:1}
+#strip .full{background:#2b3a70;color:#d5dcf2}#strip .won{background:var(--sun);color:var(--dark)}
+.crest{display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:.6rem;background:#e8eefb;color:var(--navy);font-size:1.3rem;font-weight:700;object-fit:contain}
+#strip b{grid-column:1/-1;align-self:start;margin-bottom:.4rem;font:700 1.75rem/1.05 var(--big);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#strip .crest{grid-row:2/4;width:3rem;height:3rem}#strip strong{font:800 2.05rem/1 var(--big)}#strip small{font-size:1.15rem;white-space:nowrap;line-height:1.2;font-weight:500}
+#strip.many button{padding:.5rem .8rem}#strip.many b{margin:0;-webkit-line-clamp:1}
+footer{position:relative;display:flex;align-items:center;gap:1rem;padding:0 2.4rem 1.3rem;min-height:5.6rem;background:var(--dark)}footer p{flex:1;text-align:right;font-weight:500;padding-right:.6rem}
+.btn{min-height:4.2rem;padding:0 1.8rem;border-radius:.9rem;border-width:.12rem;font-size:1.5rem;gap:.7rem}.btn svg.i{width:1.9rem;height:1.9rem}
+.btn.go,.btn.hammer{font:800 2.4rem/1 var(--big);padding:0 2.8rem}
+.btn.go{background:var(--sun);color:var(--dark)}.btn.go:hover{background:#ffe07a}.btn.hammer{background:var(--red)}.btn.hammer:hover{background:#a81c23}
+.btn.quiet{background:none;border-color:#ffffff66;color:#fff}.btn.quiet:hover{background:#ffffff1f}
 #say{color:#ffe08a}
-#sure{border:0;border-radius:1.4rem;padding:2.4rem;color:var(--ink);width:min(46rem,calc(100vw - 24px))}#sure::backdrop{background:#16233ab3}
+#sure{border:0;border-radius:1.4rem;padding:2.4rem;color:var(--ink);width:min(46rem,calc(100vw - 24px))}#sure::backdrop{background:#0c1a47cc}
 #sure h2{font-size:2.4rem;margin-bottom:1rem}#sure p{font-size:1.5rem}#sure div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1rem;margin-top:2rem}
-#sold{margin-top:1.4rem;padding:1rem 1.8rem;border-radius:1.3rem;background:#ffd766;color:#3b2600;font-size:2.6rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
-.sale{font-size:max(1.25rem,14px)}
-@media(prefers-reduced-motion:reduce){.in *{animation:none!important}}
+.sale{font-size:max(1.25rem,14px)}.sale .btn{font-size:1.1em}
+#party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.in .pic{animation:slide .5s cubic-bezier(.2,.9,.3,1)}.in .info>*{animation:rise .45s .15s cubic-bezier(.2,.8,.3,1) backwards}.in #name{animation-delay:.22s}.in #facts{animation-delay:.32s}
+.hit #stamp{animation:slam .4s cubic-bezier(.3,0,.6,1)}.hit #sold{animation:rise .4s .3s backwards}.hit .pic{animation:shake .3s .34s}
+@keyframes slide{from{transform:translateX(-60%);opacity:0}}@keyframes rise{from{transform:translateY(2.6rem);opacity:0}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slam{from{transform:rotate(-7deg) scale(3.4);opacity:0}}@keyframes shake{25%{transform:translate(-.7rem,.4rem)}75%{transform:translate(.7rem,-.3rem)}}
+@media(prefers-reduced-motion:reduce){*,.in *,.hit *{animation:none!important}}
 /* Phones and upright screens, for checking the page rather than for the auction. */
-@media(max-aspect-ratio:1/1){html{font-size:max(1.5vw,9px)}body{height:auto;min-height:100dvh;overflow:visible}header{flex-wrap:wrap}#player{grid-template-columns:minmax(0,1fr);gap:2.4rem}.photo{width:min(36rem,100%);justify-self:center}#name{font-size:4.6rem;margin-bottom:1.6rem}#facts dd{font-size:2.2rem}#facts div:first-child dd{font-size:3rem}#stage h2,#stage.mix h2{font-size:4rem}footer{flex-wrap:wrap;position:sticky;bottom:0;background:#34507f;padding-top:1.2rem}footer p{order:-1;flex-basis:100%;text-align:left}footer .go{flex:1}}
+@media(max-aspect-ratio:1/1){html{font-size:max(1.5vw,9px)}body{height:auto;min-height:100dvh;overflow:visible}header{flex-wrap:wrap;padding-inline:1.8rem}#count{flex-basis:100%}#count i{flex:1}main{container-type:normal;grid-template:auto/minmax(0,1fr)}
+#player,#stage{--photo:min(34rem,100vw - 5rem);grid-template:auto/minmax(0,1fr);gap:1.6rem;padding:0 1.8rem 2rem}#stage .ball{width:16rem}.info,#stage .words{padding:0}#name{font-size:6rem}#stage h2,#stage.mix h2{font-size:5.4rem}#stage.mix p{font-size:3.4rem!important}
+#strip{grid-template-columns:repeat(2,minmax(0,1fr))}#teams{padding-inline:1.8rem}footer{flex-wrap:wrap;position:sticky;bottom:0;z-index:1;padding:1.2rem 1.8rem}footer p{order:-1;flex-basis:100%;text-align:left}footer p:empty{display:none}footer .go,footer .hammer{flex:1;padding:0 1rem}}
 </style>
 </head>
 <body>
-<header><a class="home" href="/admin" aria-label="Back to the admin page" title="Back to the admin page"><svg class="i" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></a><img src="/favicon.svg" alt=""><h1>CricMania <span style="white-space:nowrap">2026-27</span> Player Auction</h1><div class="count" id="count"></div></header>
+<svg hidden><symbol id="i-bat" viewBox="0 0 24 24"><path d="M20.500 3.500 15 9M14 6.500 17.500 10 8 19.500a2.500 2.500 0 0 1-3.500-3.500z"/></symbol>
+<symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M8 4.500q5 7.500 0 15M11.500 8.500l2-.6M12 12h2M11.500 15.500l2 .6"/></symbol>
+<symbol id="i-both" viewBox="0 0 24 24"><path d="M21 2.500 16.500 7M15.500 5 19 8.500 9.500 18A2.500 2.500 0 0 1 6 14.500z"/><circle cx="18" cy="18" r="3.500"/></symbol>
+<symbol id="i-badge" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.500 14 7 21.500l5-2.500 5 2.500-1.500-7.500"/></symbol></svg>
+<header><a class="home" href="/admin" aria-label="Back to the admin page" title="Back to the admin page"><svg class="i" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></a><img src="/favicon.svg" alt=""><h1>CricMania <span style="white-space:nowrap">2026-27</span> Player Auction</h1><div id="count"></div></header>
 <main>
-  <div id="stage" aria-live="polite"></div>
+  <section id="stage">
+    <svg class="ball" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="shine" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#ff6a5e"/><stop offset=".45" stop-color="#d3222f"/><stop offset="1" stop-color="#7d0f1c"/></radialGradient></defs>
+      <circle cx="100" cy="100" r="97" fill="url(#shine)"/><g fill="none" stroke="#fff"><path d="M66 10q46 90 0 180M92 4q46 96 0 192" stroke-width="2.500"/><path d="M53 16q46 84 0 168M79 6q46 94 0 188M105 4q46 96 0 192" stroke-width="8" stroke-dasharray="2.500 7"/></g></svg>
+    <div class="words" id="words" aria-live="polite"></div>
+  </section>
   <section id="player" hidden aria-live="polite">
-    <div class="photo framed" id="photo"></div>
-    <div class="info"><p class="reg" id="reg"></p><h2 id="name"></h2>
-      <dl id="facts"><div><dt>Playing style</dt><dd id="style"></dd></div><div><dt>Category</dt><dd id="category"></dd></div><div id="memberBox"><dt>Rotary membership</dt><dd id="member"></dd></div></dl>
-      <p id="sold" role="status" hidden></p></div>
+    <div class="pic"><div class="framed" id="photo"></div><p id="stamp" aria-hidden="true" hidden>Sold!</p></div>
+    <div class="info"><p class="reg"><span id="category"></span><span id="reg"></span></p><h2 id="name"></h2>
+      <dl id="facts"><div><svg class="i"><use id="styleIcon"/></svg><dt>Playing style</dt><dd id="style"></dd></div><div id="memberBox"><svg class="i"><use href="#i-badge"/></svg><dt>Rotary membership</dt><dd id="member"></dd></div></dl>
+      <div id="sold" role="status" hidden></div></div>
   </section>
 </main>
+<section id="teams" aria-label="Teams" hidden><p id="need"></p><div id="strip"></div></section>
 <footer id="bar" hidden>
   <button class="btn quiet" id="full"><svg class="i" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>Full screen</button>
   <button class="btn quiet" id="again">New round</button>
   <p id="say" role="status"></p>
   <button class="btn quiet" id="back">Previous</button>
-  <button class="btn line" id="sell">Sold</button>
+  <button class="btn" id="sell">Sold</button>
   <button class="btn go" id="next">Next player</button>
 </footer>
+<canvas id="party" aria-hidden="true" hidden></canvas>
 <dialog id="sure" aria-labelledby="sTitle"><h2 id="sTitle">Start a new round?</h2>
   <p>Everyone who hasn't been sold goes back into the draw, including players already shown. Players marked as sold stay in their teams.</p>
   <div><button class="btn line" id="sNo" autofocus>Keep going</button><button class="btn" id="sGo">Start new round</button></div></dialog>
@@ -78,7 +118,7 @@ const pic = path => path.startsWith('samples/') ? '/' + path : '/api/players?fil
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const count = n => n === 1 ? '1 player' : n + ' players';
-let auction, at = -1, busy = false; // at: which of the shown players is on the screen
+let auction, squads, at = -1, busy = false; // at: which of the shown players is on the screen
 
 async function call(method, data) {
   const r = await fetch('/api/auction', { method, ...(data && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }) });
@@ -87,12 +127,12 @@ async function call(method, data) {
   return r.json();
 }
 function stage(title, text, button) {
-  $('player').hidden = true; $('stage').hidden = false; $('stage').className = '';
-  $('stage').replaceChildren(el('h2', '', title), ...[text].flat().filter(Boolean).map(t => el('p', '', t)), ...(button ? [button] : []));
+  $('player').hidden = true; $('stage').hidden = false; $('stage').className = ''; document.body.className = '';
+  $('words').replaceChildren(el('h2', '', title), ...[text].flat().filter(Boolean).map(t => el('p', '', t)), ...(button ? [button] : []));
 }
 function signIn() {
   const a = el('a', 'btn go', 'Go to sign in'); a.href = '/admin';
-  $('bar').hidden = true; $('count').replaceChildren(); auction = null;
+  $('bar').hidden = $('teams').hidden = true; $('count').replaceChildren(); auction = squads = null;
   if ($('sure').open) $('sure').close();
   stage('Please sign in', 'Sign in on the admin page, then open the auction again.', a);
 }
@@ -109,17 +149,69 @@ function photo(p) {
 function bar() {
   const { shown, waiting, samples } = auction, latest = at === shown.length - 1;
   $('bar').hidden = false;
-  $('count').replaceChildren(...(at < 0 ? [] : [el('span', '', 'Player ', el('b', '', String(at + 1)))]), el('span', '', el('b', '', String(waiting.length)), at < 0 ? ' in the draw' : ' still to come'));
+  const done = el('i'); done.style.setProperty('--done', (at + 1) / (shown.length + waiting.length) * 100 + '%');
+  $('count').replaceChildren(...(at < 0 ? [] : [el('span', '', 'Player ', el('b', '', String(at + 1))), done]), el('span', '', el('b', '', String(waiting.length)), at < 0 ? ' in the draw' : ' still to come'));
   $('back').hidden = !shown.length; $('back').disabled = busy || at < 1;
   $('again').hidden = !shown.length; $('again').disabled = busy;
   const team = shown[at]?.team;
-  $('sell').hidden = at < 0 || Boolean(team?.icon || team?.retained); $('sell').disabled = busy; $('sell').textContent = team ? 'Change sale' : 'Sold';
-  $('sold').hidden = !team;
-  $('sold').textContent = !team ? '' : team.icon ? `Icon player of ${team.name}` : team.retained ? `Owner, retained by ${team.name} for ${Sale.number(team.points)} points` : team.points === null ? `In ${team.name}` : `Sold to ${team.name} for ${Sale.number(team.points)} points`;
+  $('sell').hidden = at < 0 || Boolean(team?.icon || team?.retained); $('sell').disabled = busy; $('sell').textContent = team ? 'Change sale' : 'Sold'; $('sell').className = team ? 'btn quiet' : 'btn hammer';
+  $('sold').hidden = !team; $('stamp').hidden = !team || Boolean(team.icon || team.retained);
+  if (team) $('sold').replaceChildren(crest(squads?.teams.find(t => t.id === team.id) ?? team), el('p', '', team.icon ? 'Icon player of' : team.retained ? 'Owner, retained by' : 'Sold to', el('b', '', team.name)), ...(team.points === null ? [] : [el('strong', '', Sale.number(team.points)), el('span', '', 'points')]));
+  strip(); if (at >= 0) fit();
   $('next').disabled = busy || (latest && !waiting.length);
   $('next').textContent = at < 0 ? 'Show first player' : latest ? 'Next player' : 'Next shown';
   $('next').hidden = at < 0 && !waiting.length;
   $('say').textContent = at >= 0 && latest && !waiting.length ? 'That was the last player.' : samples ? 'Sample players are in this draw.' : '';
+}
+/** A team's logo, or its first letters. */
+function crest(t) {
+  const letters = () => el('span', 'crest', t.name.split(' ').slice(0, 2).map(w => [...w][0].toUpperCase()).join(''));
+  if (!t.logo) return letters();
+  const img = el('img', 'crest'); img.alt = ''; img.src = pic(t.logo); img.onerror = () => img.replaceWith(letters());
+  return img;
+}
+/** The teams below the player: points left, and whether they still have a place for this player. */
+function strip() {
+  const teams = squads?.teams ?? [], p = auction.shown[at], group = p && squads?.groups.find(g => g.key === p.group);
+  $('teams').hidden = !teams.length;
+  if (!teams.length) return;
+  const free = (t, g) => g.size - t.places[g.key].length, fixed = Boolean(p?.team?.icon || p?.team?.retained);
+  const open = group ? teams.filter(t => free(t, group) > 0).length : 0;
+  const kind = { female: 'a female player', senior: 'a 50+ man', open: 'an Open player' }[p?.group];
+  if (!p) $('need').textContent = 'Points and places left';
+  else if (p.team) $('need').textContent = 'Points left now';
+  else $('need').replaceChildren(el('b', '', open ? `${open} of ${teams.length} teams` : 'No team'), ` still ${open > 1 ? 'need' : 'needs'} ${kind}.`, ...(open ? [' Click the team that wins.'] : []));
+  $('strip').style.setProperty('--cols', teams.length > 10 ? Math.ceil(teams.length / 2) : Math.max(teams.length, 4)); $('strip').classList.toggle('many', teams.length > 10);
+  $('strip').replaceChildren(...teams.map(t => {
+    const won = p?.team?.id === t.id, places = group ? free(t, group) : squads.groups.reduce((n, g) => n + free(t, g), 0);
+    const b = el('button', won ? 'won' : places ? '' : 'full', el('b', '', t.name), crest(t), el('strong', '', Sale.number(t.left)), el('small', '', won ? 'Bought' : !places ? (p ? 'Filled' : 'Complete') : p ? `Needs ${places}` : `${places} to buy`));
+    b.disabled = busy || !p || fixed || !(won || places); b.onclick = () => sell(t.id);
+    return b;
+  }));
+}
+/** Asks for the teams. The auction goes on without them if they can't be loaded. */
+async function loadTeams() {
+  try { const r = await fetch('/api/squads'); if (r.ok) squads = await r.json(); } catch {}
+}
+/** A long name gets smaller letters, so that it takes at most two lines and everything fits. */
+function fit() {
+  const name = $('name'), info = name.parentNode, main = document.querySelector('main'), rem = parseFloat(getComputedStyle(document.documentElement).fontSize); name.style.fontSize = '';
+  for (let size = parseFloat(getComputedStyle(name).fontSize); (name.offsetHeight > size * 1.95 || info.offsetHeight > main.clientHeight) && size > rem * 4;) name.style.fontSize = (size *= 0.94) / rem + 'rem';
+}
+/** Confetti for a sale. */
+function party() {
+  if (calm.matches) return;
+  const c = $('party'), g = c.getContext('2d'), colors = ['#ffd23f', '#ffffff', '#c9252d', getComputedStyle(document.body).getPropertyValue('--cat')];
+  c.hidden = false; const w = c.width = innerWidth, h = c.height = innerHeight, began = performance.now();
+  const bits = Array.from({ length: 150 }, (_, i) => ({ x: i % 2 ? w : 0, y: h * .75, vx: (i % 2 ? -1 : 1) * w * (.15 + Math.random() * .6), vy: -h * (.6 + Math.random() * .9), size: h * (.008 + Math.random() * .012), turn: Math.random() * 6, color: colors[i % 4] }));
+  const id = party.id = Symbol();
+  requestAnimationFrame(function draw(now) {
+    if (party.id !== id) return;
+    const s = (now - began) / 1000; g.clearRect(0, 0, w, h);
+    if (s > 2.6) { c.hidden = true; return; }
+    for (const b of bits) { g.save(); g.translate(b.x + b.vx * s, b.y + b.vy * s + h * .75 * s * s); g.rotate(b.turn + s * 6); g.fillStyle = b.color; g.fillRect(-b.size, -b.size / 2, b.size * 2, b.size * Math.abs(Math.cos(b.turn + s * 8))); g.restore(); }
+    requestAnimationFrame(draw);
+  });
 }
 function start() {
   const { waiting, inTeams } = auction;
@@ -135,24 +227,21 @@ async function show(n, reveal) {
   if (at !== n || !auction) return;
   $('photo').replaceChildren(img || el('span', 'letters', p.name.split(' ').slice(0, 2).map(w => [...w][0].toUpperCase()).join('')));
   $('reg').textContent = p.regNo; $('name').textContent = p.name;
-  $('style').textContent = p.style; $('member').textContent = p.membership;
-  // A woman's category names her membership too, so it takes the whole row.
+  $('style').textContent = p.style; $('styleIcon').setAttribute('href', { Batsman: '#i-bat', Bowler: '#i-ball' }[p.style] || '#i-both'); $('member').textContent = p.membership;
+  // A woman's category names her membership too, so it isn't repeated.
   const woman = p.group === 'female';
-  $('category').textContent = woman ? `${p.membership} (Female)` : p.category; $('memberBox').hidden = woman; $('category').parentNode.classList.toggle('wide', woman);
+  $('category').textContent = woman ? `${p.membership} (Female)` : p.category; $('memberBox').hidden = woman; document.body.className = p.group;
   $('stage').hidden = true; $('player').hidden = false;
-  $('player').classList.toggle('in', Boolean(reveal));
-  // A long name gets smaller letters, so that it takes at most two lines.
-  const name = $('name'); name.style.fontSize = '';
-  for (let size = parseFloat(getComputedStyle(name).fontSize); name.offsetHeight > size * 2.2 && size > 12;) name.style.fontSize = (size *= 0.92) / parseFloat(getComputedStyle(document.documentElement).fontSize) + 'rem';
+  $('player').className = reveal ? 'in' : '';
 }
 /** Runs through names while the draw is on its way. The server picks the player; the names shown here are only for suspense. */
 async function shuffle(names, draw) {
   if (calm.matches) return draw;
-  stage('', ''); $('stage').className = 'mix'; $('stage').setAttribute('aria-live', 'off');
-  const title = $('stage').firstChild;
+  stage('', ''); $('stage').className = 'mix'; $('words').setAttribute('aria-live', 'off');
+  const rows = [el('p'), el('h2'), el('p')]; $('words').replaceChildren(...rows);
   let done = false; draw.then(() => done = true, () => done = true);
   for (let pause = 60, spent = 0, i = Math.floor(Math.random() * names.length); spent < 2400 || !done; i++) {
-    title.textContent = names[i % names.length];
+    rows.forEach((row, k) => row.textContent = names[(i + k) % names.length]);
     if (done || spent < 1200) pause = spent > 1200 ? pause * 1.18 : 60;
     await wait(pause); spent += pause;
     pause = Math.min(pause, 380);
@@ -174,7 +263,9 @@ async function next() {
   } catch {
     // The draw may have been saved even though the answer got lost, so ask again before showing anything.
     await load("The next player couldn't be loaded. Please try again.");
-  } finally { busy = false; $('stage').setAttribute('aria-live', 'polite'); if (auction) bar(); }
+  } finally { busy = false; $('words').setAttribute('aria-live', 'polite'); if (auction) bar(); }
+  // Another screen may have changed a sale, so the teams are read again for each player.
+  await loadTeams(); if (auction && !busy) bar();
 }
 async function previous() {
   if (busy || !auction || at < 1 || document.querySelector('dialog[open]')) return;
@@ -182,7 +273,7 @@ async function previous() {
 }
 async function load(message) {
   try {
-    const fresh = await call('GET');
+    const [fresh] = await Promise.all([call('GET'), loadTeams()]);
     if (!fresh) return;
     const grew = auction && fresh.shown.length > auction.shown.length;
     auction = fresh;
@@ -191,28 +282,31 @@ async function load(message) {
     if (message && !grew) setTimeout(() => $('say').textContent = message);
   } catch {
     const b = el('button', 'btn go', 'Try again'); b.onclick = () => load();
-    auction = null; $('bar').hidden = true;
+    auction = null; $('bar').hidden = $('teams').hidden = true;
     stage("The auction couldn't be loaded", 'Check the internet connection. Players already shown are saved.', b);
   }
 }
 /** After a sale: the same player stays on the screen. */
 async function refresh() {
-  const id = auction.shown[at]?.id;
+  const id = auction.shown[at]?.id, before = auction.shown[at]?.team;
   try {
-    const fresh = await call('GET');
+    const [fresh] = await Promise.all([call('GET'), loadTeams()]);
     if (!fresh) return;
     auction = fresh;
     const n = auction.shown.findIndex(p => p.id === id);
     if (n < 0) return load();
     await show(n); bar();
+    if (auction.shown[n].team && auction.shown[n].team.id !== before?.id) { $('player').className = 'hit'; party(); }
   } catch { await load("The sale was saved, but the screen couldn't be updated. Please try again."); }
 }
-$('sell').onclick = () => { if (!busy && auction?.shown[at]) Sale.open(auction.shown[at], { changed: refresh, signIn }); };
+/** Opens the sale, with a team already chosen when it was clicked. */
+function sell(team) { if (!busy && auction?.shown[at]) Sale.open(auction.shown[at], { changed: refresh, signIn, team }); }
+$('sell').onclick = () => sell();
 $('next').onclick = next; $('back').onclick = previous;
 $('again').onclick = () => $('sure').showModal(); $('sNo').onclick = () => $('sure').close();
 $('sGo').onclick = async () => {
   $('sGo').disabled = true;
-  try { const fresh = await call('DELETE'); if (fresh) { auction = fresh; start(); } } catch { $('say').textContent = "The new round couldn't be started. Please try again."; } finally { $('sGo').disabled = false; if ($('sure').open) $('sure').close(); }
+  try { const fresh = await call('DELETE'); if (fresh) { auction = fresh; await loadTeams(); start(); } } catch { $('say').textContent = "The new round couldn't be started. Please try again."; } finally { $('sGo').disabled = false; if ($('sure').open) $('sure').close(); }
 };
 $('full').hidden = !document.documentElement.requestFullscreen;
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
@@ -223,6 +317,8 @@ addEventListener('keydown', e => {
   if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
   if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); previous(); }
 });
+addEventListener('resize', () => { if (auction && at >= 0) fit(); });
+document.fonts?.ready.then(() => { if (auction && at >= 0) fit(); });
 load();
 }
 </script>
