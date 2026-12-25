@@ -3,7 +3,7 @@
 const Sale = (() => {
   const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
   const number = n => n.toLocaleString('en-US');
-  const ONE = { female: 'female', senior: '55+ man', open: 'open' }, MANY = { female: 'females', senior: '55+ men', open: 'open' };
+  const ONE = { female: 'female', senior: '50+ man', open: 'open' }, MANY = { female: 'females', senior: '50+ men', open: 'open' };
   const problem = "That couldn't be saved. Check your internet connection, then try again.";
   let box, now; // now: the player, the teams, and what to do afterwards
   const $ = name => box.querySelector(`[data-is=${name}]`);
