@@ -15,7 +15,7 @@
 #login a{text-align:center;font-weight:500}
 .page{padding:28px 32px 48px;max-width:1320px;width:100%;margin:0 auto}
 .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.head h1{font-size:30px}
-.stats{display:grid;grid-template-columns:1.1fr 1fr 1fr 1.4fr;gap:18px;margin-bottom:28px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.4fr);gap:18px;margin-bottom:28px}
 .stats .card{padding:20px 22px}.stats h2{font-size:16px;margin-bottom:12px}
 .total{position:relative;overflow:hidden;background:#4c638f!important;color:#fff}.total:after{content:"";position:absolute;right:-50px;bottom:-90px;width:210px;height:210px;border-radius:50%;background:#34507f}
 .total strong{display:block;font-size:60px;line-height:1}.total *{position:relative;z-index:1}
@@ -82,10 +82,11 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .samples{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;margin-top:28px;color:var(--soft)}.samples p{flex:0 1 auto}.samples .btn{min-height:44px;padding:0 16px}
 .samples.on{justify-content:space-between;margin:0 0 20px;padding:12px 16px;border-radius:12px;background:#fdf0d8;color:#5f3b00}.samples.on p{flex:1 1 240px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:13px 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:500}
+@container page (max-width:1200px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stats .sz{grid-column:span 2}}
 @container page (max-width:996px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) auto}.row .c3,.row .c4{display:none}}
 @container page (max-width:876px){.squad{grid-template-columns:minmax(0,1fr)}.squad>.cap{width:44%;justify-self:center}}
 @media(max-width:700px){
-.page{padding:20px 16px 32px}.head h1{font-size:26px}.stats{gap:12px}.stats .card{padding:16px}.stats .sz{grid-column:1/-1}.stats .total{grid-column:1/-1}.tools select{flex:1 1 130px}
+.page{padding:20px 16px 32px}.head h1{font-size:26px}.stats{gap:12px}.stats .card{padding:16px}.tools select{flex:1 1 130px}
 .row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .none{width:52px;height:52px}.row .c2,.row .bin{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}.pf p{flex-basis:100%}.pf .btn{flex:1}
 .panel{padding:14px;gap:14px}.panel .th{padding:10px 12px}.panel .th h2{font-size:20px}.squad{gap:14px}.squad>.cap{width:78%}.squad ul{gap:10px}.squad li{flex-basis:calc((100% - 20px)/3 - .05px)}.team .act{padding:14px}.team .act .btn:first-child{flex:1}}
 </style>
@@ -115,6 +116,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div class="head"><h1>Registered players</h1><a class="btn" href="/api/players?csv"><svg class="i"><use href="#i-down"/></svg>Download for Excel</a></div>
   <div class="stats">
     <div class="card total"><h2>Total registered</h2><strong id="total">0</strong></div>
+    <div class="card"><h2>Category</h2><dl id="sCat"></dl></div>
     <div class="card"><h2>Playing style</h2><dl id="sStyle"></dl></div>
     <div class="card mem"><h2>Membership</h2><dl id="sMem"></dl></div>
     <div class="card sz"><h2>T-shirts needed</h2><div class="sizes" id="sSize"></div></div>
@@ -162,7 +164,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 <script>
 {
 const $ = id => document.getElementById(id);
-const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann', 'RSSK Staff'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann', 'RSSK Staff'], CATEGORIES = ['Female', '55+', 'Open'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 let retainPoints = 0, players = [], teams = [], loaded = false, current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
@@ -178,7 +180,7 @@ const busy = on => { for (const id of ['pPlayers', 'pTeams']) { $(id).inert = on
 function skeleton() {
   busy(true);
   $('total').replaceChildren(bone());
-  for (const [id, names] of [['sStyle', STYLES], ['sMem', MEMBERS]]) $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', n), el('dd', '', bone()))));
+  for (const [id, names] of [['sCat', CATEGORIES], ['sStyle', STYLES], ['sMem', MEMBERS]]) $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', n), el('dd', '', bone()))));
   $('sSize').replaceChildren(...SIZES.map((s, i) => { const bar = el('i', 'sk'); bar.style.height = [22, 34, 48, 52, 40, 28, 18][i] + 'px'; return el('div', '', bar, el('span', '', s)); }));
   $('list').replaceChildren(...['46%', '62%', '38%', '54%', '48%', '58%'].map(w => el('div', 'card row', bone('none'), el('div', '', bone('', w), bone('t', '70%')),
     el('div', 'c2', bone('', '64%')), el('div', 'c3', bone('', '76%')), el('div', 'c4', bone('', '26px')), el('div', 'act', bone('b')))));
@@ -198,7 +200,7 @@ async function load() {
     show(true); render(); renderTeams(); renderSamples(); frameNew();
   } catch {
     show(true); busy(false);
-    if (!loaded) { $('total').textContent = '–'; for (const id of ['sStyle', 'sMem', 'sSize', 'tCount']) $(id).replaceChildren(); }
+    if (!loaded) { $('total').textContent = '–'; for (const id of ['sCat', 'sStyle', 'sMem', 'sSize', 'tCount']) $(id).replaceChildren(); }
     for (const id of ['list', 'teams']) {
       const again = el('button', 'btn', 'Try again'); again.onclick = load;
       $(id).replaceChildren(el('div', 'card msg', el('p', '', "The players and teams couldn't be loaded."), again));
@@ -210,7 +212,7 @@ function tally(id, key, names) {
 }
 function render() {
   $('total').textContent = players.length;
-  tally('sStyle', 'style', STYLES); tally('sMem', 'membership', MEMBERS);
+  tally('sCat', 'category', CATEGORIES); tally('sStyle', 'style', STYLES); tally('sMem', 'membership', MEMBERS);
   const counts = SIZES.map(s => players.filter(p => p.size === s).length), top = Math.max(1, ...counts);
   $('sSize').replaceChildren(...SIZES.map((s, i) => { const bar = el('i'); bar.style.height = counts[i] / top * 52 + 'px'; return el('div', '', el('b', '', String(counts[i])), bar, el('span', '', s)); }));
   const q = $('q').value.trim().toLowerCase();
