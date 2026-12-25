@@ -27,7 +27,7 @@ test('a failed upload saves nothing', async () => {
 test('refuses bad input', async () => {
   const d = setup();
   for (const bad of [null, 'x', { ...ok, name: 'A' }, { ...ok, dob: '2020-02-31' }, { ...ok, dob: '2999-01-01' }, { ...ok, whatsapp: '123' },
-    { ...ok, size: '9XL' }, { ...ok, gender: '' }, { ...ok, photo: 'data:image/svg+xml;base64,AAAA' }, { ...ok, payment: '' }, { ...ok, payment: '', paymentMode: 'Cash' }])
+    { ...ok, size: '9XL' }, { ...ok, gender: '' }, { ...ok, membership: 'RSSK Staff' }, { ...ok, photo: 'data:image/svg+xml;base64,AAAA' }, { ...ok, payment: '' }, { ...ok, payment: '', paymentMode: 'Cash' }])
     assert.equal((await register(bad, d)).ok, false);
   assert.equal(d.files.size, 0);
 });
