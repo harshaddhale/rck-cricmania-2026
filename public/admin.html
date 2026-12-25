@@ -27,7 +27,7 @@ dl{margin:0;display:grid;gap:6px}dl div{display:flex;justify-content:space-betwe
 #list{display:grid;gap:12px}
 .row{display:grid;grid-template-columns:56px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 44px auto;align-items:center;gap:18px;padding:14px 20px}
 .row .none{width:56px;height:56px;border-radius:50%;background:var(--tint)}
-.row b{display:block;font-size:17px;font-weight:500;overflow-wrap:anywhere}.row small{font-size:14px;color:var(--soft)}
+.row b{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:17px;font-weight:500;overflow-wrap:anywhere}.row small{font-size:14px;color:var(--soft)}
 .row .act{display:flex;gap:8px}.row .btn{min-height:44px;padding:0 14px}.bin{color:var(--red)!important}
 .msg{text-align:center;padding:44px 20px;color:var(--soft)}
 dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}dialog::backdrop{background:#16233a99}
@@ -61,6 +61,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .star{position:absolute;z-index:1;right:6px;top:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#3b2600;font-size:15px;line-height:1}
 .chip{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:99px;background:linear-gradient(120deg,#e2a321,#ffe08a);color:#3b2600;font-size:13px;font-weight:700;white-space:nowrap}
 .chip.due{background:#fdf0d8;color:#7a4b00;white-space:nowrap}
+.row .chip{margin-left:0}.chip.cat{background:#dfe9fb;color:#24457c}.chip.cat.female{background:#f9e0ee;color:#8a1f5c}.chip.cat.senior{background:#dcf1e5;color:#1d5f3c}
 @media(prefers-reduced-motion:reduce){.gold:after{display:none}}
 .empty{display:grid;place-content:center;justify-items:center;gap:14px;min-height:170px;padding:20px;border:2px dashed #ffffff80;border-radius:16px;color:#fff;text-align:center}.cap.empty{aspect-ratio:1}.squad>.empty:only-child{grid-column:1/-1}
 .face{width:34px;height:34px;flex:none;border-radius:50%;background:var(--tint)}#view .face{display:block;width:64px;height:64px}
@@ -122,6 +123,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
     <div class="card sz"><h2>T-shirts needed</h2><div class="sizes" id="sSize"></div></div>
   </div>
   <div class="tools"><input class="field" type="search" id="q" placeholder="Search name, number or reg no" aria-label="Search players">
+    <select class="field" id="fCat" aria-label="Category"><option value="">All categories</option></select>
     <select class="field" id="fStyle" aria-label="Playing style"><option value="">All styles</option></select>
     <select class="field" id="fMem" aria-label="Membership"><option value="">All members</option></select>
     <select class="field" id="fGender" aria-label="Gender"><option value="">All genders</option></select></div>
@@ -164,18 +166,20 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 <script>
 {
 const $ = id => document.getElementById(id);
-const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann'], CATEGORIES = ['Female', '50+', 'Open'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann'], CATEGORIES = ['Female', 'Open', '50+'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 let retainPoints = 0, players = [], teams = [], loaded = false, current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const pic = path => path.startsWith('samples/') ? '/' + path : '/api/players?file=' + encodeURIComponent(path);
+// How this page words the categories of lib/rules.js.
+const wording = name => ({ Open: 'Below or equal to 50', '50+': 'Above 50' })[name] || name;
 for (const [id, list] of [['fStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']]]) for (const o of list) $(id).add(new Option(o, o));
+for (const c of CATEGORIES) $('fCat').add(new Option(wording(c), c));
 
 // The sign-in cookie can't be read here, so this only notes whether to expect the dashboard or the sign-in page.
 const HINT = 'cricmania-admin';
 function remember(on) { try { on ? localStorage.setItem(HINT, '1') : localStorage.removeItem(HINT); } catch {} }
 function expected() { try { return localStorage.getItem(HINT) === '1'; } catch { return false; } }
-const wording = name => name === 'Open' ? 'Open (up to 50)' : name; // the dashboard says which men are open
 const bone = (cls = '', width) => { const e = el('span', 'sk ' + cls); if (width) e.style.width = width; return e; };
 const busy = on => { for (const id of ['pPlayers', 'pTeams']) { $(id).inert = on; $(id).setAttribute('aria-busy', on); } };
 function skeleton() {
@@ -218,7 +222,7 @@ function render() {
   $('sSize').replaceChildren(...SIZES.map((s, i) => { const bar = el('i'); bar.style.height = counts[i] / top * 52 + 'px'; return el('div', '', el('b', '', String(counts[i])), bar, el('span', '', s)); }));
   const q = $('q').value.trim().toLowerCase();
   const found = players.filter(p => (!q || [p.name, p.whatsapp, p.regNo].some(v => v.toLowerCase().includes(q))) &&
-    (!$('fStyle').value || p.style === $('fStyle').value) && (!$('fMem').value || p.membership === $('fMem').value) && (!$('fGender').value || p.gender === $('fGender').value));
+    (!$('fCat').value || p.category === $('fCat').value) && (!$('fStyle').value || p.style === $('fStyle').value) && (!$('fMem').value || p.membership === $('fMem').value) && (!$('fGender').value || p.gender === $('fGender').value));
   $('list').replaceChildren(...found.map(row));
   if (!found.length) $('list').append(el('div', 'card msg', players.length ? 'No players match your search.' : 'No one has registered yet. Share the form to get started.'));
 }
@@ -253,14 +257,14 @@ const isIcon = p => teams.some(t => t.icon === p.id);
 function row(p) {
   const open = el('button', 'btn line', 'View'); open.setAttribute('aria-label', 'View ' + p.name); open.onclick = () => view(p);
   const bin = el('button', 'btn line bin'); bin.innerHTML = '<svg class="i"><use href="#i-bin"/></svg>'; bin.setAttribute('aria-label', 'Delete ' + p.name); bin.onclick = () => ask(p);
-  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name, ...(isIcon(p) ? [el('span', 'chip', '★ Icon')] : []), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.category, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, bin));
+  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name, el('span', 'chip cat' + ({ Female: ' female', '50+': ' senior' }[p.category] || ''), wording(p.category)), ...(isIcon(p) ? [el('span', 'chip', '★ Icon')] : []), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, bin));
 }
 function view(p) {
   current = p;
   $('vFace').replaceChildren(framed(p, 'face'));
   $('vName').textContent = p.name; $('vReg').textContent = p.regNo;
   const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Category', p.category], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Team', p.team ? [p.team, isIcon(p) && 'icon player', teams.some(t => t.captain === p.id) && 'captain'].filter(Boolean).join(', ') : 'Not in a team yet'],
+  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Category', wording(p.category)], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Team', p.team ? [p.team, isIcon(p) && 'icon player', teams.some(t => t.captain === p.id) && 'captain'].filter(Boolean).join(', ') : 'Not in a team yet'],
     ['Registered', new Date(p.registered_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })]].map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v))));
   $('noPay').hidden = !!p.payment; $('aPay').hidden = !p.payment;
   for (const [id, path] of [['aPhoto', p.photo], ['aPay', p.payment]]) if (path) { $(id).href = pic(path); $(id).firstChild.src = pic(path); }
@@ -452,7 +456,7 @@ function renderPick() {
     return el('label', 'opt', radio, ...what);
   };
   const now = () => { const p = players.find(x => x.id === icon); const was = icon !== picking.icon && players.find(x => x.id === picking.icon); $('pNow').textContent = (p ? `Icon player and captain: ${p.name}.` : 'No icon player chosen.') + (was ? ` ${was.name} leaves the team.` : ''); $('pGo').disabled = icon === picking.icon; };
-  $('pList').replaceChildren(...found.map(p => choice(p.id, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${p.category} · ${p.style}${p.team_id && p.id !== picking.icon ? ' · In this team' : ''}`)))));
+  $('pList').replaceChildren(...found.map(p => choice(p.id, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${wording(p.category)} · ${p.style}${p.team_id && p.id !== picking.icon ? ' · In this team' : ''}`)))));
   if (picking.icon && !q) $('pList').append(choice(null, el('div', '', el('b', '', 'No icon player'), el('small', '', 'The current one leaves the team'))));
   if (!found.length) $('pList').prepend(el('div', 'msg', q ? 'No players match your search.' : players.length ? 'Every registered player is already in a team.' : 'No one has registered yet.'));
   now();
@@ -474,7 +478,7 @@ function tab() {
 }
 addEventListener('hashchange', tab); tab();
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if ((e.target === d && !['edit', 'pick'].includes(d.id)) || e.target.closest('[data-close]')) d.close(); }); // a stray click must not lose edits
-for (const id of ['q', 'fStyle', 'fMem', 'fGender']) $(id).addEventListener('input', render);
+for (const id of ['q', 'fCat', 'fStyle', 'fMem', 'fGender']) $(id).addEventListener('input', render);
 $('login').firstElementChild.addEventListener('submit', async e => {
   e.preventDefault();
   const b = e.target.querySelector('button'); b.disabled = true; $('pwErr').textContent = '';
