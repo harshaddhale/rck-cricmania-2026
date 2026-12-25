@@ -59,7 +59,7 @@ aside h2{margin:0;overflow-wrap:anywhere}#pSub{color:var(--soft)}
 #done svg{width:64px;height:64px;color:#1c8a4d}#done h2{font-size:28px;margin:12px 0 20px}
 #regNo{display:block;font-size:44px;line-height:1.2;color:var(--navy);background:var(--tint);border-radius:12px;padding:16px;margin-bottom:18px}
 #done .btn{margin-top:22px}
-@media(min-width:620px){.incl dl{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}[data-f=membership] .opts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:620px){.incl dl{grid-template-columns:1fr 1fr 1.6fr}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}[data-f=membership] .opts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:960px){form{grid-template-columns:minmax(0,1fr) 320px}aside{position:sticky;top:24px}
 #end{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:0 28px;align-items:center}#end #act{display:contents}#end #count{margin-top:8px}#formErr{grid-column:1/-1;margin-top:14px}}
 /* Below desktop width the player card becomes a bar fixed to the bottom of the screen. */
@@ -111,6 +111,7 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
 <section class="card" data-f="photo"><h2><label for="photo">Your photo</label></h2><div class="drop"><div class="thumb framed"><svg class="i"><use href="#i-cam"/></svg><img alt="Your chosen photo" hidden></div><p><b data-done="Photo added">Add a clear photo</b><small>Your face should be easy to see.</small></p><span class="btn line" aria-hidden="true">Choose</span><input type="file" id="photo" accept="image/*" aria-describedby="e-photo"></div><p class="err" id="e-photo"></p></section>
 <section class="card"><h2>Payment</h2>
 <div class="incl"><h3>Your ₹1,000 registration fee includes</h3><dl>
+  <div><dt>For every player</dt><dd>Team T-shirt</dd></div>
   <div><dt>Auction day</dt><dd>Snacks</dd></div>
   <div><dt>Both tournament days</dt><dd>Breakfast, lunch and high tea</dd></div></dl></div>
 <div class="pay"><img src="/payment-qr-1000.png" width="1134" height="1134" alt="QR code for paying the ₹1,000 registration fee">
