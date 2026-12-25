@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { register } from '../lib/register.js';
 import { listPlayers, framePlayer, deletePlayer } from '../lib/players.js';
 import { signIn } from '../lib/session.js';
+import { listMembers } from '../lib/members.js';
 import { titleCase } from '../lib/names.js';
 import { ok, setup, ask, login } from './helpers.js';
 
@@ -32,6 +33,16 @@ test('names are saved in Title Case, and initials are kept', async () => {
   const d = setup();
   assert.equal((await register({ ...ok, name: ' MANISH  harlalka ' }, d)).name, 'Manish Harlalka');
   assert.match((await register({ ...ok, name: 'Manish Harlalka' }, d)).message, /already registered/);
+});
+test('names saved before that are converted when the public or admin list opens', async () => {
+  const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
+  for (const open of [d => listMembers(new Request('http://x/api/members'), d), d => listPlayers(ask('', cookie), d)]) {
+    const d = setup();
+    await register(ok, d);
+    await d.sql`UPDATE players SET name = 'ASHA PATIL'`;
+    assert.match(await (await open(d)).text(), /"Asha Patil"/);
+    assert.deepEqual(await d.sql`SELECT name, name_key FROM players`, [{ name: 'Asha Patil', name_key: 'asha patil' }]);
+  }
 });
 test('refuses bad input', async () => {
   const d = setup();
