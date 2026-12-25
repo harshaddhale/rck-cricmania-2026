@@ -44,17 +44,13 @@ main>*{grid-area:1/1}
 #stage.mix .ball{animation:spin .7s linear infinite}
 #stage.mix .words{overflow:hidden;display:grid;gap:.6rem}#stage.mix .words>*{font:800 9rem/1.1 var(--big);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;max-width:none}
 #stage.mix p{font-size:5rem!important;opacity:.4;color:#fff}#stage.mix h2{color:var(--sun)}
-/* The teams, with what each still needs in this player's category. Click one to sell to it. */
-#teams{position:relative;background:var(--dark);padding:1rem 2.4rem 1.2rem}
-#need{font-size:1.5rem;font-weight:500;margin-bottom:.7rem}#need b{color:var(--sun)}
+/* The teams, to click when one wins the player. Points and places left stay off this screen, because the whole room sees it. */
+#teams{position:relative;background:var(--dark);padding:1.2rem 2.4rem 1.3rem}
 #strip{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));gap:.7rem}
-#strip button{position:relative;display:grid;grid-template:1fr auto auto/auto minmax(0,1fr);gap:.1rem .6rem;align-items:center;padding:.7rem;border:.16rem solid transparent;border-radius:.9rem;background:#fff;color:var(--ink);text-align:left;transition:transform .15s}
-#strip button:not(:disabled):hover{transform:translateY(-.4rem);border-color:var(--sun)}#strip button:disabled{opacity:1}
-#strip .full{background:#2b3a70;color:#d5dcf2}#strip .won{background:var(--sun);color:var(--dark)}
-.crest{display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:.6rem;background:#e8eefb;color:var(--navy);font-size:1.3rem;font-weight:700;object-fit:contain}
-#strip b{grid-column:1/-1;align-self:start;margin-bottom:.4rem;font:700 1.75rem/1.05 var(--big);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-#strip .crest{grid-row:2/4;width:3rem;height:3rem}#strip strong{font:800 2.05rem/1 var(--big)}#strip small{font-size:1.15rem;white-space:nowrap;line-height:1.2;font-weight:500}
-#strip.many button{padding:.5rem .8rem}#strip.many b{margin:0;-webkit-line-clamp:1}
+#strip button{display:flex;gap:.6rem;align-items:center;min-height:5.6rem;padding:.6rem .5rem;border:.16rem solid transparent;border-radius:.9rem;background:#fff;color:var(--ink);text-align:left;transition:transform .15s}
+#strip button:not(:disabled):hover{transform:translateY(-.4rem);border-color:var(--sun)}#strip button:disabled{opacity:1}#strip .won{background:var(--sun);color:var(--dark)}
+.crest{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:.5rem;background:#e8eefb;color:var(--navy);font-size:1.1rem;font-weight:700;object-fit:contain}
+#strip b{min-width:0;font:700 1.5rem/1.15 var(--big);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}
 footer{position:relative;display:flex;align-items:center;gap:1rem;padding:0 2.4rem 1.3rem;min-height:5.6rem;background:var(--dark)}footer p{flex:1;text-align:right;font-weight:500;padding-right:.6rem}
 .btn{min-height:4.2rem;padding:0 1.8rem;border-radius:.9rem;border-width:.12rem;font-size:1.5rem;gap:.7rem}.btn svg.i{width:1.9rem;height:1.9rem}
 .btn.go,.btn.hammer{font:800 2.4rem/1 var(--big);padding:0 2.8rem}
@@ -95,7 +91,7 @@ footer{position:relative;display:flex;align-items:center;gap:1rem;padding:0 2.4r
       <div id="sold" role="status" hidden></div></div>
   </section>
 </main>
-<section id="teams" aria-label="Teams" hidden><p id="need"></p><div id="strip"></div></section>
+<section id="teams" aria-label="Teams" hidden><div id="strip"></div></section>
 <footer id="bar" hidden>
   <button class="btn quiet" id="full"><svg class="i" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>Full screen</button>
   <button class="btn quiet" id="again">New round</button>
@@ -170,22 +166,14 @@ function crest(t) {
   const img = el('img', 'crest'); img.alt = ''; img.src = pic(t.logo); img.onerror = () => img.replaceWith(letters());
   return img;
 }
-/** The teams below the player: points left, and whether they still have a place for this player. */
+/** The teams below the player. A click on the team that wins opens the sale. */
 function strip() {
-  const teams = squads?.teams ?? [], p = auction.shown[at], group = p && squads?.groups.find(g => g.key === p.group);
-  $('teams').hidden = !teams.length;
-  if (!teams.length) return;
-  const free = (t, g) => g.size - t.places[g.key].length, fixed = Boolean(p?.team?.icon || p?.team?.retained);
-  const open = group ? teams.filter(t => free(t, group) > 0).length : 0;
-  const kind = { female: 'a female player', senior: 'a 50+ man', open: 'an Open player' }[p?.group];
-  if (!p) $('need').textContent = 'Points and places left';
-  else if (p.team) $('need').textContent = 'Points left now';
-  else $('need').replaceChildren(el('b', '', open ? `${open} of ${teams.length} teams` : 'No team'), ` still ${open > 1 ? 'need' : 'needs'} ${kind}.`, ...(open ? [' Click the team that wins.'] : []));
-  $('strip').style.setProperty('--cols', teams.length > 10 ? Math.ceil(teams.length / 2) : Math.max(teams.length, 4)); $('strip').classList.toggle('many', teams.length > 10);
+  const teams = squads?.teams ?? [], p = auction.shown[at];
+  $('teams').hidden = !p || !teams.length;
+  $('strip').style.setProperty('--cols', teams.length > 10 ? Math.ceil(teams.length / 2) : Math.max(teams.length, 4));
   $('strip').replaceChildren(...teams.map(t => {
-    const won = p?.team?.id === t.id, places = group ? free(t, group) : squads.groups.reduce((n, g) => n + free(t, g), 0);
-    const b = el('button', won ? 'won' : places ? '' : 'full', el('b', '', t.name), crest(t), el('strong', '', Sale.number(t.left)), el('small', '', won ? 'Bought' : !places ? (p ? 'Filled' : 'Complete') : p ? `Needs ${places}` : `${places} to buy`));
-    b.disabled = busy || !p || fixed || !(won || places); b.onclick = () => sell(t.id);
+    const b = el('button', p?.team?.id === t.id ? 'won' : '', crest(t), el('b', '', t.name));
+    b.disabled = busy || Boolean(p?.team?.icon || p?.team?.retained); b.onclick = () => sell(t.id);
     return b;
   }));
 }
@@ -300,7 +288,7 @@ async function refresh() {
   } catch { await load("The sale was saved, but the screen couldn't be updated. Please try again."); }
 }
 /** Opens the sale, with a team already chosen when it was clicked. */
-function sell(team) { if (!busy && auction?.shown[at]) Sale.open(auction.shown[at], { changed: refresh, signIn, team }); }
+function sell(team) { if (!busy && auction?.shown[at]) Sale.open(auction.shown[at], { changed: refresh, signIn, team, discreet: true }); }
 $('sell').onclick = () => sell();
 $('next').onclick = next; $('back').onclick = previous;
 $('again').onclick = () => $('sure').showModal(); $('sNo').onclick = () => $('sure').close();

@@ -25,8 +25,9 @@ const Sale = (() => {
       e.preventDefault();
       const team = chosen(), points = typed();
       if (!team) return fail('Please choose the team that bought the player.');
+      if (status(team).closed) return fail(`${team.name} can't buy another player in this category.`);
       if (!/^\d+$/.test(points)) return fail('Please enter the points as a whole number.');
-      if (Number(points) > room(team)) return fail(`${team.name} has only ${number(room(team))} points for this player.`);
+      if (Number(points) > room(team)) return fail(now.discreet ? `${team.name} doesn't have enough points left.` : `${team.name} has only ${number(room(team))} points for this player.`);
       save('PUT', { team: team.id, points: Number(points) });
     };
   }
@@ -40,13 +41,14 @@ const Sale = (() => {
   function status(t) {
     const { groups } = now.data, need = g => g.size - t.places[g.key].length, group = groups.find(g => g.key === now.player.group);
     if (own(t)) return { text: 'Bought this player' };
+    if (now.discreet) return { text: '', closed: need(group) <= 0 };
     if (need(group) > 0) return { text: `Needs ${need(group)} ${need(group) === 1 ? ONE[group.key] : MANY[group.key]}`, need: true };
     return { text: `${group.label} already filled`, full: true };
   }
   function preview() {
     const team = chosen(), points = typed();
     fail('');
-    $('left').textContent = !team ? '' : /^\d+$/.test(points) && Number(points) <= room(team) ? `Leaves ${team.name} ${number(room(team) - points)} points.` : `${team.name} has ${number(room(team))} points for this player.`;
+    $('left').textContent = !team || now.discreet ? '' : /^\d+$/.test(points) && Number(points) <= room(team) ? `Leaves ${team.name} ${number(room(team) - points)} points.` : `${team.name} has ${number(room(team))} points for this player.`;
   }
   function show() {
     const { data, player } = now;
@@ -54,7 +56,7 @@ const Sale = (() => {
     $('teams').replaceChildren(...data.teams.map(t => {
       const s = status(t), radio = el('input');
       radio.type = 'radio'; radio.name = 'saleTeam'; radio.value = t.id; radio.disabled = Boolean(s.full); radio.checked = now.team ? t.id === now.team && !s.full : own(t);
-      return el('label', s.need ? 'need' : '', radio, el('span', '', el('b', '', t.name), el('small', '', s.text)), el('span', 'has', number(room(t))));
+      return el('label', s.need ? 'need' : '', radio, el('span', '', el('b', '', t.name), el('small', '', s.text)), ...(now.discreet ? [] : [el('span', 'has', number(room(t)))]));
     }));
     if (!data.teams.length) $('teams').append(el('p', '', 'No teams yet. Add teams on the admin page.'));
     $('go').disabled = !data.teams.length;
@@ -72,10 +74,11 @@ const Sale = (() => {
     } catch { fail(problem); } finally { for (const b of ['go', 'undo']) $(b).disabled = false; }
   }
 
-  /** player: { id, name, group, team }, where team is { id, points } once sold. changed runs after a saved change, signIn when the admin is signed out. team: the id of a team to choose at once. */
-  async function open(player, { changed, signIn, team }) {
+  /** player: { id, name, group, team }, where team is { id, points } once sold. changed runs after a saved change, signIn when the admin is signed out. team: the id of a team to choose at once.
+   *  discreet: leaves out the points and places each team has left, and only says so when a sale can't be saved. */
+  async function open(player, { changed, signIn, team, discreet }) {
     if (!box) build();
-    const mine = now = { player, changed, signIn, team };
+    const mine = now = { player, changed, signIn, team, discreet };
     $('name').textContent = player.name; $('group').textContent = 'Loading the teams';
     $('teams').replaceChildren(); $('left').textContent = ''; fail('');
     $('points').value = player.team?.points == null ? '' : number(player.team.points);
