@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CricMania 2026-27 registered members</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Members registered for RCK CricMania 2026-27.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+header{background:#34507f linear-gradient(115deg,#4c638f 0 46%,transparent 46%);color:#fff}
+header>div{max-width:860px;margin:auto;padding:28px 20px;display:flex;align-items:center;gap:16px}header img{width:48px;flex:none}
+h1{font-size:clamp(24px,5vw,34px)}header p{margin-top:4px;color:#e6edf9}
+main{max-width:860px;margin:auto;padding:20px 20px 48px;display:grid;gap:14px}
+.card{padding:8px 0;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th,td{padding:14px 24px;text-align:left}th{font-size:14px;font-weight:500;color:var(--soft)}
+tbody tr{border-top:1px solid var(--line)}tbody tr:hover{background:var(--bg)}
+.no{width:1%;white-space:nowrap;font-variant-numeric:tabular-nums}td.no{color:var(--navy);font-weight:500}
+.name{overflow-wrap:anywhere}td.name{font-weight:500}.type{width:1%;white-space:nowrap}
+.msg{text-align:center;padding:48px 20px}.msg h2{font-size:22px;margin-bottom:6px}.msg p{color:var(--soft)}
+@media(max-width:600px){header>div{padding:20px 16px}main{padding:14px 12px 32px}th,td{padding:12px 8px}th:first-child,td:first-child{padding-left:14px}th:last-child,td:last-child{padding-right:14px}td{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div><img src="/favicon.svg" alt=""><div><h1>Registered members</h1><p>RCK CricMania 2026-27<span id="count"></span></p></div></div></header>
+<main>
+  <input class="field" type="search" id="q" placeholder="Search name, number or type" aria-label="Search members" hidden>
+  <div class="card" id="list" hidden><table>
+    <thead><tr><th class="no" scope="col">CM number</th><th class="name" scope="col">Name</th><th class="type" scope="col">Player type</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <div class="card msg" id="msg" role="status"><h2>Loading the members</h2><p>This takes a moment.</p></div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+let members = [];
+function message(title, text) {
+  $('msg').hidden = !title; $('list').hidden = Boolean(title);
+  if (title) { $('msg').querySelector('h2').textContent = title; $('msg').querySelector('p').textContent = text; }
+}
+function row(m) {
+  const tr = document.createElement('tr');
+  for (const [cls, text] of [['no', m.cmNo], ['name', m.name], ['type', m.type]]) { const td = tr.insertCell(); td.className = cls; td.textContent = text; }
+  return tr;
+}
+function render() {
+  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const found = members.filter(m => { const all = `${m.cmNo} ${m.name} ${m.type}`.toLowerCase(); return words.every(w => all.includes(w)); });
+  $('rows').replaceChildren(...found.map(row));
+  if (found.length) message(); else message('No member found', 'Try another name, CM number or player type.');
+}
+$('q').oninput = render;
+fetch('/api/members').then(r => { if (!r.ok) throw 0; return r.json(); }).then(data => {
+  members = data.members;
+  if (!members.length) return message('No members yet', 'Members appear here once they register.');
+  $('count').textContent = ` · ${members.length} ${members.length === 1 ? 'member' : 'members'}`;
+  $('q').hidden = false;
+  render();
+}).catch(() => message("The members couldn't be loaded", 'Please check your internet connection and refresh the page.'));
+}
+</script>
+</body>
+</html>
