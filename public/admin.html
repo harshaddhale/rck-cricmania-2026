@@ -15,11 +15,11 @@
 #login a{text-align:center;font-weight:500}
 .page{padding:28px 32px 48px;max-width:1320px;width:100%;margin:0 auto}
 .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.head h1{font-size:30px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.4fr);gap:18px;margin-bottom:28px}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) repeat(2,minmax(0,1fr)) minmax(0,1.4fr);gap:18px;margin-bottom:28px}
 .stats .card{padding:20px 22px}.stats h2{font-size:16px;margin-bottom:12px}
 .total{position:relative;overflow:hidden;background:#4c638f!important;color:#fff}.total:after{content:"";position:absolute;right:-50px;bottom:-90px;width:210px;height:210px;border-radius:50%;background:#34507f}
 .total strong{display:block;font-size:60px;line-height:1}.total *{position:relative;z-index:1}
-dl{margin:0;display:grid;gap:6px}dl div{display:flex;justify-content:space-between;gap:10px}dt{color:var(--soft)}dd{margin:0;font-weight:700}
+dl{margin:0;display:grid;gap:6px}dl div{display:flex;justify-content:space-between;gap:10px}dt{color:var(--soft)}dd{flex:none;margin:0;font-weight:700;font-variant-numeric:tabular-nums}dd small{font-size:inherit;font-weight:400;color:var(--soft)}
 .sizes{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:104px;text-align:center;font-size:14px}
 .sizes div{display:flex;flex-direction:column;justify-content:flex-end;height:100%}.sizes i{display:block;min-height:3px;border-radius:4px 4px 0 0;background:var(--navy)}.sizes span{color:var(--soft)}
 .tools{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}.tools input{flex:1 1 220px;width:auto}.tools select{flex:0 1 165px;width:auto}
@@ -87,6 +87,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:13px 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:500}
 @container page (max-width:1200px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stats .sz{grid-column:span 2}}
 @container page (max-width:996px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 128px}.row .c3,.row .c4{display:none}}
+@container page (max-width:640px){.stats .total,.stats .cat{grid-column:span 2}.stats .total{display:flex;align-items:center;justify-content:space-between}.total h2{margin:0}.total strong{font-size:44px}}
 @container page (max-width:876px){.squad{grid-template-columns:minmax(0,1fr)}.squad>.cap{width:44%;justify-self:center}}
 @media(max-width:700px){
 .page{padding:20px 16px 32px}.head h1{font-size:26px}.stats{gap:12px}.stats .card{padding:16px}.tools select{flex:1 1 130px}
@@ -119,7 +120,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div class="head"><h1>Registered players</h1><a class="btn" href="/api/players?csv"><svg class="i"><use href="#i-down"/></svg>Download for Excel</a></div>
   <div class="stats">
     <div class="card total"><h2>Total registered</h2><strong id="total">0</strong></div>
-    <div class="card"><h2>Category</h2><dl id="sCat"></dl></div>
+    <div class="card cat"><h2>Category</h2><dl id="sCat"></dl></div>
     <div class="card"><h2>Playing style</h2><dl id="sStyle"></dl></div>
     <div class="card mem"><h2>Membership</h2><dl id="sMem"></dl></div>
     <div class="card sz"><h2>T-shirts needed</h2><div class="sizes" id="sSize"></div></div>
@@ -175,6 +176,8 @@ let retainPoints = 0, players = [], teams = [], loaded = false, current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const pic = path => path.startsWith('samples/') ? '/' + path : '/api/players?file=' + encodeURIComponent(path);
+// The most players the auction has places for in each category: 8 teams of 12, with the icon players counted as Open. Only shown here, so more can still register.
+const MOST = { Female: 24, Open: 56, '50+': 16 };
 // How this page words the categories of lib/rules.js.
 const wording = name => ({ Open: 'Below or equal to 50', '50+': 'Above 50' })[name] || name;
 for (const [id, list] of [['fStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']]]) for (const o of list) $(id).add(new Option(o, o));
@@ -217,7 +220,7 @@ async function load() {
   }
 }
 function tally(id, key, names) {
-  $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', wording(n)), el('dd', '', String(players.filter(p => p[key] === n).length)))));
+  $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', wording(n)), el('dd', '', String(players.filter(p => p[key] === n).length), ...(key === 'category' ? [el('small', '', '/' + MOST[n])] : [])))));
 }
 function render() {
   $('total').textContent = players.length;
