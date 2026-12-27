@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from '../lib/register.js';
-import { listPlayers, deletePlayer } from '../lib/players.js';
+import { listPlayers, markIconPlayer, deletePlayer } from '../lib/players.js';
 import { createTeam, updateTeam, setIcon, deleteTeam } from '../lib/teams.js';
 import { sellPlayer, undoSale, showSquads } from '../lib/squads.js';
-import { ok, man, setup, ask, join, login } from './helpers.js';
+import { ok, man, setup, ask, join, mark, login } from './helpers.js';
 
 const png = 'data:image/png;base64,' + Buffer.from([0x89, 0x50, 0x4e, 0x47, 1]).toString('base64');
 const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
@@ -73,6 +73,7 @@ test('the icon player joins the team as its captain, and the previous one leaves
   const d = setup();
   for (const n of ['One', 'Two', 'Three']) await register({ ...man, name: 'Player ' + n }, d);
   for (const n of [1, 2]) await call(createTeam, d, '', team(n));
+  await mark(d, 1, 2, 3);
   const save = async (id, icon) => (await call(setIcon, d, '?id=' + id, { icon })).status;
   const now = async () => { const { teams, players } = await list(d); return [teams.map(t => [t.icon, t.captain]), players.filter(p => p.team_id).map(p => [p.id, p.team_id])]; };
   assert.equal(await save(1, 1), 200);
@@ -95,12 +96,47 @@ test('the icon player joins the team as its captain, and the previous one leaves
   await deletePlayer(ask('?id=1', cookie, 'DELETE'), d);
   assert.deepEqual(await now(), [[[null, null], [null, null]], []]);
 });
+test('only players the admin set as icon players can be chosen for a team', async () => {
+  const d = setup();
+  for (const n of ['One', 'Two']) await register({ ...man, name: 'Player ' + n }, d);
+  await register({ ...ok, name: 'Woman' }, d);
+  await call(createTeam, d, '', team(1));
+  const set = (id, iconPlayer, c) => call(markIconPlayer, d, '?id=' + id, { iconPlayer }, c), choose = async icon => (await call(setIcon, d, '?id=1', { icon })).status;
+  const marked = async () => (await list(d)).players.filter(p => p.icon_player).map(p => p.id);
+  assert.equal((await set(1, true, null)).status, 401);
+  assert.deepEqual([(await set(1, 'yes')).status, (await set('x', true)).status, (await set(99, true)).status, (await set(3, true)).status], [400, 400, 404, 409]);
+  assert.equal(await choose(1), 409);
+  for (let i = 0; i < 2; i++) assert.equal((await set(1, true)).status, 200);
+  assert.deepEqual(await marked(), [1]);
+  assert.deepEqual([await choose(1), await choose(2)], [200, 409]);
+  assert.match((await (await set(1, false)).json()).message, /icon player of Team 1/); // not while a team has him
+  assert.equal(await choose(null), 200);
+  assert.deepEqual(await marked(), [1]); // still there for another team
+  assert.equal((await set(1, false)).status, 200);
+  assert.deepEqual(await marked(), []);
+});
+test('icon players chosen before players could be marked stay, and are marked', async () => {
+  for (const first of ['list', 'save']) {
+    const d = setup();
+    for (const n of ['One', 'Two']) await register({ ...man, name: 'Player ' + n }, d);
+    await call(createTeam, d, '', team(1));
+    await mark(d, 1);
+    await call(setIcon, d, '?id=1', { icon: 1 });
+    await d.sql`ALTER TABLE players DROP COLUMN icon_player`; // the table of the version before
+    if (first === 'save') assert.equal((await call(setIcon, d, '?id=1', { icon: 2 })).status, 409);
+    const { teams, players } = await list(d);
+    assert.equal(teams[0].icon, 1);
+    assert.deepEqual(players.map(p => [p.id, p.icon_player]), [[2, false], [1, true]]);
+    assert.equal((await register({ ...man, name: 'Player Three' }, d)).regNo, 'CM26-003');
+  }
+});
 test('icon players can be set on teams saved before they were added', async () => {
   for (const first of ['list', 'save']) {
     const d = setup();
     await register(man, d);
     await call(createTeam, d, '', team(1));
     await d.sql`ALTER TABLE teams DROP COLUMN captain, DROP COLUMN icon`;
+    await mark(d, 1);
     if (first === 'list') assert.equal((await list(d)).teams[0].captain, null);
     assert.equal((await call(setIcon, d, '?id=1', { icon: 1 })).status, 200);
     assert.equal((await list(d)).teams[0].captain, 1);
@@ -113,6 +149,7 @@ test('a full team from before keeps its players, and only changes who the icon p
     SELECT 'P' || n, 'p' || n, '1990-01-01', 'Male', '1', 'Ann', 'Bowler', 'M', 'photos/x.jpg', 'Cash' FROM generate_series(2, 13) n`;
   await call(createTeam, d, '', team(1));
   await join(d, 1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  await mark(d, 1, 13);
   const save = async icon => (await call(setIcon, d, '?id=1', { icon })).status;
   assert.equal(await save(13), 409);
   assert.equal(await save(1), 200);
@@ -143,6 +180,7 @@ test('a team has one or two owners, and can retain one who is a player for 5,000
   await call(sellPlayer, d, '?id=3', { team: 1, points: 95001 });
   assert.equal(await save(1, [['Four', 4, true]]), 409); // 4,999 points left
   assert.equal(await save(1, [['Three', 3, true]]), 409); // bought in the auction
+  await mark(d, 4);
   await call(setIcon, d, '?id=2', { icon: 4 });
   assert.equal(await save(2, [['Four', 4, true]]), 409); // the icon player is free already
   assert.equal(await save(2, [['Four', 4, false]]), 200);
@@ -154,6 +192,7 @@ test('a retained owner who becomes the icon player costs nothing', async () => {
   const d = setup();
   await register(man, d);
   await call(createTeam, d, '', team(1, { owners: [{ name: 'Asha', player: 1, retain: true }] }));
+  await mark(d, 1);
   assert.equal((await call(setIcon, d, '?id=1', { icon: 1 })).status, 200);
   const { teams: [t] } = await (await showSquads(ask('', cookie), d)).json();
   assert.deepEqual([t.left, t.lead.id, t.places.open], [100000, 1, []]);

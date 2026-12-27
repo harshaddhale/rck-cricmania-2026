@@ -25,12 +25,13 @@ dl{margin:0;display:grid;gap:6px}dl div{display:flex;justify-content:space-betwe
 .tools{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}.tools input{flex:1 1 220px;width:auto}.tools select{flex:0 1 165px;width:auto}
 .tools .field{border-color:var(--line);height:46px}.tools input{border-color:var(--edge)}
 #list{display:grid;gap:12px}
-.row{display:grid;grid-template-columns:56px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 52px 128px;align-items:center;gap:18px;padding:14px 20px}
+.row{display:grid;grid-template-columns:56px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 52px 180px;align-items:center;gap:18px;padding:14px 20px}
 .row .none{width:56px;height:56px;border-radius:50%;background:var(--tint)}
 .row b{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:17px;font-weight:500;overflow-wrap:anywhere}.row small{font-size:14px;color:var(--soft)}
 .row .act{display:flex;gap:8px}
 #count{font-weight:500;margin-bottom:10px;min-height:1.5em}
 .row.heads{padding-block:0 8px;font-size:14px;font-weight:700;color:var(--soft)}.heads :first-child{grid-column:1/3}.row .btn{min-height:44px;padding:0 14px}.bin{color:var(--red)!important}
+.mark{font-size:22px;line-height:1}.mark[aria-pressed=true]{background:#ffe08a;border-color:#e2a321;color:#3b2600}.row .mark{width:44px;padding:0}
 .msg{text-align:center;padding:44px 20px;color:var(--soft)}
 dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}dialog::backdrop{background:#16233a99}
 #view .in{padding:26px}.vh{display:flex;align-items:center;gap:14px;margin-bottom:20px}.vh div{flex:1}.vh h2{font-size:24px;overflow-wrap:anywhere}
@@ -86,12 +87,12 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .samples.on{justify-content:space-between;margin:0 0 20px;padding:12px 16px;border-radius:12px;background:#fdf0d8;color:#5f3b00}.samples.on p{flex:1 1 240px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:13px 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:500}
 @container page (max-width:1200px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stats .sz{grid-column:span 2}}
-@container page (max-width:996px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 128px}.row .c3,.row .c4{display:none}}
+@container page (max-width:996px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:56px minmax(0,1.5fr) minmax(0,1fr) 180px}.row .c3,.row .c4{display:none}}
 @container page (max-width:640px){.stats .total,.stats .cat{grid-column:span 2}.stats .total{display:flex;align-items:center;justify-content:space-between}.total h2{margin:0}.total strong{font-size:44px}}
 @container page (max-width:876px){.squad{grid-template-columns:minmax(0,1fr)}.squad>.cap{width:44%;justify-self:center}}
 @media(max-width:700px){
 .page{padding:20px 16px 32px}.head h1{font-size:26px}.stats{gap:12px}.stats .card{padding:16px}.tools select{flex:1 1 130px}
-.row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .none{width:52px;height:52px}.row .c2,.row .bin,.row.heads{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}.pf p{flex-basis:100%}.pf .btn{flex:1}
+.row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px}.row .none{width:52px;height:52px}.row .c2,.row .bin,.row .mark,.row.heads{display:none}#view .in{padding:20px 16px}.vb{gap:12px}.vb img{height:200px}#toast{width:max-content}#edit form{padding:20px 16px}#pick .in{padding:18px 16px 0}#pList,#pick .pf{margin-inline:-16px;padding-inline:16px}.pf p{flex-basis:100%}.pf .btn{flex:1}
 .panel{padding:14px;gap:14px}.panel .th{padding:10px 12px}.panel .th h2{font-size:20px}.squad{gap:14px}.squad>.cap{width:78%}.squad ul{gap:10px}.squad li{flex-basis:calc((100% - 20px)/3 - .05px)}.team .act{padding:14px}.team .act .btn:first-child{flex:1}}
 </style>
 </head>
@@ -138,7 +139,8 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div class="vh"><span id="vFace"></span><div><h2 id="vName"></h2><p id="vReg"></p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
   <dl id="facts"></dl>
   <div class="vb"><div><h3>Photo</h3><a id="aPhoto" target="_blank"><img alt="Player photo"></a></div><div><h3>Payment screenshot</h3><p id="noPay">Not uploaded</p><a id="aPay" target="_blank"><img alt="Payment screenshot"></a></div></div>
-  <div class="vf"><button class="btn line bin" id="vDel"><svg class="i"><use href="#i-bin"/></svg>Delete player</button><a class="btn" id="vChat" target="_blank" rel="noopener">Message on WhatsApp</a></div>
+  <p class="err" id="vErr" role="alert"></p>
+  <div class="vf"><button class="btn line bin" id="vDel"><svg class="i"><use href="#i-bin"/></svg>Delete player</button><button class="btn line" id="vIcon"></button><a class="btn" id="vChat" target="_blank" rel="noopener">Message on WhatsApp</a></div>
 </div></dialog>
 <dialog id="sure" aria-labelledby="sTitle"><div class="in">
   <h2 id="sTitle"></h2><p id="sText"></p><p class="err" id="sErr" role="alert"></p>
@@ -161,8 +163,8 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div class="vf"><button type="button" class="btn line" data-close>Cancel</button><button class="btn" id="eGo"></button></div>
 </form></dialog>
 <dialog id="pick" aria-labelledby="pTitle"><div class="in">
-  <div class="vh"><div><h2 id="pTitle"></h2><p>The icon player is a man, and also the captain. All other players join through the auction.</p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div class="tools"><input class="field" type="search" id="pq" placeholder="Search registered players" aria-label="Search registered players"></div>
+  <div class="vh"><div><h2 id="pTitle"></h2><p>Choose from the players set as Icon Players on the Players page. He is also the captain. All other players join through the auction.</p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="tools"><input class="field" type="search" id="pq" placeholder="Search Icon Players" aria-label="Search Icon Players"></div>
   <div id="pList" role="radiogroup" aria-labelledby="pTitle"></div>
   <div class="pf"><p class="err" id="pErr" role="alert"></p><p id="pNow" aria-live="polite"></p><button class="btn line" data-close>Cancel</button><button class="btn" id="pGo">Save</button></div>
 </div></dialog>
@@ -182,6 +184,7 @@ const MOST = { Female: 24, Open: 56, '50+': 16 };
 const wording = name => ({ Open: 'Below or equal to 50', '50+': 'Above 50' })[name] || name;
 for (const [id, list] of [['fStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']]]) for (const o of list) $(id).add(new Option(o, o));
 for (const c of CATEGORIES) $('fCat').add(new Option(wording(c), c));
+$('fCat').add(new Option('★ Icon Players', 'icon'));
 
 // The sign-in cookie can't be read here, so this only notes whether to expect the dashboard or the sign-in page.
 const HINT = 'cricmania-admin';
@@ -229,7 +232,7 @@ function render() {
   $('sSize').replaceChildren(...SIZES.map((s, i) => { const bar = el('i'); bar.style.height = counts[i] / top * 52 + 'px'; return el('div', '', el('b', '', String(counts[i])), bar, el('span', '', s)); }));
   const q = $('q').value.trim().toLowerCase();
   const found = players.filter(p => (!q || [p.name, p.whatsapp, p.regNo].some(v => v.toLowerCase().includes(q))) &&
-    (!$('fCat').value || p.category === $('fCat').value) && (!$('fStyle').value || p.style === $('fStyle').value) && (!$('fMem').value || p.membership === $('fMem').value) && (!$('fGender').value || p.gender === $('fGender').value));
+    (!$('fCat').value || ($('fCat').value === 'icon' ? p.icon_player : p.category === $('fCat').value)) && (!$('fStyle').value || p.style === $('fStyle').value) && (!$('fMem').value || p.membership === $('fMem').value) && (!$('fGender').value || p.gender === $('fGender').value));
   const all = players.length === 1 ? '1 player' : players.length + ' players';
   $('count').textContent = ['q', 'fCat', 'fStyle', 'fMem', 'fGender'].some(id => $(id).value.trim()) ? `Showing ${found.length} of ${all}` : `Total: ${all}`;
   $('heads').hidden = !found.length;
@@ -263,14 +266,29 @@ async function frameNew() {
     }
   } catch (err) { console.warn('Photos will be framed on the next visit', err); } finally { framing = false; }
 }
+const markText = p => p.icon_player ? 'Remove as Icon Player' : 'Set as Icon Player';
+/** Only the marked players can be chosen as a team's icon player. */
+async function mark(p, button) {
+  const inList = button.closest('.row'), focused = document.activeElement === button;
+  button.disabled = true; $('vErr').textContent = '';
+  try {
+    if (!await send('PUT', '/api/players?id=' + p.id, { iconPlayer: !p.icon_player })) return;
+    p.icon_player = !p.icon_player;
+    toast(p.icon_player ? `${p.name} is now an Icon Player.` : `${p.name} is no longer an Icon Player.`);
+    render();
+    if (inList && focused) document.querySelector(`#list [data-player="${p.id}"]`)?.closest('.row').querySelector('.mark')?.focus();
+    if ($('view').open && current === p) view(p);
+  } catch (err) { if (inList) toast(problem(err)); else $('vErr').textContent = problem(err); } finally { button.disabled = false; }
+}
 const isIcon = p => teams.some(t => t.icon === p.id);
 function row(p) {
   const open = el('button', 'btn line', 'View'); open.setAttribute('aria-label', 'View ' + p.name); open.onclick = () => view(p);
   const bin = el('button', 'btn line bin'); bin.innerHTML = '<svg class="i"><use href="#i-bin"/></svg>'; bin.setAttribute('aria-label', 'Delete ' + p.name); bin.onclick = () => ask(p);
-  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name, el('span', 'chip cat' + ({ Female: ' female', '50+': ' senior' }[p.category] || ''), wording(p.category)), ...(isIcon(p) ? [el('span', 'chip', '★ Icon')] : []), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, bin));
+  const star = el('button', 'btn line mark', p.icon_player ? '★' : '☆'); star.setAttribute('aria-label', 'Icon Player: ' + p.name); star.setAttribute('aria-pressed', p.icon_player); star.title = markText(p); star.onclick = () => mark(p, star);
+  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name, el('span', 'chip cat' + ({ Female: ' female', '50+': ' senior' }[p.category] || ''), wording(p.category)), ...(p.icon_player ? [el('span', 'chip', '★ Icon')] : []), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, ...(p.gender === 'Male' ? [star] : []), bin));
 }
 function view(p) {
-  current = p;
+  current = p; $('vErr').textContent = '';
   $('vFace').replaceChildren(framed(p, 'face'));
   $('vName').textContent = p.name; $('vReg').textContent = p.regNo;
   const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -279,7 +297,8 @@ function view(p) {
   $('noPay').hidden = !!p.payment; $('aPay').hidden = !p.payment;
   for (const [id, path] of [['aPhoto', p.photo], ['aPay', p.payment]]) if (path) { $(id).href = pic(path); $(id).firstChild.src = pic(path); }
   $('vChat').href = 'https://wa.me/91' + encodeURIComponent(p.whatsapp);
-  $('view').showModal();
+  $('vIcon').hidden = p.gender !== 'Male'; $('vIcon').textContent = (p.icon_player ? '★ ' : '☆ ') + markText(p); $('vIcon').onclick = () => mark(p, $('vIcon'));
+  if (!$('view').open) $('view').showModal();
 }
 let doomed;
 function sure(what) {
@@ -456,8 +475,8 @@ function pickFor(t) {
 }
 function renderPick() {
   const q = $('pq').value.trim().toLowerCase();
-  // Icon players are men, and players in other teams can't be chosen. A woman chosen before that rule stays listed, so she can be replaced.
-  const free = players.filter(p => p.id === picking.icon || p.gender === 'Male' && (!p.team_id || p.team_id === picking.id));
+  // Only marked players who aren't in another team can be chosen. The current one always stays listed, so that he can be replaced.
+  const free = players.filter(p => p.id === picking.icon || p.icon_player && (!p.team_id || p.team_id === picking.id));
   const found = free.filter(p => !q || [p.name, p.whatsapp, p.regNo].some(v => v.toLowerCase().includes(q)))
     .sort((a, b) => (b.id === picking.icon) - (a.id === picking.icon) || a.name.localeCompare(b.name));
   const choice = (id, ...what) => {
@@ -468,7 +487,7 @@ function renderPick() {
   const now = () => { const p = players.find(x => x.id === icon); const was = icon !== picking.icon && players.find(x => x.id === picking.icon); $('pNow').textContent = (p ? `Icon player and captain: ${p.name}.` : 'No icon player chosen.') + (was ? ` ${was.name} leaves the team.` : ''); $('pGo').disabled = icon === picking.icon; };
   $('pList').replaceChildren(...found.map(p => choice(p.id, face(p), el('div', '', el('b', '', p.name), el('small', '', `${p.regNo} · ${wording(p.category)} · ${p.style}${p.team_id && p.id !== picking.icon ? ' · In this team' : ''}`)))));
   if (picking.icon && !q) $('pList').append(choice(null, el('div', '', el('b', '', 'No icon player'), el('small', '', 'The current one leaves the team'))));
-  if (!found.length) $('pList').prepend(el('div', 'msg', q ? 'No players match your search.' : players.length ? 'Every registered player is already in a team.' : 'No one has registered yet.'));
+  if (!found.length) $('pList').prepend(el('div', 'msg', q ? 'No players match your search.' : players.some(p => p.icon_player) ? 'Every Icon Player is already in a team. Set more on the Players page.' : 'No Icon Players yet. On the Players page, set them with the star, or open a player and choose Set as Icon Player.'));
   now();
 }
 $('pq').addEventListener('input', renderPick);

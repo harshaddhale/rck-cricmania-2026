@@ -5,7 +5,7 @@ import { createTeam, setIcon } from '../lib/teams.js';
 import { addSamples } from '../lib/samples.js';
 import { groupOf } from '../lib/rules.js';
 import { fillPlaces, showSquads, sellPlayer, undoSale } from '../lib/squads.js';
-import { ok, man, setup, ask, join, login } from './helpers.js';
+import { ok, man, setup, ask, join, mark, login } from './helpers.js';
 
 const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
 const call = (action, d, q = '', body = {}) => action(new Request('http://x/api/x' + q, { method: 'POST', headers: { cookie }, body: JSON.stringify(body) }), d);
@@ -37,6 +37,7 @@ test('shows each team, without its icon player in a place, and who is left', asy
   for (const p of [{ ...man, name: 'Icon', dob: '1960-01-01' }, { ...ok, name: 'Ann' }, { ...man, name: 'Senior', dob: '1960-01-01' }, { ...man, name: 'Open' }, { ...ok, name: 'Ann left' }]) await register(p, d);
   await call(createTeam, d, '', { name: 'Team', owners: [{ name: 'Owner' }] });
   await call(createTeam, d, '', { name: 'Empty', owners: [{ name: 'Owner' }] });
+  await mark(d, 1);
   await call(setIcon, d, '?id=1', { icon: 1 });
   await join(d, 1, [2, 3]);
   const { teams: [team, empty], groups, samples } = await show(d);
@@ -58,6 +59,7 @@ const market = async (names = ['Icon', 'One', 'Two', 'Free']) => {
   const d = setup();
   for (const name of names) await register({ ...(name === names[0] ? man : ok), name }, d);
   for (const n of [1, 2]) await call(createTeam, d, '', { name: 'Team ' + n, owners: [{ name: 'Owner' }] });
+  await mark(d, 1);
   await call(setIcon, d, '?id=1', { icon: 1 });
   return { d, sell: async (id, team, points) => (await call(sellPlayer, d, '?id=' + id, { team, points })).status,
     undo: async id => (await call(undoSale, d, '?id=' + id)).status, left: async () => (await show(d)).teams.map(t => t.left) };
@@ -95,6 +97,7 @@ test('a team can only buy the players it still has a place for', async () => {
   assert.equal(await sell(7, 2, 9), 200); // points can be corrected in a full team
   assert.equal(await sell(8, 1, 1), 200);
   assert.equal(await sell(8, 2, 1), 409); // moving a player follows the same rule
+  await mark(d, 9);
   assert.equal((await call(setIcon, d, '?id=2', { icon: 9 })).status, 200); // the icon player takes none of these places
   assert.deepEqual((await show(d)).teams.map(sizes), [[0, 1, 0, 0], [3, 2, 6, 0]]);
   await undo(6);

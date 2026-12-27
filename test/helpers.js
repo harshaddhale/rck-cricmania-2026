@@ -14,5 +14,7 @@ export function setup() {
 }
 /** Puts players in a team directly, for tests that aren't about how they got there. */
 export const join = async (d, team, ids) => { for (const id of ids) await d.sql`INSERT INTO team_players (player_id, team_id) VALUES (${id}, ${team})`; };
+/** Marks players as icon players directly, for tests that aren't about that. */
+export const mark = async (d, ...ids) => { for (const id of ids) await d.sql`UPDATE players SET icon_player = true WHERE id = ${id}`; };
 export const ask = (q, cookie, method = 'GET') => new Request('http://x/api/players' + q, { method, headers: cookie ? { cookie } : {} });
 export const login = password => signIn(new Request('http://x/api/session', { method: 'POST', body: JSON.stringify({ password }) }), 'p:w');

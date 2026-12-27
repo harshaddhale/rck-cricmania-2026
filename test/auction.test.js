@@ -5,7 +5,7 @@ import { deletePlayer } from '../lib/players.js';
 import { createTeam, setIcon } from '../lib/teams.js';
 import { sellPlayer, undoSale } from '../lib/squads.js';
 import { showAuction, drawPlayer, restartAuction } from '../lib/auction.js';
-import { ok, man, setup, ask, login } from './helpers.js';
+import { ok, man, setup, ask, mark, login } from './helpers.js';
 
 const cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
 const call = (action, d, q = '', body = {}, c = cookie) => action(new Request('http://x/api/x' + q, { method: 'POST', headers: c ? { cookie: c } : {}, body: JSON.stringify(body) }), d);
@@ -16,6 +16,7 @@ async function pool(n) {
   const d = setup();
   for (let i = 1; i <= n; i++) await register({ ...(i === 1 ? man : ok), name: 'Player ' + i }, d);
   await call(createTeam, d, '', { name: 'Team', owners: [{ name: 'Owner' }] });
+  await mark(d, 1);
   await call(setIcon, d, '?id=1', { icon: 1 });
   return d;
 }
