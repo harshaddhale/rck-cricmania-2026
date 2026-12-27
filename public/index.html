@@ -43,6 +43,7 @@ fieldset{border:0;margin:0;padding:0}
 .drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 [data-f=payment] .thumb img{object-fit:contain}
 .incl{margin-bottom:24px;padding:16px 18px;border-radius:12px;background:var(--tint)}.incl h3{font-size:17px;margin-bottom:12px}.incl dl{display:grid;gap:12px 24px;margin:0}.incl dt{font-size:14px;color:var(--soft)}.incl dd{margin:0;font-weight:500}
+.full{padding:14px 18px;border-radius:12px;background:#fdf0d8;color:#5f3b00;font-weight:500}main>.full{margin-top:24px}
 .pay{display:flex;align-items:center;gap:24px;margin-bottom:24px}.pay img{width:216px;height:auto;flex:none;border:1px solid var(--line);border-radius:12px;background:#fff}.pay h3{font-size:18px;margin-bottom:6px}.pay p{color:var(--soft);margin-bottom:12px}
 .has{border-style:solid;border-color:var(--line)}
 
@@ -96,6 +97,7 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
 </svg>
 <div><h1>RCK CricMania <span style="white-space:nowrap">2026-27</span></h1><p>Register as a player. You'll need a photo of yourself and a screenshot of your payment.</p></div>
 </section>
+<p class="card full" id="fullNote" role="status" hidden></p>
 <form id="form" novalidate>
 <div class="main">
 <section class="card"><h2>Your details</h2><div class="grid two">
@@ -103,6 +105,7 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
   <fieldset data-f="dob"><legend>Date of birth</legend><div class="dob"><select class="field" id="dd" aria-label="Day" aria-describedby="e-dob"><option value="">Day</option></select><select class="field" id="mm" aria-label="Month" aria-describedby="e-dob"><option value="">Month</option></select><select class="field" id="yy" aria-label="Year" aria-describedby="e-dob"><option value="">Year</option></select></div><p class="err" id="e-dob"></p></fieldset>
   <div data-f="whatsapp"><label class="q" for="whatsapp">WhatsApp number</label><div class="tel"><span>+91</span><input class="field" type="tel" id="whatsapp" inputmode="numeric" autocomplete="tel-national" placeholder="10 digits" maxlength="18" aria-describedby="e-whatsapp"></div><p class="err" id="e-whatsapp"></p></div>
   <fieldset data-f="gender" data-o="Male|Female" class="wide"><legend>Gender</legend></fieldset>
+  <p class="full wide" id="closed" role="alert" hidden></p>
   <fieldset data-f="membership" data-o="Rotarian|Rotaractor|Ann" class="wide"><legend>Rotary membership</legend></fieldset>
 </div></section>
 <section class="card"><h2>On the field</h2><div class="grid">
@@ -115,6 +118,7 @@ aside h2{grid-area:name;align-self:end;font-size:17px;white-space:nowrap;overflo
   <div><dt>For every player</dt><dd>Team T-shirt</dd></div>
   <div><dt>Auction day</dt><dd>Snacks</dd></div>
   <div><dt>Both tournament days</dt><dd>Breakfast, lunch and high tea</dd></div></dl></div>
+<p class="full" id="payWait" hidden></p>
 <div class="pay"><img src="/payment-qr-1000-v2.png" width="1134" height="1134" alt="QR code for paying the ₹1,000 registration fee">
   <div><h3>Scan to pay ₹1,000</h3><p>Use Google Pay, PhonePe or any other UPI app. Then take a screenshot of the payment and add it below.</p>
   <p>Filling this form on the phone you pay with? Save the QR code, then open it from your gallery in the UPI app.</p>
@@ -244,22 +248,48 @@ function problems(p) {
   };
 }
 
-// The auction category, by the same rule as groupOf in lib/rules.js. A woman's is shown with her membership.
-function category({ gender, dob, membership }) {
-  if (gender === 'Female') return membership ? `${membership} (Female)` : 'Female';
+// The auction group, by the same rule as groupOf in lib/rules.js. Empty until the answers that decide it are there.
+function group({ gender, dob }) {
+  if (gender === 'Female') return 'female';
   if (!gender || !dob || !realDate(dob)) return '';
-  return dob <= `${now.getFullYear() - 51}${today.slice(4)}` ? '50+ category' : 'Open category';
+  return dob <= `${now.getFullYear() - 48}${today.slice(4)}` ? 'senior' : 'open';
+}
+// How the player card words it. A woman's is shown with her membership.
+function category(p) {
+  return { female: p.membership ? `${p.membership} (Female)` : 'Female', senior: '47+ category', open: 'Open category' }[group(p)] || '';
+}
+
+// Groups that take no more players. The server checks again when the form is sent, so the form still works if this can't be loaded.
+let full = [];
+const closed = p => full.find(g => g.key === group(p));
+async function checkFull() {
+  try {
+    const r = await fetch('/api/register');
+    if (r.ok) { full = (await r.json()).full; refresh(); }
+  } catch {}
+}
+// Says that a group is full, and hides how to pay from anyone who has no place, or whose group isn't known yet.
+function showFull(p) {
+  const mine = closed(p), who = full.map(g => g.who), wait = mine || full.length && !group(p);
+  $('fullNote').hidden = !full.length;
+  $('fullNote').textContent = full.length === 3 ? 'Registration is closed. Every category is full.' : `Registration is full for ${who.join(' and ')}. Everyone else can still register.`;
+  form.hidden = full.length === 3 || !$('done').hidden;
+  $('closed').hidden = !mine; $('closed').textContent = mine ? `Registration is full for ${mine.who}. Please don't pay the fee.` : '';
+  $('payWait').hidden = !wait;
+  $('payWait').textContent = mine ? `Registration is full for ${mine.who}, so please don't pay.` : "Choose your date of birth and gender first, to see if there's still a place for you.";
+  form.querySelector('.pay').hidden = box('payment').hidden = Boolean(wait);
 }
 // The player card and progress bar beside the form.
 function refresh() {
-  const p = collect(), checks = Object.values(problems(p)), total = checks.length, done = checks.filter(c => !c).length;
+  const p = collect(); showFull(p);
+  const checks = Object.values(problems(p)), total = checks.length, done = checks.filter(c => !c).length;
   $('pName').textContent = p.name || 'Your player card';
   $('pSub').textContent = [category(p), p.style].filter(Boolean).join(' · ') || 'Fills in as you go';
   $('pTags').replaceChildren(...[p.gender !== 'Female' && p.membership, p.size && 'T-shirt ' + p.size].filter(Boolean).map(t => Object.assign(document.createElement('span'), { textContent: t })));
   if (p.photo && $('pImg').src !== p.photo) $('pImg').src = p.photo;
   $('pImg').hidden = !p.photo; $('pIcon').toggleAttribute('hidden', !!p.photo);
   $('bar').style.width = done / total * 100 + '%';
-  $('count').textContent = done < total ? `${done} of ${total} completed` : 'All set. You can register now.';
+  $('count').textContent = closed(p) ? `Full for ${closed(p).who}.` : done < total ? `${done} of ${total} completed` : 'All set. You can register now.';
 }
 
 // Phones sometimes reload the page while a photo is being picked, so keep typed answers until then.
@@ -269,11 +299,12 @@ function saveDraft() {
 try {
   for (const [id, v] of JSON.parse(sessionStorage.getItem(DRAFT) || '[]')) if ($(id)) $(id).type === 'radio' ? $(id).checked = v : $(id).value = v;
 } catch {}
-refresh();
+refresh(); checkFull();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkFull(); });
 
 form.addEventListener('input', e => {
   const b = e.target.closest('[data-f]');
-  if (b && e.target.type !== 'file') { setError(b.dataset.f, ''); saveDraft(); refresh(); }
+  if (b && e.target.type !== 'file') { setError(b.dataset.f, ''); saveDraft(); refresh(); if (['dob', 'gender'].includes(b.dataset.f)) checkFull(); }
 });
 form.addEventListener('submit', async e => {
   e.preventDefault();
@@ -282,12 +313,13 @@ form.addEventListener('submit', async e => {
   try {
     await Promise.all(Object.values(reading));
     const player = collect(), found = problems(player);
+    if (closed(player)) { $('closed').scrollIntoView({ block: 'center' }); return; }
     let first;
     for (const f in found) { setError(f, found[f] || ''); if (found[f] && !first) first = f; }
     if (first) { send.disabled = false; box(first).querySelector('input,select').focus({ preventScroll: true }); box(first).scrollIntoView({ block: 'center' }); return; }
     send.textContent = 'Registering…';
     const res = await fetch('/api/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(player) }).then(r => r.json());
-    if (!res.ok) { $('formErr').textContent = res.message || 'Something went wrong. Please try again.'; return; }
+    if (!res.ok) { $('formErr').textContent = res.message || 'Something went wrong. Please try again.'; if (res.full) checkFull(); return; }
     try { sessionStorage.removeItem(DRAFT); } catch {}
     $('regNo').textContent = res.regNo; $('who').textContent = res.name;
     form.hidden = true; $('done').hidden = false; $('done').focus(); $('done').scrollIntoView({ block: 'center' });
@@ -300,7 +332,7 @@ form.addEventListener('submit', async e => {
 $('another').addEventListener('click', () => {
   form.reset(); crop = null;
   for (const f of ['photo', 'payment']) { delete images[f]; delete reading[f]; showImage(f, ''); }
-  $('done').hidden = true; form.hidden = false; $('name').focus();
+  $('done').hidden = true; form.hidden = false; $('name').focus(); checkFull();
 });
 }
 </script>

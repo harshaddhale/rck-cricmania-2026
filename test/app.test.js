@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { register } from '../lib/register.js';
+import { fullGroups, register } from '../lib/register.js';
 import { listPlayers, framePlayer, deletePlayer } from '../lib/players.js';
 import { signIn } from '../lib/session.js';
 import { listMembers } from '../lib/members.js';
 import { titleCase } from '../lib/names.js';
-import { ok, setup, ask, login } from './helpers.js';
+import { ok, man, setup, ask, login } from './helpers.js';
 
 test('saves, numbers, and refuses the same player twice', async () => {
   const d = setup();
@@ -25,6 +25,29 @@ test('a failed upload saves nothing', async () => {
   const put = d.put;
   await assert.rejects(register(ok, { ...d, put: (n, ...a) => n.startsWith('payments') ? Promise.reject(new Error('down')) : put(n, ...a) }));
   assert.equal((await register(ok, d)).ok, true);
+});
+test('a full category takes no more players, and the others still do', async () => {
+  const d = setup(), cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
+  const senior = { ...man, dob: '1960-01-01' };
+  const fill = (n, p, from) => d.sql`INSERT INTO players (id, name, name_key, dob, gender, whatsapp, membership, style, size, photo, payment_mode)
+    SELECT ${from}::int + i, 'P', 'p' || i, ${p.dob}, ${p.gender}, ${String(from)}, 'Rotarian', 'Bowler', 'M', 'x', 'Online' FROM generate_series(1, ${n}::int) i`;
+  assert.deepEqual(await fullGroups(d), []);
+  await fill(15, senior, 1000); await fill(55, man, 2000); await fill(23, ok, 3000);
+  await fill(30, senior, 900000); // samples don't take real places
+  assert.deepEqual(await fullGroups(d), []);
+  // Two people go for each last place at the same moment.
+  for (const [p, who] of [[senior, 'men older than 47'], [{ ...man, whatsapp: '9000000002' }, 'men aged 47 or under'], [{ ...ok, whatsapp: '9000000003' }, 'women']]) {
+    const before = d.files.size, r = await Promise.all(['One Person', 'Two Person'].map(name => register({ ...p, name }, d)));
+    assert.equal(r.filter(x => x.ok).length, 1);
+    assert.match(r.find(x => !x.ok).message, new RegExp(`^Registration is full for ${who}\\.`));
+    assert.equal(d.files.size, before + 2); // no stray pictures
+    assert.ok((await fullGroups(d)).some(g => g.who === who));
+    assert.match((await register({ ...p, name: r.find(x => x.ok).name }, d)).message, /already registered/);
+  }
+  const [{ id }] = await d.sql`SELECT id FROM players WHERE dob = '1960-01-01' AND id < 900000 LIMIT 1`;
+  assert.equal((await deletePlayer(ask('?id=' + id, cookie, 'DELETE'), d)).status, 200);
+  assert.deepEqual((await fullGroups(d)).map(g => g.key), ['female', 'open']);
+  assert.equal((await register({ ...senior, name: 'Takes The Place' }, d)).ok, true);
 });
 test('names are saved in Title Case, and initials are kept', async () => {
   for (const [typed, saved] of [['SUBHASH G KUTTE', 'Subhash G Kutte'], ['nilesh kutte', 'Nilesh Kutte'], ['Rtn Ashish Bhosale', 'Rtn Ashish Bhosale'], ['RTN DR OM RAUT', 'Rtn Dr Om Raut'],

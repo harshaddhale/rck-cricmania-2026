@@ -173,15 +173,13 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 <script>
 {
 const $ = id => document.getElementById(id);
-const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann'], CATEGORIES = ['Female', 'Open', '50+'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
-let retainPoints = 0, players = [], teams = [], loaded = false, current;
+const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann'], CATEGORIES = ['Female', 'Open', '47+'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+let retainPoints = 0, most = {}, players = [], teams = [], loaded = false, current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const pic = path => path.startsWith('samples/') ? '/' + path : '/api/players?file=' + encodeURIComponent(path);
-// The most players the auction has places for in each category: 8 teams of 12, with the icon players counted as Open. Only shown here, so more can still register.
-const MOST = { Female: 24, Open: 56, '50+': 16 };
 // How this page words the categories of lib/rules.js.
-const wording = name => ({ Open: 'Below or equal to 50', '50+': 'Above 50' })[name] || name;
+const wording = name => ({ Open: 'Below or equal to 47', '47+': 'Above 47' })[name] || name;
 for (const [id, list] of [['fStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']]]) for (const o of list) $(id).add(new Option(o, o));
 for (const c of CATEGORIES) $('fCat').add(new Option(wording(c), c));
 $('fCat').add(new Option('★ Icon Players', 'icon'));
@@ -210,7 +208,7 @@ async function load() {
     const r = await fetch('/api/players');
     if (r.status === 401) return show(false);
     if (!r.ok) throw 0;
-    ({ players, teams, retainPoints } = await r.json());
+    ({ players, teams, retainPoints, most } = await r.json());
     loaded = true; remember(true); busy(false);
     show(true); render(); renderTeams(); renderSamples(); frameNew();
   } catch {
@@ -223,7 +221,7 @@ async function load() {
   }
 }
 function tally(id, key, names) {
-  $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', wording(n)), el('dd', '', String(players.filter(p => p[key] === n).length), ...(key === 'category' ? [el('small', '', '/' + MOST[n])] : [])))));
+  $(id).replaceChildren(...names.map(n => el('div', '', el('dt', '', wording(n)), el('dd', '', String(players.filter(p => p[key] === n).length), ...(key === 'category' ? [el('small', '', '/' + most[n])] : [])))));
 }
 function render() {
   $('total').textContent = players.length;
@@ -285,7 +283,7 @@ function row(p) {
   const open = el('button', 'btn line', 'View'); open.setAttribute('aria-label', 'View ' + p.name); open.onclick = () => view(p);
   const bin = el('button', 'btn line bin'); bin.innerHTML = '<svg class="i"><use href="#i-bin"/></svg>'; bin.setAttribute('aria-label', 'Delete ' + p.name); bin.onclick = () => ask(p);
   const star = el('button', 'btn line mark', p.icon_player ? '★' : '☆'); star.setAttribute('aria-label', 'Icon Player: ' + p.name); star.setAttribute('aria-pressed', p.icon_player); star.title = markText(p); star.onclick = () => mark(p, star);
-  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name, el('span', 'chip cat' + ({ Female: ' female', '50+': ' senior' }[p.category] || ''), wording(p.category)), ...(p.icon_player ? [el('span', 'chip', '★ Icon')] : []), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, ...(p.gender === 'Male' ? [star] : []), bin));
+  return el('div', 'card row', framed(p, 'none'), el('div', '', el('b', '', p.name, el('span', 'chip cat' + ({ Female: ' female', '47+': ' senior' }[p.category] || ''), wording(p.category)), ...(p.icon_player ? [el('span', 'chip', '★ Icon')] : []), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, ...(p.gender === 'Male' ? [star] : []), bin));
 }
 function view(p) {
   current = p; $('vErr').textContent = '';

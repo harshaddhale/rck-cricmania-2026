@@ -7,7 +7,9 @@ export const ok = { name: 'Asha  Patil', dob: '1990-05-14', gender: 'Female', wh
 export const man = { ...ok, gender: 'Male', membership: 'Rotarian' }; // icon players can only be men
 export function setup() {
   const db = new PGlite(), files = new Map();
-  return { files, password: 'p:w', sql: async (...a) => (await db.sql(...a)).rows,
+  const sql = async (...a) => (await db.sql(...a)).rows;
+  sql.transaction = queries => db.transaction(t => Promise.all(queries(async (...a) => (await t.sql(...a)).rows))); // like the one in @neondatabase/serverless
+  return { files, password: 'p:w', sql,
     put: async (n, b, o) => { assert.equal(o.access, 'private'); files.set(n, b); },
     del: async l => l.forEach(n => files.delete(n)),
     get: async n => files.has(n) ? { statusCode: 200, stream: files.get(n) } : null };
