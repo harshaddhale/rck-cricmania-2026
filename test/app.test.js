@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fullGroups, register } from '../lib/register.js';
-import { listPlayers, framePlayer, editPlayer, deletePlayer } from '../lib/players.js';
+import { listPlayers, framePlayer, editPlayer, replacePhoto, deletePlayer } from '../lib/players.js';
 import { signIn } from '../lib/session.js';
 import { listMembers } from '../lib/members.js';
 import { titleCase } from '../lib/names.js';
-import { ok, man, setup, ask, login } from './helpers.js';
+import { jpeg, ok, man, setup, ask, login } from './helpers.js';
 
 test('saves, numbers, and refuses the same player twice', async () => {
   const d = setup();
@@ -114,6 +114,22 @@ test('photo framing is saved with the player, or later by the admin', async () =
   assert.equal(await save(99, [0, 0, 1, 0.75]), 404);
   assert.equal(await save(2, [0, 0, 1, 0.75]), 200);
   assert.deepEqual(await crops(), [[0, 0, 1, 0.75], [0.1, 0, 0.5, 0.375]]);
+});
+test('admin can replace a photo with a turned copy', async () => {
+  const d = setup(), cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
+  await register(ok, d);
+  const player = async () => (await (await listPlayers(ask('', cookie), d)).json()).players[0];
+  const { photo: was, payment } = await player(), good = { was, photo: jpeg, crop: [0, 0, 1, 0.75] };
+  const turn = (id, body, c = cookie) => replacePhoto(new Request('http://x/api/photo?id=' + id, { method: 'POST', headers: c ? { cookie: c } : {}, body: JSON.stringify(body) }), d);
+  assert.equal((await turn(1, good, null)).status, 401);
+  for (const bad of [null, { ...good, photo: 'x' }, { ...good, crop: null }, { ...good, was: undefined }, { ...good, was: 'samples/player-1.svg' }]) assert.equal((await turn(1, bad)).status, 400);
+  for (const [id, body] of [[99, good], [1, { ...good, was: payment }]]) assert.equal((await turn(id, body)).status, 409);
+  assert.deepEqual([...d.files.keys()].sort(), [was, payment].sort());
+  const { photo } = await (await turn(1, good)).json(), now = await player();
+  assert.notEqual(photo, was);
+  assert.deepEqual([now.photo, now.crop], [photo, good.crop]);
+  assert.deepEqual([...d.files.keys()].sort(), [photo, payment].sort());
+  assert.equal((await turn(1, good)).status, 409); // already replaced
 });
 test('tables made by the first live version still work', async () => {
   for (const first of ['list', 'register']) {
