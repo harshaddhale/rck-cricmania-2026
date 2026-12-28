@@ -7,26 +7,29 @@
 <title>CricMania 2026-27 registered members</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Members registered for RCK CricMania 2026-27.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="/style.css">
 <style>
-header{background:#34507f linear-gradient(115deg,#4c638f 0 46%,transparent 46%);color:#fff}
-header>div{max-width:860px;margin:auto;padding:28px 20px;display:flex;align-items:center;gap:16px}header img{width:48px;flex:none}
-h1{font-size:clamp(24px,5vw,34px)}header p{margin-top:4px;color:#e6edf9}
-main{max-width:860px;margin:auto;padding:20px 20px 48px;display:grid;gap:14px}
-.card{padding:8px 0;overflow:hidden}
+main{max-width:900px;margin:auto;padding:16px 20px 48px;display:grid;gap:16px}
+header{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;min-height:220px;padding:34px 36px;border-radius:36px;background:var(--glow);color:#fff}
+header>img{position:absolute;left:34px;top:32px;width:44px}
+h1{font-size:clamp(34px,6vw,52px);font-weight:300;line-height:1.05;letter-spacing:-.03em}header p{margin-top:8px;color:#dbe4f7}
+#count{flex:none;padding:7px 18px;border-radius:99px;background:#0b132880;box-shadow:inset 0 0 0 1px #ffffff2e;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}#count:empty{display:none}
+#q{height:56px;padding-left:52px;border-radius:99px;border-color:transparent;box-shadow:var(--shade);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%230b1328' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M13.500 13.500 18 18'/%3E%3C/svg%3E") no-repeat 20px center}
+.card{padding:10px 0;overflow:hidden}
 table{width:100%;border-collapse:collapse}
-th,td{padding:14px 24px;text-align:left}th{font-size:14px;font-weight:500;color:var(--soft)}
-tbody tr{border-top:1px solid var(--line)}tbody tr:hover{background:var(--bg)}
-.no{width:1%;white-space:nowrap;font-variant-numeric:tabular-nums}td.no{color:var(--navy);font-weight:500}
-.name{overflow-wrap:anywhere}td.name{font-weight:500}.type{width:1%;white-space:nowrap}
-.msg{text-align:center;padding:48px 20px}.msg h2{font-size:22px;margin-bottom:6px}.msg p{color:var(--soft)}
-@media(max-width:600px){header>div{padding:20px 16px}main{padding:14px 12px 32px}th,td{padding:12px 8px}th:first-child,td:first-child{padding-left:14px}th:last-child,td:last-child{padding-right:14px}td{font-size:15px}}
+th,td{padding:15px 28px;text-align:left}th{font-size:14px;font-weight:400;color:var(--soft)}
+tbody tr{border-top:1px solid var(--line)}tbody tr:hover{background:#f8f9fc}
+.no{width:1%;white-space:nowrap;font-variant-numeric:tabular-nums}td.no{color:var(--soft)}
+.name{overflow-wrap:anywhere}td.name{font-size:17px;font-weight:500}.type{width:1%;white-space:nowrap}td.type span{display:inline-block;padding:4px 14px;border-radius:99px;background:var(--fill);font-size:14px}
+.msg{text-align:center;padding:56px 20px}.msg h2{font-size:24px;font-weight:400;margin-bottom:6px}.msg p{color:var(--soft)}
+@media(max-width:600px){main{padding:12px 12px 32px;gap:12px}header{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:16px;min-height:250px;padding:24px;border-radius:32px}header>img{left:24px;top:24px}th,td{padding:13px 8px}th:first-child,td:first-child{padding-left:18px}th:last-child,td:last-child{padding-right:16px}td.name{font-size:16px}td.type span{padding:3px 11px;font-size:13px}}
 </style>
 </head>
 <body>
-<header><div><img src="/favicon.svg" alt=""><div><h1>Registered members</h1><p>RCK CricMania 2026-27<span id="count"></span></p></div></div></header>
 <main>
+  <header><img src="/favicon.svg" alt=""><div><h1>Registered members</h1><p>RCK CricMania 2026-27</p></div><p id="count"></p></header>
   <input class="field" type="search" id="q" placeholder="Search name, number or type" aria-label="Search members" hidden>
   <div class="card" id="list" hidden><table>
     <thead><tr><th class="no" scope="col">CM number</th><th class="name" scope="col">Name</th><th class="type" scope="col">Player type</th></tr></thead>
@@ -44,7 +47,7 @@ function message(title, text) {
 }
 function row(m) {
   const tr = document.createElement('tr');
-  for (const [cls, text] of [['no', m.cmNo], ['name', m.name], ['type', m.type]]) { const td = tr.insertCell(); td.className = cls; td.textContent = text; }
+  for (const [cls, text] of [['no', m.cmNo], ['name', m.name], ['type', m.type]]) { const td = tr.insertCell(); td.className = cls; (cls === 'type' ? td.appendChild(document.createElement('span')) : td).textContent = text; }
   return tr;
 }
 function render() {
@@ -57,7 +60,7 @@ $('q').oninput = render;
 fetch('/api/members').then(r => { if (!r.ok) throw 0; return r.json(); }).then(data => {
   members = data.members;
   if (!members.length) return message('No members yet', 'Members appear here once they register.');
-  $('count').textContent = ` · ${members.length} ${members.length === 1 ? 'member' : 'members'}`;
+  $('count').textContent = `${members.length} ${members.length === 1 ? 'member' : 'members'}`;
   $('q').hidden = false;
   render();
 }).catch(() => message("The members couldn't be loaded", 'Please check your internet connection and refresh the page.'));

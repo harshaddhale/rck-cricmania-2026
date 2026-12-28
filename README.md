@@ -9,6 +9,7 @@
 - `public/squads.html`: the squads screen at `/squads`, to keep open during the auction. It shows every team's players in the places it must fill: 3 females, 2 men older than 47 and 6 open, besides the icon player. Every woman counts as female there, whatever her Rotary membership. It updates by itself after each sale. Click a player there to correct or undo a sale. Each team starts with 100,000, and its card shows what is left. The rules are in `lib/rules.js`. A team can never have more than that in a group.
 - `public/members.html`: the public list of registered members at `/members`, which needs no sign-in. `lib/members.js` sends it only each member's CM number, name and player type (their playing style). Never add other details there. Sample players aren't shown.
 - `public/menu.js`: the left side menu of the admin and squads pages, which can be collapsed to icons. The auction screen, the form and the public members list have none.
+- `public/style.css`: the colours, buttons, fields, cards and dark glow panels that every page shares. Each page adds only its own layout.
 - Add sample data, at the bottom of the admin page, adds made-up players and teams for testing (`lib/samples.js`). Remove sample data takes out only those.
 - `api/players.js`, `api/teams.js`, `api/auction.js`, `api/squads.js` and `api/session.js`: the data and sign-in behind the admin page.
 
