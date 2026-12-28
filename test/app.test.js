@@ -48,6 +48,16 @@ test('a full category takes no more players, and the others still do', async () 
   assert.equal((await deletePlayer(ask('?id=' + id, cookie, 'DELETE'), d)).status, 200);
   assert.deepEqual((await fullGroups(d)).map(g => g.key), ['female', 'open']);
   assert.equal((await register({ ...senior, name: 'Takes The Place' }, d)).ok, true);
+  // An icon player over 47 isn't one of the 16, and takes one of the 56 places for icon players and men aged 47 or under.
+  await d.sql`UPDATE players SET icon_player = true WHERE id IN (2001, 2002)`;
+  assert.deepEqual((await fullGroups(d)).map(g => g.key), ['female', 'senior', 'open']);
+  await d.sql`UPDATE players SET icon_player = true WHERE id = (SELECT min(id) FROM players WHERE dob = '1960-01-01')`;
+  assert.equal((await register({ ...senior, name: 'Seventeenth' }, d)).ok, true);
+  assert.match((await register({ ...senior, name: 'Eighteenth' }, d)).message, /^Registration is full/);
+  await d.sql`DELETE FROM players WHERE id = 2003`; // the icon player over 47 still fills the 56
+  assert.deepEqual((await fullGroups(d)).map(g => g.key), ['female', 'senior', 'open']);
+  await d.sql`DELETE FROM players WHERE id = 2004`;
+  assert.deepEqual((await fullGroups(d)).map(g => g.key), ['female', 'senior']);
 });
 test('names are saved in Title Case, and initials are kept', async () => {
   for (const [typed, saved] of [['SUBHASH G KUTTE', 'Subhash G Kutte'], ['nilesh kutte', 'Nilesh Kutte'], ['Rtn Ashish Bhosale', 'Rtn Ashish Bhosale'], ['RTN DR OM RAUT', 'Rtn Dr Om Raut'],

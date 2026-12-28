@@ -25,7 +25,7 @@
 .dial{--p:0;flex:none;position:relative;width:136px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#16264a33,#16264a14 62%,#16264a00)}
 .dial::before{content:"";position:absolute;inset:12px;border-radius:50%;background:conic-gradient(var(--sun) calc(var(--p)*1%),#16264a1f 0);mask:radial-gradient(closest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px))}
 .dial span{font-size:22px}
-.glows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.glows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .glow{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:124px;padding:15px 17px 12px;border:0;border-radius:12px;background:radial-gradient(ellipse 80% 90% at 100% 110%,#5673ab 0,#5673ab00 100%),#21366a;box-shadow:inset 0 0 0 1px #ffffff1f;color:#fff;text-align:left;transition:box-shadow .18s}
 .glow:hover{box-shadow:inset 0 0 0 1px #ffffff80}.glow[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--sun)}
 .glow>span:first-child{padding-right:34px;line-height:1.25}.glow b{font-size:34px;font-weight:400;line-height:1;letter-spacing:-.03em}.glow small{font-size:17px;letter-spacing:0;color:#ffffffc4}
@@ -104,7 +104,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .samples.on{justify-content:space-between;margin:0 0 16px;padding:12px 12px 12px 26px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px var(--sun)}.samples.on p{flex:1 1 240px}
 #toast{position:fixed;z-index:6;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:14px 26px;border-radius:14px;background:var(--night);box-shadow:0 0 0 1px #ffffff33,0 20px 40px -16px #0b132899;color:#fff}
 @container page (max-width:1010px){.stats .total,.stats .cat{grid-column:span 6}.row{grid-template-columns:52px minmax(0,1.5fr) minmax(0,1fr) 184px}.row .c3,.row .c4{display:none}}
-@container page (max-width:760px){.stats>*{grid-column:span 3}.stats .sz{grid-column:span 6}.team .act{flex-wrap:wrap}.team .mix{order:-1;flex:0 0 100%;text-align:center;padding:0 0 4px}}
+@container page (max-width:760px){.glows{grid-template-columns:repeat(2,minmax(0,1fr))}.stats>*{grid-column:span 3}.stats .sz{grid-column:span 6}.team .act{flex-wrap:wrap}.team .mix{order:-1;flex:0 0 100%;text-align:center;padding:0 0 4px}}
 @container page (max-width:876px){.squad{grid-template-columns:minmax(0,1fr)}.squad>.cap{width:44%;justify-self:center}}
 @media(max-width:700px){
 .page{padding:12px 12px 32px}.head{padding:8px 8px 8px 22px;min-height:62px}.head h1{font-size:21px}.head .btn{width:48px;padding:0;gap:0;font-size:0}.stats{gap:12px;margin-bottom:12px}.stats .card{padding:20px}.stats .total{padding:22px}.tools input{flex-basis:100%}.tools select{flex:1 1 130px}
@@ -194,16 +194,15 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 <script>
 {
 const $ = id => document.getElementById(id);
-const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann'], CATEGORIES = ['Female', 'Open', '47+'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+const STYLES = ['Batsman', 'Bowler', 'All Rounder'], MEMBERS = ['Rotarian', 'Rotaractor', 'Ann'], CATEGORIES = ['Female', 'Open', '47+', 'icon'], SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 let retainPoints = 0, most = {}, players = [], teams = [], loaded = false, current;
 // Names and other answers come from the public form, so they are only ever set as text.
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const pic = path => path.startsWith('samples/') ? '/' + path : '/api/players?file=' + encodeURIComponent(path);
 // How this page words the categories of lib/rules.js.
-const wording = name => ({ Open: 'Below or equal to 47', '47+': 'Above 47' })[name] || name;
+const wording = name => ({ Open: 'Below or equal to 47', '47+': 'Above 47', icon: '★ Icon Players' })[name] || name;
 for (const [id, list] of [['fStyle', STYLES], ['fMem', MEMBERS], ['fGender', ['Male', 'Female']]]) for (const o of list) $(id).add(new Option(o, o));
 for (const c of CATEGORIES) $('fCat').add(new Option(wording(c), c));
-$('fCat').add(new Option('★ Icon Players', 'icon'));
 
 // The sign-in cookie can't be read here, so this only notes whether to expect the dashboard or the sign-in page.
 const HINT = 'cricmania-admin';
@@ -249,6 +248,8 @@ function tally(id, key, names) {
     return line;
   }));
 }
+// An icon player's age doesn't matter, so he counts only as an icon player.
+const inCategory = (p, c) => c === 'icon' ? p.icon_player : p.category === c && !p.icon_player;
 /** A category's card. Clicking it shows only those players in the list, and clicking it again shows everyone. */
 function glow(name, ...figures) {
   const b = el('button', 'glow', el('span', '', wording(name)), el('b', '', ...figures), el('i')), on = $('fCat').value === name;
@@ -268,13 +269,13 @@ function showPlaces() {
 }
 function render() {
   $('total').textContent = players.length; showPlaces();
-  $('sCat').replaceChildren(...CATEGORIES.map(c => glow(c, String(players.filter(p => p.category === c).length), el('small', '', '/' + most[c]))));
+  $('sCat').replaceChildren(...CATEGORIES.map(c => glow(c, String(players.filter(p => inCategory(p, c)).length), el('small', '', '/' + most[c]))));
   tally('sStyle', 'style', STYLES); tally('sMem', 'membership', MEMBERS);
   const counts = SIZES.map(s => players.filter(p => p.size === s).length), top = Math.max(1, ...counts);
   $('sSize').replaceChildren(...SIZES.map((s, i) => { const bar = el('i'); bar.style.height = counts[i] / top * 78 + 'px'; return el('div', counts[i] === top ? 'top' : '', el('b', '', String(counts[i])), bar, el('span', '', s)); }));
   const q = $('q').value.trim().toLowerCase();
   const found = players.filter(p => (!q || [p.name, p.whatsapp, p.regNo].some(v => v.toLowerCase().includes(q))) &&
-    (!$('fCat').value || ($('fCat').value === 'icon' ? p.icon_player : p.category === $('fCat').value)) && (!$('fStyle').value || p.style === $('fStyle').value) && (!$('fMem').value || p.membership === $('fMem').value) && (!$('fGender').value || p.gender === $('fGender').value));
+    (!$('fCat').value || inCategory(p, $('fCat').value)) && (!$('fStyle').value || p.style === $('fStyle').value) && (!$('fMem').value || p.membership === $('fMem').value) && (!$('fGender').value || p.gender === $('fGender').value));
   const all = players.length === 1 ? '1 player' : players.length + ' players';
   $('count').textContent = ['q', 'fCat', 'fStyle', 'fMem', 'fGender'].some(id => $(id).value.trim()) ? `Showing ${found.length} of ${all}` : `Total: ${all}`;
   $('heads').hidden = !found.length;
@@ -327,14 +328,14 @@ function row(p) {
   const open = el('button', 'btn line', 'View'); open.setAttribute('aria-label', 'View ' + p.name); open.onclick = () => view(p);
   const bin = el('button', 'btn line bin'); bin.innerHTML = '<svg class="i"><use href="#i-bin"/></svg>'; bin.setAttribute('aria-label', 'Delete ' + p.name); bin.onclick = () => ask(p);
   const star = el('button', 'btn line mark', p.icon_player ? '★' : '☆'); star.setAttribute('aria-label', 'Icon Player: ' + p.name); star.setAttribute('aria-pressed', p.icon_player); star.title = markText(p); star.onclick = () => mark(p, star);
-  return el('div', 'row', framed(p, 'none'), el('div', '', el('b', '', p.name, el('span', 'chip cat' + ({ Female: ' female', '47+': ' senior' }[p.category] || ''), wording(p.category)), ...(p.icon_player ? [el('span', 'chip', '★ Icon')] : []), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, ...(p.gender === 'Male' ? [star] : []), bin));
+  return el('div', 'row', framed(p, 'none'), el('div', '', el('b', '', p.name, p.icon_player ? el('span', 'chip', '★ Icon') : el('span', 'chip cat' + ({ Female: ' female', '47+': ' senior' }[p.category] || ''), wording(p.category)), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, ...(p.gender === 'Male' ? [star] : []), bin));
 }
 function view(p) {
   current = p; $('vErr').textContent = '';
   $('vFace').replaceChildren(framed(p, 'face'));
   $('vName').textContent = p.name; $('vReg').textContent = p.regNo;
   const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Category', wording(p.category)], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Team', p.team ? [p.team, isIcon(p) && 'icon player', teams.some(t => t.captain === p.id) && 'captain'].filter(Boolean).join(', ') : 'Not in a team yet'],
+  $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Category', p.icon_player ? 'Icon Player' : wording(p.category)], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Team', p.team ? [p.team, isIcon(p) && 'icon player', teams.some(t => t.captain === p.id) && 'captain'].filter(Boolean).join(', ') : 'Not in a team yet'],
     ['Registered', new Date(p.registered_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })]].map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v))));
   $('noPay').hidden = !!p.payment; $('aPay').hidden = !p.payment;
   for (const [id, path] of [['aPhoto', p.photo], ['aPay', p.payment]]) if (path) { $(id).href = pic(path); $(id).firstChild.src = pic(path); }

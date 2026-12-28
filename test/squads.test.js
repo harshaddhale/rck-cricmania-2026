@@ -102,6 +102,9 @@ test('a team can only buy the players it still has a place for', async () => {
   assert.deepEqual((await show(d)).teams.map(sizes), [[0, 1, 0, 0], [3, 2, 6, 0]]);
   await undo(6);
   assert.equal(await sell(8, 2, 1), 200);
+  const left = async () => (await show(d)).groups.find(g => g.key === 'open').left, before = await left();
+  await mark(d, 20); // an icon player with no team yet isn't there to buy for a group's place
+  assert.equal(await left(), before - 1);
 });
 test('players who were already in a full group stay until the sale is undone', async () => {
   const { d, sell, undo, left } = await market(['Icon', 'One', 'Two', 'Three', 'Four']);
