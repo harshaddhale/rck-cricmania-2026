@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fullGroups, register } from '../lib/register.js';
-import { listPlayers, framePlayer, deletePlayer } from '../lib/players.js';
+import { listPlayers, framePlayer, editPlayer, deletePlayer } from '../lib/players.js';
 import { signIn } from '../lib/session.js';
 import { listMembers } from '../lib/members.js';
 import { titleCase } from '../lib/names.js';
@@ -58,6 +58,17 @@ test('a full category takes no more players, and the others still do', async () 
   assert.deepEqual((await fullGroups(d)).map(g => g.key), ['female', 'senior', 'open']);
   await d.sql`DELETE FROM players WHERE id = 2004`;
   assert.deepEqual((await fullGroups(d)).map(g => g.key), ['female', 'senior']);
+});
+test('the admin can correct a name and date of birth', async () => {
+  const d = setup(), cookie = (await login('p:w')).headers.get('set-cookie').split(';')[0];
+  await register(man, d); await register({ ...man, name: 'Ravi Patil' }, d);
+  const edit = async (id, body, c = cookie) => { const r = await editPlayer(new Request('http://x/api/players?id=' + id, { method: 'POST', headers: { cookie: c }, body: JSON.stringify(body) }), d); return [r.status, await r.json()]; };
+  assert.equal((await edit(1, { name: 'Asha', dob: '1980-01-25' }, 'x=1'))[0], 401);
+  assert.deepEqual(await edit(1, { name: ' laxman  biyani ', dob: '1960-01-25' }), [200, { ok: true, name: 'Laxman Biyani', dob: '1960-01-25', category: '46+' }]);
+  for (const bad of [null, { name: 'A', dob: '1980-01-25' }, { name: 'Asha', dob: '1980-02-31' }, { name: 'Asha', dob: '25/01/1980' }]) assert.equal((await edit(1, bad))[0], 400);
+  assert.equal((await edit(99, { name: 'Asha', dob: '1980-01-25' }))[0], 404);
+  assert.equal((await edit(1, { name: 'ravi patil', dob: '1980-01-25' }))[0], 409); // same number and name as player 2
+  assert.deepEqual(await d.sql`SELECT name, name_key, dob, gender FROM players WHERE id = 1`, [{ name: 'Laxman Biyani', name_key: 'laxman biyani', dob: '1960-01-25', gender: 'Male' }]);
 });
 test('names are saved in Title Case, and initials are kept', async () => {
   for (const [typed, saved] of [['SUBHASH G KUTTE', 'Subhash G Kutte'], ['nilesh kutte', 'Nilesh Kutte'], ['Rtn Ashish Bhosale', 'Rtn Ashish Bhosale'], ['RTN DR OM RAUT', 'Rtn Dr Om Raut'],

@@ -84,7 +84,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 .face{width:34px;height:34px;flex:none;border-radius:50%;background:var(--tint)}#view .face{display:block;width:76px;height:76px;border-radius:12px}
 .team .act{display:flex;align-items:center;gap:8px;padding:16px 22px 22px}.team .act .btn.line{width:46px;padding:0}
 .team .mix{flex:1;color:var(--soft);text-align:right;padding-right:10px}
-#edit,#pick{width:min(500px,calc(100vw - 24px))}#edit form{padding:28px;display:grid;gap:20px}#edit .vh{margin:0}#edit div>label:first-child{color:var(--soft);display:block;margin-bottom:8px}#edit .vf{margin:0;justify-content:flex-end}
+#edit,#pick,#fix{width:min(500px,calc(100vw - 24px))}#edit form,#fix form{padding:28px;display:grid;gap:20px}#edit .vh,#fix .vh{margin:0}#fSay{margin-top:8px;color:var(--soft)}#edit div>label:first-child,#fix div>label:first-child{color:var(--soft);display:block;margin-bottom:8px}#edit .vf,#fix .vf{margin:0;justify-content:flex-end}
 .tip{color:var(--soft);font-size:15px}.own{border:0;margin:0;padding:0;display:grid;gap:8px}.own legend{color:var(--soft);padding:0;margin-bottom:8px}.keep{display:flex;align-items:center;gap:12px;min-height:32px}
 /* A switch. */
 .keep input{appearance:none;position:relative;width:44px;height:26px;flex:none;margin:0;border-radius:99px;background:#cdd5e2;transition:background .18s;cursor:pointer}.keep input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .18s,background .18s}.keep input:checked{background:var(--navy)}.keep input:checked::after{transform:translateX(18px)}.keep input:disabled{opacity:.5;cursor:default}.keep:has(:disabled){color:var(--soft)}
@@ -111,7 +111,7 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
 /* Each category is one line, so that the numbers stay below each other. */
 .stats .cat{margin-top:6px}.glows{grid-template-columns:minmax(0,1fr);gap:8px}.glow{flex-direction:row;align-items:center;min-height:60px;padding:0 58px 0 18px;border-radius:10px}.glow>span:first-child{padding:0}.glow b{font-size:28px;white-space:nowrap}.glow i{top:14px}
 .table{padding:14px 14px 4px}.row{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px;padding:12px 2px}.row .c2,.row .bin,.row .mark,.row.heads{display:none}#count{margin-inline:4px}
-#view .in{padding:20px 18px}.vb{gap:12px}.vb img{height:200px}#facts{grid-template-columns:minmax(0,1fr);padding:4px 18px}#facts div:nth-last-child(2){border-bottom:1px solid var(--line)!important}#view .vf .btn{flex:1 1 auto}#toast{width:max-content}#edit form{padding:22px 18px}#pick .in{padding:20px 18px 0}#pList,#pick .pf{margin-inline:-18px;padding-inline:18px}.pf p{flex-basis:100%}.pf .btn{flex:1}
+#view .in{padding:20px 18px}.vb{gap:12px}.vb img{height:200px}#facts{grid-template-columns:minmax(0,1fr);padding:4px 18px}#facts div:nth-last-child(2){border-bottom:1px solid var(--line)!important}#view .vf .btn{flex:1 1 auto}#toast{width:max-content}#edit form,#fix form{padding:22px 18px}#pick .in{padding:20px 18px 0}#pList,#pick .pf{margin-inline:-18px;padding-inline:18px}.pf p{flex-basis:100%}.pf .btn{flex:1}
 .samples.on{padding:16px 18px}.samples.on .btn{width:100%}
 .team{border-radius:14px}.panel{padding:16px 14px 0;gap:16px}.panel .th h2{font-size:24px}.squad{gap:14px}.squad>.cap{width:78%}.squad ul{gap:10px}.squad li{flex-basis:calc((100% - 20px)/3 - .05px)}.team .act{padding:14px}.team .act .btn:first-child{flex:1}}
 @media(max-width:350px){.dial{width:104px}.total h2{font-size:16px}.glow{gap:8px;padding:0 50px 0 12px;font-size:14px}.glow b{font-size:22px}.glow small{font-size:14px}}
@@ -157,12 +157,19 @@ dialog{border:0;border-radius:14px;padding:0;color:inherit;width:min(720px,calc(
   <div id="list"></div></div>
 </div></div></div>
 <dialog id="view" aria-labelledby="vName"><div class="in">
-  <div class="vh"><span id="vFace"></span><div><h2 id="vName"></h2><p id="vReg"></p></div><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="vh"><span id="vFace"></span><div><h2 id="vName"></h2><p id="vReg"></p></div><button class="btn line" id="vEdit">Edit</button><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
   <dl id="facts"></dl>
   <div class="vb"><div><h3>Photo</h3><a id="aPhoto" target="_blank"><img alt="Player photo"></a></div><div><h3>Payment screenshot</h3><p id="noPay">Not uploaded</p><a id="aPay" target="_blank"><img alt="Payment screenshot"></a></div></div>
   <p class="err" id="vErr" role="alert"></p>
   <div class="vf"><button class="btn line bin" id="vDel"><svg class="i"><use href="#i-bin"/></svg>Delete player</button><button class="btn line" id="vIcon"></button><a class="btn" id="vChat" target="_blank" rel="noopener">Message on WhatsApp</a></div>
 </div></dialog>
+<dialog id="fix" aria-labelledby="fTitle"><form novalidate>
+  <div class="vh"><div><h2 id="fTitle">Edit details</h2></div><button type="button" class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div><label for="fName">Full name</label><input class="field" id="fName" maxlength="80" autocomplete="off"></div>
+  <div><label for="fDob">Date of birth</label><input class="field" type="date" id="fDob" min="1920-01-01" aria-describedby="fSay"><p id="fSay"></p></div>
+  <p class="err" id="fErr" role="alert"></p>
+  <div class="vf"><button type="button" class="btn line" data-close>Cancel</button><button class="btn" id="fGo">Save</button></div>
+</form></dialog>
 <dialog id="sure" aria-labelledby="sTitle"><div class="in">
   <h2 id="sTitle"></h2><p id="sText"></p><p class="err" id="sErr" role="alert"></p>
   <div class="vf"><button class="btn line" data-close autofocus id="sKeep">Keep player</button><button class="btn" id="sGo">Delete</button></div>
@@ -330,11 +337,11 @@ function row(p) {
   const star = el('button', 'btn line mark', p.icon_player ? '★' : '☆'); star.setAttribute('aria-label', 'Icon Player: ' + p.name); star.setAttribute('aria-pressed', p.icon_player); star.title = markText(p); star.onclick = () => mark(p, star);
   return el('div', 'row', framed(p, 'none'), el('div', '', el('b', '', p.name, p.icon_player ? el('span', 'chip', '★ Icon') : el('span', 'chip cat' + ({ Female: ' female', '46+': ' senior' }[p.category] || ''), wording(p.category)), ...(p.payment ? [] : [el('span', 'chip due', 'No screenshot')])), el('small', '', [p.regNo, p.style, p.team].filter(Boolean).join(' · '))), el('div', 'c2', p.membership), el('div', 'c3', p.whatsapp), el('div', 'c4', p.size), el('div', 'act', open, ...(p.gender === 'Male' ? [star] : []), bin));
 }
+const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 function view(p) {
   current = p; $('vErr').textContent = '';
   $('vFace').replaceChildren(framed(p, 'face'));
   $('vName').textContent = p.name; $('vReg').textContent = p.regNo;
-  const day = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   $('facts').replaceChildren(...[['Date of birth', day(p.dob)], ['Gender', p.gender], ['WhatsApp', p.whatsapp], ['Category', p.icon_player ? 'Icon Player' : wording(p.category)], ['Membership', p.membership], ['Playing style', p.style], ['T-shirt size', p.size], ['Team', p.team ? [p.team, isIcon(p) && 'icon player', teams.some(t => t.captain === p.id) && 'captain'].filter(Boolean).join(', ') : 'Not in a team yet'],
     ['Registered', new Date(p.registered_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })]].map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v))));
   $('noPay').hidden = !!p.payment; $('aPay').hidden = !p.payment;
@@ -343,6 +350,23 @@ function view(p) {
   $('vIcon').hidden = p.gender !== 'Male'; $('vIcon').textContent = (p.icon_player ? '★ ' : '☆ ') + markText(p); $('vIcon').onclick = () => mark(p, $('vIcon'));
   if (!$('view').open) $('view').showModal();
 }
+// Browsers write dates in different orders, so the chosen date is also shown in words.
+const sayDob = () => { $('fSay').textContent = $('fDob').value ? day($('fDob').value) : ''; };
+$('fDob').oninput = sayDob; $('fix').oninput = () => { $('fErr').textContent = ''; };
+$('vEdit').onclick = () => { $('fName').value = current.name; $('fDob').value = current.dob; $('fErr').textContent = ''; sayDob(); $('fix').showModal(); };
+$('fix').firstElementChild.onsubmit = async e => {
+  e.preventDefault();
+  const p = current;
+  $('fGo').disabled = true; $('fErr').textContent = '';
+  try {
+    const saved = await send('POST', '/api/players?id=' + p.id, { name: $('fName').value, dob: $('fDob').value });
+    if (!saved) return;
+    const was = p.category, { name, dob, category } = saved;
+    Object.assign(p, { name, dob, category });
+    $('fix').close(); view(p); render(); renderTeams();
+    toast(was !== category && !p.icon_player ? `Saved. ${name} is now in ${wording(category)}.` : `${name}'s details were saved.`);
+  } catch (err) { $('fErr').textContent = problem(err); } finally { $('fGo').disabled = false; }
+};
 let doomed;
 function sure(what) {
   doomed = what;
