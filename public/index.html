@@ -255,11 +255,11 @@ function problems(p) {
 function group({ gender, dob }) {
   if (gender === 'Female') return 'female';
   if (!gender || !dob || !realDate(dob)) return '';
-  return dob <= `${now.getFullYear() - 48}${today.slice(4)}` ? 'senior' : 'open';
+  return dob <= `${now.getFullYear() - 47}${today.slice(4)}` ? 'senior' : 'open';
 }
 // How the player card words it. A woman's is shown with her membership.
 function category(p) {
-  return { female: p.membership ? `${p.membership} (Female)` : 'Female', senior: '47+ category', open: 'Open category' }[group(p)] || '';
+  return { female: p.membership ? `${p.membership} (Female)` : 'Female', senior: '46+ category', open: 'Open category' }[group(p)] || '';
 }
 
 // Groups that take no more players. The server checks again when the form is sent, so the form still works if this can't be loaded.
