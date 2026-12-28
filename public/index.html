@@ -82,7 +82,20 @@ aside #send{grid-area:send;width:auto;min-height:48px;padding:0 24px;font-size:1
 @media(max-width:619px){.top{padding:0 12px}.pay{flex-direction:column;align-items:stretch;gap:20px;padding:24px 20px}.pay img{width:min(100%,250px);align-self:center}.pay .btn{width:100%}.drop{flex-wrap:wrap;gap:12px 14px;padding:14px}.drop .btn{width:100%;min-height:46px}.thumb{width:72px;height:72px}
 .hero{min-height:400px;align-items:flex-end;padding:24px 22px}.hero .ring{right:50%;top:128px;width:196px;height:196px;margin:-98px -98px 0 0}.hero svg{right:50%;top:128px;width:144px;margin:-72px -72px 0 0}.hero::before{width:130%;height:60%;right:-40%;bottom:-36%}
 aside.card{margin:0 -12px -32px;padding:18px 16px 14px}.card{padding:24px 18px;border-radius:12px}main{padding:12px 12px 32px}form,.main{gap:14px}form{margin-top:14px}.incl{padding:18px 18px 6px}.incl dt{flex:none}}
+/* When every group is full, the banner fills the page in place of the form, and its amber ring is complete. */
+body{display:flow-root}main.over{padding-bottom:20px}.over .hero{min-height:max(520px,calc(100svh - 108px));padding:56px 64px}.over .hero .say{max-width:560px}
+.over .hero::before{width:75%;height:90%;bottom:-48%}
+.over .ring{right:9%;width:380px;height:380px;margin-top:-190px}.over .ring::after{mask:none}.over .hero svg{right:calc(9% + 48px);width:284px;margin-top:-142px}
+.eyebrow{font-size:18px;color:#cdd6e8;margin-bottom:18px}.over .hero h1{font-size:clamp(42px,6vw,76px)}.over .hero h1+p{margin-top:22px;font-size:20px}
+.over .btn{margin-top:34px}
+.over .hero .paid{max-width:430px;margin-top:40px;font-size:17px;padding:16px 20px;border-radius:12px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff2e;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#cdd6e8;line-height:1.45}.paid b{display:block;font-weight:500;color:#fff}
+@media(max-width:959px){.over .hero{flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:calc(100svh - 104px);padding:270px 24px 24px}
+.over .ring{top:36px;right:auto;left:calc(50% - 104px);width:208px;height:208px;margin:0}.over .hero svg{top:64px;right:auto;left:calc(50% - 76px);width:152px;margin:0}
+.over .hero .say{width:100%}.eyebrow{font-size:16px;margin-bottom:12px}.over .hero h1{font-size:44px}.over .hero h1+p{margin-top:16px;font-size:18px}.over .btn{width:100%;margin-top:26px}.over .hero .paid{max-width:none;margin-top:14px}}
+/* The page waits a moment to know whether the form is open, so that it doesn't show and then disappear. */
+main.wait{visibility:hidden;animation:shown 0s 1.2s forwards}@keyframes shown{to{visibility:visible}}
 </style>
+<script>const firstCheck = fetch('/api/register'); firstCheck.catch(() => {});</script>
 </head>
 <body>
 <svg hidden><defs>
@@ -94,11 +107,14 @@ aside.card{margin:0 -12px -32px;padding:18px 16px 14px}.card{padding:24px 18px;b
 <symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
 </defs></svg>
 <div class="top"><div><b><img src="/favicon.svg" alt="">RCK CricMania</b><a href="/admin"><svg class="i"><use href="#i-user"/></svg>Admin</a></div></div>
-<main>
+<main class="wait">
 <section class="hero">
 <div class="ring"></div><svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="shine" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#6f8bc2"/><stop offset=".45" stop-color="#2c447c"/><stop offset="1" stop-color="#101c39"/></radialGradient></defs>
       <circle cx="100" cy="100" r="97" fill="url(#shine)"/><g fill="none" stroke="#f5b82e"><path d="M66 10q46 90 0 180M92 4q46 96 0 192" stroke-width="2.500"/><path d="M53 16q46 84 0 168M79 6q46 94 0 188M105 4q46 96 0 192" stroke-width="8" stroke-dasharray="2.500 7"/></g></svg>
-<div class="say"><h1>RCK CricMania <span>2026-27</span></h1><p>Register as a player. You'll need a photo of yourself and a screenshot of your payment.</p></div>
+<div class="say" id="sayOpen"><h1>RCK CricMania <span>2026-27</span></h1><p>Register as a player. You'll need a photo of yourself and a screenshot of your payment.</p></div>
+<div class="say" id="sayFull" hidden><p class="eyebrow">RCK CricMania 2026-27</p><h1>Registrations are full</h1><p>Every place has been taken. Thank you to everyone who registered.</p>
+  <a class="btn sun" href="/members">See registered members</a>
+  <p class="paid"><b>Paid, but not registered?</b>Please contact the organisers.</p></div>
 </section>
 <p class="card full" id="fullNote" role="status" hidden></p>
 <form id="form" novalidate>
@@ -265,18 +281,20 @@ function category(p) {
 // Groups that take no more players. The server checks again when the form is sent, so the form still works if this can't be loaded.
 let full = [];
 const closed = p => full.find(g => g.key === group(p));
-async function checkFull() {
+async function checkFull(request = fetch('/api/register')) {
   try {
-    const r = await fetch('/api/register');
+    const r = await request;
     if (r.ok) { full = (await r.json()).full; refresh(); }
-  } catch {}
+  } catch {} finally { document.querySelector('main').classList.remove('wait'); }
 }
 // Says that a group is full, and hides how to pay from anyone who has no place, or whose group isn't known yet.
 function showFull(p) {
   const mine = closed(p), who = full.map(g => g.who), wait = mine || full.length && !group(p);
-  $('fullNote').hidden = !full.length;
-  $('fullNote').textContent = full.length === 3 ? 'Registration is closed. Every category is full.' : `Registration is full for ${who.join(' and ')}. Everyone else can still register.`;
-  form.hidden = full.length === 3 || !$('done').hidden;
+  const done = !$('done').hidden, over = full.length === 3 && !done; // someone who has just registered still sees their number
+  document.querySelector('main').classList.toggle('over', over); $('sayFull').hidden = !over; $('sayOpen').hidden = over;
+  $('fullNote').hidden = !full.length || full.length === 3;
+  $('fullNote').textContent = `Registration is full for ${who.join(' and ')}. Everyone else can still register.`;
+  form.hidden = over || done;
   $('closed').hidden = !mine; $('closed').textContent = mine ? `Registration is full for ${mine.who}. Please don't pay the fee.` : '';
   $('payWait').hidden = !wait;
   $('payWait').textContent = mine ? `Registration is full for ${mine.who}, so please don't pay.` : "Choose your date of birth and gender first, to see if there's still a place for you.";
@@ -302,7 +320,7 @@ function saveDraft() {
 try {
   for (const [id, v] of JSON.parse(sessionStorage.getItem(DRAFT) || '[]')) if ($(id)) $(id).type === 'radio' ? $(id).checked = v : $(id).value = v;
 } catch {}
-refresh(); checkFull();
+refresh(); checkFull(firstCheck);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkFull(); });
 
 form.addEventListener('input', e => {
@@ -335,7 +353,7 @@ form.addEventListener('submit', async e => {
 $('another').addEventListener('click', () => {
   form.reset(); crop = null;
   for (const f of ['photo', 'payment']) { delete images[f]; delete reading[f]; showImage(f, ''); }
-  $('done').hidden = true; form.hidden = false; $('name').focus(); checkFull();
+  $('done').hidden = true; form.hidden = false; refresh(); $('name').focus(); checkFull();
 });
 }
 </script>
