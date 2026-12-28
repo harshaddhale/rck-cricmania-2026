@@ -10,58 +10,55 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="/style.css">
 <style>
-/* Everything is sized in rem, and 1rem follows the screen, so the page looks the same on any projector.
-   --cat is the colour of the player's category. It lights the room: the glow behind the player, the ring around the photo and the category pill. */
-html{font-size:min(1vw,1.7778vh);--cat:#6fb1ff;--glass:#ffffff14;--rim:inset 0 0 0 .1rem #ffffff29}
-body{position:relative;isolation:isolate;height:100vh;height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;font-size:1.3rem;color:#fff;overflow:hidden;background:#080f22}
-body.female{--cat:#ff8cc3}body.senior{--cat:#4fe09a}
-body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(6rem)}
-body::before{left:-8rem;bottom:4rem;width:64rem;height:44rem;background:var(--cat);opacity:.62}body::after{right:-14rem;top:-16rem;width:74rem;height:46rem;background:#2f57b8;opacity:.8}
-header{display:flex;align-items:center;gap:1.1rem;margin:1.4rem 2rem 0;padding:.7rem 2.2rem .7rem .7rem;border-radius:9rem;background:var(--glass);box-shadow:var(--rim);-webkit-backdrop-filter:blur(1.6rem);backdrop-filter:blur(1.6rem)}header img{width:2.8rem}header h1{flex:1;font-size:1.9rem;font-weight:400}
-.home{display:grid;place-items:center;width:3.8rem;height:3.8rem;border-radius:50%;background:#ffffff1f;color:#fff}.home:hover{background:#ffffff3d}.home svg.i{width:1.9rem;height:1.9rem}
+/* Everything is sized in rem, and 1rem follows the screen, so the page looks the same on any projector. */
+html{font-size:min(1vw,1.7778vh);--glass:#ffffff14;--rim:inset 0 0 0 .1rem #ffffff29}
+body{position:relative;isolation:isolate;height:100vh;height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;font-size:1.3rem;color:#fff;overflow:hidden;background:#101c39}
+body::before{content:"";position:fixed;z-index:-1;left:-12rem;bottom:-14rem;width:90rem;height:44rem;border-radius:50%;background:#40609c;filter:blur(8rem);opacity:.75}
+header{display:flex;align-items:center;gap:1.1rem;margin:1.4rem 2rem 0;padding:.7rem 2.2rem .7rem .7rem;border-radius:.7rem;background:var(--glass);box-shadow:var(--rim);-webkit-backdrop-filter:blur(1.6rem);backdrop-filter:blur(1.6rem)}header img{width:2.8rem;border-radius:50%;box-shadow:0 0 0 .1rem #ffffff66}header h1{flex:1;font-size:1.9rem;font-weight:400}
+.home{display:grid;place-items:center;width:3.8rem;height:3.8rem;border-radius:.6rem;background:#ffffff1f;color:#fff}.home:hover{background:#ffffff3d}.home svg.i{width:1.9rem;height:1.9rem}
 #count{display:flex;align-items:center;gap:1.4rem;font-size:1.5rem;color:#d5dffa}#count b{font-size:2.4rem;font-weight:400;line-height:1;color:#fff}
-#count i{width:16rem;height:.6rem;border-radius:1rem;background:#ffffff33;overflow:hidden}#count i::before{content:"";display:block;height:100%;width:var(--done);border-radius:1rem;background:var(--sun);transition:width .6s}
+#count i{width:16rem;height:.6rem;border-radius:.6rem;background:#ffffff33;overflow:hidden}#count i::before{content:"";display:block;height:100%;width:var(--done);border-radius:.6rem;background:var(--sun);transition:width .6s}
 :focus-visible{outline-color:#fff}
 /* The player: a large photo, and the details beside it. */
 main{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);margin:1.4rem 2rem;container-type:size}
 main>*{grid-area:1/1}
 #player,#stage{--photo:min(46rem,100cqh);display:grid;grid-template:minmax(0,1fr)/var(--photo) minmax(0,1fr);gap:4.6rem;min-height:0}#stage{padding-left:3rem}
-.pic{position:relative;align-self:center;width:var(--photo);height:var(--photo);border-radius:4rem;box-shadow:0 0 0 .3rem var(--cat),0 0 0 .9rem #ffffff1f,0 0 9rem 1rem color-mix(in srgb,var(--cat) 55%,transparent);scale:.965}
-#photo{position:absolute;inset:0;border-radius:4rem;background:#dce6f5}
+.pic{position:relative;align-self:center;width:var(--photo);height:var(--photo);border-radius:1.1rem;box-shadow:0 0 0 .1rem #ffffff40,0 2.4rem 5rem -1.6rem #00000099;scale:.965}
+#photo{position:absolute;inset:0;border-radius:1.1rem;background:#dce6f5}
 #photo .letters{position:absolute;inset:0;display:grid;place-items:center;font-size:14rem;font-weight:300;line-height:1;color:var(--navy)}
 .info{align-self:center;padding:.6rem 1.4rem .6rem 0}
 .reg{display:flex;align-items:center;gap:1.2rem;font-size:1.7rem;color:#d5dffa}
-#category{padding:.35rem 1.8rem .4rem;border-radius:9rem;background:var(--cat);color:#080f22;font-size:2.1rem;font-weight:500;line-height:1.3}
+#category{padding:.35rem 1.8rem .4rem;border-radius:.7rem;background:#fff;color:var(--night);font-size:2rem;font-weight:500;line-height:1.3}
 #name{font-size:8.6rem;font-weight:400;line-height:.96;letter-spacing:-.035em;margin:1.3rem 0 2rem;overflow-wrap:anywhere}
-#facts{margin:0;display:flex;flex-wrap:wrap;gap:1rem}#facts div{display:grid;grid-template-columns:auto auto;column-gap:1.2rem;align-items:center;padding:1rem 2.4rem 1rem 1rem;border-radius:2.4rem;background:var(--glass);box-shadow:var(--rim);-webkit-backdrop-filter:blur(1.6rem);backdrop-filter:blur(1.6rem)}
-#facts svg{grid-row:1/3;width:5.2rem;height:5.2rem;padding:1.2rem;border-radius:1.6rem;background:#ffffff1f;stroke-width:1.4}
+#facts{margin:0;display:flex;flex-wrap:wrap;gap:1rem}#facts div{display:grid;grid-template-columns:auto auto;column-gap:1.2rem;align-items:center;padding:1rem 2.4rem 1rem 1rem;border-radius:.7rem;background:var(--glass);box-shadow:var(--rim);-webkit-backdrop-filter:blur(1.6rem);backdrop-filter:blur(1.6rem)}
+#facts svg{grid-row:1/3;width:5.2rem;height:5.2rem;padding:1.2rem;border-radius:.7rem;background:#ffffff1f;stroke-width:1.4}
 #facts dt{align-self:end;font-size:1.35rem;color:#d5dffa;line-height:1.3}#facts dd{align-self:start;margin:0;font-size:2.4rem;font-weight:500;line-height:1.1}
-#sold{display:flex;align-items:center;gap:1.4rem;margin-top:1.4rem;padding:1rem 2.4rem 1rem 1rem;background:var(--sun);color:var(--ink);border-radius:2.4rem;box-shadow:0 0 6rem #ffc83d66}
-#sold .crest{width:5.4rem;height:5.4rem;border-radius:1.6rem;font-size:2rem}#sold p{flex:1;font-size:1.4rem;line-height:1.25}#sold p b{display:block;font-size:2.7rem;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}#sold strong{font-size:5rem;font-weight:400;line-height:.95;letter-spacing:-.04em;white-space:nowrap}
-#stamp{position:absolute;left:-1rem;bottom:2.4rem;padding:.5rem 2.8rem .8rem;border-radius:9rem;background:var(--red);color:#fff;font-size:4.8rem;font-weight:500;line-height:1;transform:rotate(-7deg);box-shadow:0 1.6rem 4rem #000000a6,inset 0 0 0 .15rem #ffffff59}
-/* Before the first player, while names shuffle, and messages. The ball sits in a ring of light. */
-#stage .ball{align-self:center;justify-self:center;width:calc(var(--photo)*.72);border-radius:50%;box-shadow:0 0 0 2.6rem #ffffff0d,0 0 0 2.7rem #ffffff2e,0 0 0 5.4rem #ffffff08,0 0 0 5.5rem #ffffff1c,0 0 9rem 5rem #6f98ea73}
+#sold{display:flex;align-items:center;gap:1.4rem;margin-top:1.4rem;padding:1rem 2.4rem 1rem 1rem;background:var(--sun);color:var(--ink);border-radius:.7rem;}
+#sold .crest{width:5.4rem;height:5.4rem;border-radius:.7rem;font-size:2rem}#sold p{flex:1;font-size:1.4rem;line-height:1.25}#sold p b{display:block;font-size:2.7rem;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}#sold strong{font-size:5rem;font-weight:400;line-height:.95;letter-spacing:-.04em;white-space:nowrap}
+#stamp{position:absolute;left:-1rem;bottom:2.4rem;padding:.5rem 2.4rem .8rem;border-radius:.7rem;background:var(--sun);color:var(--ink);font-size:4.8rem;font-weight:500;line-height:1;transform:rotate(-7deg);box-shadow:0 1.6rem 4rem #00000080}
+/* Before the first player, while names shuffle, and messages. */
+#stage .ball{align-self:center;justify-self:center;width:calc(var(--photo)*.72);border-radius:50%;box-shadow:0 0 0 2.4rem #ffffff0a,0 0 0 2.5rem #ffffff24}
 #stage .words{align-self:center;padding-right:3.2rem}
-#stage h2{font-size:8.2rem;font-weight:300;line-height:1;letter-spacing:-.035em;overflow-wrap:anywhere}#stage p{font-size:2rem;font-weight:300;color:#dbe4f7;margin-top:1.6rem;max-width:46rem;text-wrap:balance}#stage a.btn,#stage button.btn{margin-top:2.4rem}
+#stage h2{font-size:7.6rem;font-weight:400;line-height:1;letter-spacing:-.035em;overflow-wrap:anywhere}#stage p{font-size:2rem;color:#cdd6e8;margin-top:1.6rem;max-width:46rem;text-wrap:balance}#stage a.btn,#stage button.btn{margin-top:2.4rem}
 #stage.mix .ball{animation:spin .7s linear infinite}
 #stage.mix .words{overflow:hidden;display:grid;gap:.6rem}#stage.mix .words>*{font-size:8rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;max-width:none}
 #stage.mix p{font-size:4.6rem!important;opacity:.45;filter:blur(.12rem);color:#fff}#stage.mix h2{font-weight:400;color:var(--sun)}
 /* The teams, to click when one wins the player. Points and places left stay off this screen, because the whole room sees it.
    Together with the buttons below they form a dark drawer. */
-#teams{position:relative;background:#060b1ae0;border-radius:2.8rem 2.8rem 0 0;box-shadow:inset 0 .1rem 0 #ffffff24;padding:1.3rem 2rem .9rem}
+#teams{position:relative;background:#0b142be0;border-radius:1.1rem 1.1rem 0 0;box-shadow:inset 0 .1rem 0 #ffffff24;padding:1.3rem 2rem .9rem}
 #strip{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));gap:.7rem}
-#strip button{display:flex;gap:.7rem;align-items:center;min-height:5.4rem;padding:.6rem .5rem .6rem .7rem;border:0;border-radius:1.8rem;background:radial-gradient(circle at 100% 110%,#6f98ea99 0,#6f98ea00 62%),#16264d;box-shadow:var(--rim);color:#fff;text-align:left;transition:transform .18s,box-shadow .18s}
+#strip button{display:flex;gap:.7rem;align-items:center;min-height:5.4rem;padding:.6rem .5rem .6rem .7rem;border:0;border-radius:.7rem;background:#1d3060;box-shadow:var(--rim);color:#fff;text-align:left;transition:transform .18s,box-shadow .18s}
 #strip button:not(:disabled):hover{transform:translateY(-.4rem);box-shadow:inset 0 0 0 .16rem var(--sun)}#strip button:disabled{opacity:1}#strip .won{background:var(--sun);color:var(--ink)}
-.crest{flex:none;display:grid;place-items:center;width:3rem;height:3rem;border-radius:1rem;background:#fff;color:var(--ink);font-size:1.2rem;font-weight:500;object-fit:contain}img.crest{padding:.35rem}
+.crest{flex:none;display:grid;place-items:center;width:3rem;height:3rem;border-radius:.6rem;background:#fff;color:var(--ink);font-size:1.2rem;font-weight:500;object-fit:contain}img.crest{padding:.35rem}
 #strip b{min-width:0;font-size:1.22rem;font-weight:400;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}
-footer{position:relative;display:flex;align-items:center;gap:.8rem;padding:.3rem 2rem 1.3rem;background:#060b1ae0}#teams[hidden]+footer{padding-top:1.3rem;border-radius:2.8rem 2.8rem 0 0;box-shadow:inset 0 .1rem 0 #ffffff24}footer p{flex:1;text-align:right;padding-right:.8rem}
+footer{position:relative;display:flex;align-items:center;gap:.8rem;padding:.3rem 2rem 1.3rem;background:#0b142be0}#teams[hidden]+footer{padding-top:1.3rem;border-radius:1.1rem 1.1rem 0 0;box-shadow:inset 0 .1rem 0 #ffffff24}footer p{flex:1;text-align:right;padding-right:.8rem}
 .btn{min-height:4.4rem;padding:0 2rem;font-size:1.5rem;gap:.8rem}.btn svg.i{width:1.8rem;height:1.8rem}
 .btn.go,.btn.hammer{font-size:1.8rem;padding:0 3rem}
-.btn.go{background:var(--sun);color:var(--ink)}.btn.go:hover{background:#ffd76e}.btn.hammer{background:var(--red)}.btn.hammer:hover{background:#a81c23}
+.btn.go{background:var(--sun);color:var(--ink)}.btn.go:hover{background:#ffcb57}.btn.hammer{background:#fff;color:var(--ink)}.btn.hammer:hover{background:#dfe4ee}
 .btn.quiet{background:var(--glass);box-shadow:var(--rim);color:#fff}.btn.quiet:hover{background:#ffffff2e}.btn.quiet svg.i{color:inherit}
-#next{position:relative;padding-right:5.2rem}#next::after{content:"";position:absolute;right:.5rem;top:.5rem;bottom:.5rem;aspect-ratio:1;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23ffc83d' stroke-width='1.700' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11h14M12 5l6 6-6 6'/%3E%3C/svg%3E") no-repeat center/50%}
+#next{position:relative;padding-right:5.2rem}#next::after{content:"";position:absolute;right:.5rem;top:.5rem;bottom:.5rem;aspect-ratio:1;border-radius:.5rem;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23f5b82e' stroke-width='1.700' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11h14M12 5l6 6-6 6'/%3E%3C/svg%3E") no-repeat center/50%}
 #say{color:var(--sun)}
-#sure{border:0;border-radius:2.8rem;padding:2.8rem;color:var(--ink);width:min(46rem,calc(100vw - 24px))}
+#sure{border:0;border-radius:1.1rem;padding:2.8rem;color:var(--ink);width:min(46rem,calc(100vw - 24px))}
 #sure h2{font-size:2.6rem;font-weight:400;margin-bottom:1rem}#sure p{font-size:1.5rem;color:var(--soft)}#sure div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.8rem;margin-top:2rem}
 .sale{font-size:max(1.25rem,14px)}.sale .btn{font-size:1.1em}
 #party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -71,9 +68,9 @@ footer{position:relative;display:flex;align-items:center;gap:.8rem;padding:.3rem
 @keyframes slam{from{transform:rotate(-7deg) scale(3.4);opacity:0}}@keyframes shake{25%{transform:translate(-.7rem,.4rem)}75%{transform:translate(.7rem,-.3rem)}}
 @media(prefers-reduced-motion:reduce){*,.in *,.hit *{animation:none!important}}
 /* Phones and upright screens, for checking the page rather than for the auction. */
-@media(max-aspect-ratio:1/1){html{font-size:max(1.5vw,9px)}body{height:auto;min-height:100dvh;overflow:visible;overflow-x:clip}header{flex-wrap:wrap;margin-inline:1.4rem;padding:.8rem 1.8rem 1.4rem .8rem;border-radius:2.8rem}#count{flex-basis:100%;padding-left:1rem}#count i{flex:1}main{container-type:normal;grid-template:auto/minmax(0,1fr);margin-inline:1.8rem}
+@media(max-aspect-ratio:1/1){html{font-size:max(1.5vw,9px)}body{height:auto;min-height:100dvh;overflow:visible;overflow-x:clip}header{flex-wrap:wrap;margin-inline:1.4rem;padding:.8rem 1.8rem 1.4rem .8rem;border-radius:1.1rem}#count{flex-basis:100%;padding-left:1rem}#count i{flex:1}main{container-type:normal;grid-template:auto/minmax(0,1fr);margin-inline:1.8rem}
 #player,#stage{--photo:min(34rem,100vw - 5rem);grid-template:auto/minmax(0,1fr);gap:2rem;padding:0 0 1rem}#stage{padding-block:5rem 3rem;gap:7rem}#stage .ball{width:16rem}.info,#stage .words{padding:0}#name{font-size:5.4rem}#stage h2,#stage.mix h2{font-size:5rem}#stage.mix p{font-size:3.2rem!important}
-#strip{grid-template-columns:repeat(2,minmax(0,1fr))}footer{flex-wrap:wrap;position:sticky;bottom:0;z-index:1;background:#060b1a;padding:1.2rem 1.8rem}footer p{order:-1;flex-basis:100%;text-align:left}footer p:empty{display:none}footer .hammer{flex:1;padding:0 1rem}footer .go{flex:1;padding-left:1rem}}
+#strip{grid-template-columns:repeat(2,minmax(0,1fr))}footer{flex-wrap:wrap;position:sticky;bottom:0;z-index:1;background:#0b142b;padding:1.2rem 1.8rem}footer p{order:-1;flex-basis:100%;text-align:left}footer p:empty{display:none}footer .hammer{flex:1;padding:0 1rem}footer .go{flex:1;padding-left:1rem}}
 </style>
 </head>
 <body>
@@ -84,8 +81,8 @@ footer{position:relative;display:flex;align-items:center;gap:.8rem;padding:.3rem
 <header><a class="home" href="/admin" aria-label="Back to the admin page" title="Back to the admin page"><svg class="i" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></a><img src="/favicon.svg" alt=""><h1>CricMania <span style="white-space:nowrap">2026-27</span> Player Auction</h1><div id="count"></div></header>
 <main>
   <section id="stage">
-    <svg class="ball" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="shine" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#ff6a5e"/><stop offset=".45" stop-color="#d3222f"/><stop offset="1" stop-color="#7d0f1c"/></radialGradient></defs>
-      <circle cx="100" cy="100" r="97" fill="url(#shine)"/><g fill="none" stroke="#fff"><path d="M66 10q46 90 0 180M92 4q46 96 0 192" stroke-width="2.500"/><path d="M53 16q46 84 0 168M79 6q46 94 0 188M105 4q46 96 0 192" stroke-width="8" stroke-dasharray="2.500 7"/></g></svg>
+    <svg class="ball" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="shine" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#6f8bc2"/><stop offset=".45" stop-color="#2c447c"/><stop offset="1" stop-color="#101c39"/></radialGradient></defs>
+      <circle cx="100" cy="100" r="97" fill="url(#shine)"/><g fill="none" stroke="#f5b82e"><path d="M66 10q46 90 0 180M92 4q46 96 0 192" stroke-width="2.500"/><path d="M53 16q46 84 0 168M79 6q46 94 0 188M105 4q46 96 0 192" stroke-width="8" stroke-dasharray="2.500 7"/></g></svg>
     <div class="words" id="words" aria-live="polite"></div>
   </section>
   <section id="player" hidden aria-live="polite">
@@ -127,7 +124,7 @@ async function call(method, data) {
   return r.json();
 }
 function stage(title, text, button) {
-  $('player').hidden = true; $('stage').hidden = false; $('stage').className = ''; document.body.className = '';
+  $('player').hidden = true; $('stage').hidden = false; $('stage').className = '';
   $('words').replaceChildren(el('h2', '', title), ...[text].flat().filter(Boolean).map(t => el('p', '', t)), ...(button ? [button] : []));
 }
 function signIn() {
@@ -193,7 +190,7 @@ function fit() {
 /** Confetti for a sale. */
 function party() {
   if (calm.matches) return;
-  const c = $('party'), g = c.getContext('2d'), colors = ['#ffc83d', '#ffffff', '#c9252d', getComputedStyle(document.body).getPropertyValue('--cat')];
+  const c = $('party'), g = c.getContext('2d'), colors = ['#f5b82e', '#ffffff', '#8fa5d0', '#f5b82e'];
   c.hidden = false; const w = c.width = innerWidth, h = c.height = innerHeight, began = performance.now();
   const bits = Array.from({ length: 150 }, (_, i) => ({ x: i % 2 ? w : 0, y: h * .75, vx: (i % 2 ? -1 : 1) * w * (.15 + Math.random() * .6), vy: -h * (.6 + Math.random() * .9), size: h * (.008 + Math.random() * .012), turn: Math.random() * 6, color: colors[i % 4] }));
   const id = party.id = Symbol();
@@ -222,7 +219,7 @@ async function show(n, reveal) {
   $('style').textContent = p.style; $('styleIcon').setAttribute('href', { Batsman: '#i-bat', Bowler: '#i-ball' }[p.style] || '#i-both'); $('member').textContent = p.membership;
   // A woman's category names her membership too, so it isn't repeated.
   const woman = p.group === 'female';
-  $('category').textContent = woman ? `${p.membership} (Female)` : p.category; $('memberBox').hidden = woman; document.body.className = p.group;
+  $('category').textContent = woman ? `${p.membership} (Female)` : p.category; $('memberBox').hidden = woman; 
   $('stage').hidden = true; $('player').hidden = false;
   $('player').className = reveal ? 'in' : '';
 }

@@ -10,37 +10,35 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="/style.css">
 <style>
-:root{--ok:#1d6b43;--need:#7a4600}
-header{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:16px 16px 0;padding:10px 10px 10px 26px;border-radius:34px;background:#fff;box-shadow:var(--shade)}
+header{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:16px 16px 0;padding:10px 10px 10px 26px;border-radius:14px;background:#fff;box-shadow:var(--shade)}
 .brand{flex:1 1 230px}h1{font-size:24px}#sum{font-size:15px;color:var(--soft)}
-/* The filters are small glow cards. */
 #groups{display:flex;gap:8px;flex-wrap:wrap}
-#groups button{text-align:left;padding:7px 20px 8px;border:0;border-radius:24px;background:radial-gradient(circle at 96% 110%,#a9c3fbcc 0,#6f98ea80 24%,#6f98ea00 56%),linear-gradient(#142550,#1d3467);box-shadow:inset 0 0 0 1px #ffffff21;color:#fff;line-height:1.3;min-width:200px}
-#groups button:hover{box-shadow:inset 0 0 0 1px #ffffff80}#groups button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
-#groups b{display:block;font-size:16px}#groups span{display:block;font-size:14px;color:#dbe4f7}#groups [aria-pressed=true] span{color:inherit}
+#groups button{text-align:left;padding:7px 20px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;line-height:1.3;min-width:200px}
+#groups button:hover{border-color:var(--navy)}#groups button[aria-pressed=true]{background:var(--night);border-color:var(--night);color:#fff}
+#groups b{display:block;font-size:16px}#groups span{display:block;font-size:14px;color:var(--soft)}#groups [aria-pressed=true] span{color:inherit}
 main{padding:12px 16px 24px;display:grid;gap:8px}
-#misfits{margin:0;padding:0;list-style:none;display:grid;gap:6px}#misfits li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:8px 8px 8px 20px;border-radius:26px;background:#fde6e7;color:#8f1a20}#misfits .btn{min-height:42px;background:#fff}
-#note{font-size:15px;color:var(--need);padding:0 10px}
+#misfits{margin:0;padding:0;list-style:none;display:grid;gap:6px}#misfits li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:8px 8px 8px 20px;border-radius:12px;background:#fde6e7;color:#8f1a20}#misfits .btn{min-height:42px;background:#fff}
+#note{font-size:15px;color:var(--navy);padding:0 10px}
 #list{--row:34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px;margin:0;padding:0;list-style:none}
-.team{display:grid;align-content:start;gap:4px;background:#fff;border-radius:26px;padding:8px;box-shadow:var(--shade)}
+.team{display:grid;align-content:start;gap:4px;background:#fff;border-radius:12px;padding:8px;box-shadow:var(--shade)}
 .who{display:flex;align-items:center;gap:11px;padding:3px 8px 4px 4px}
-.logo{width:42px;height:42px;flex:none;border-radius:14px;object-fit:contain;display:grid;place-items:center;background:var(--fill)}span.logo{background:var(--ink);color:var(--sun)}
+.logo{width:42px;height:42px;flex:none;border-radius:10px;object-fit:contain;display:grid;place-items:center;background:var(--fill)}span.logo{background:var(--night);color:#fff}
 .who h2{font-size:17px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.who p{font-size:14px;line-height:1.3;color:var(--soft)}
-.part{border-radius:18px;padding:3px 6px;background:var(--fill)}.part.lead{background:radial-gradient(ellipse 50% 160% at 100% 100%,#6f98ea 0,#6f98ea00 100%),var(--night);color:#fff}
-.part h3{font-size:14px;font-weight:400;line-height:20px;padding:0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap;color:var(--soft)}.part h3 span{font-weight:500;color:var(--need)}.part.full h3 span{color:var(--ok)}
+.part{border-radius:10px;padding:3px 6px;background:var(--fill)}.part.lead{background:var(--tint)}
+.part h3{font-size:14px;font-weight:400;line-height:20px;padding:0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap;color:var(--soft)}.part h3 span{font-weight:500;color:var(--ink)}.part.full h3 span{font-weight:400;color:var(--soft)}
 /* An amber dot while players are missing. */
-.part:not(.full) h3 span::before{content:"";display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;border-radius:50%;background:#eda417}
+.part:not(.full) h3 span::before{content:"";display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;border-radius:50%;background:var(--sun)}
 .part ul{margin:0;padding:0;list-style:none}
-.seat{display:flex;align-items:center;gap:10px;width:100%;height:var(--row);padding:0 7px 0 4px;border:0;border-radius:99px;background:none;font-size:15px;text-align:left}
+.seat{display:flex;align-items:center;gap:10px;width:100%;height:var(--row);padding:0 7px 0 4px;border:0;border-radius:8px;background:none;font-size:15px;text-align:left}
 .face{flex:none;display:grid;place-items:center;width:calc(var(--row) - 4px);height:calc(var(--row) - 4px);border-radius:50%;background:#d5dfef;color:var(--ink);font-size:12px;font-weight:500}
-.free .face{background:none;border:1px dashed #9aa7bd}.lead .free .face{border-color:#ffffff8c}
+.free .face{background:none;border:1px dashed #9aa7bd}
 .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tag{font-size:14px;color:var(--sun)}
-.tag.own{font-size:13px;padding:0 10px;border-radius:99px;background:var(--ink)}
-.who>div{flex:1}.left{text-align:right}.who .left{font-size:13px;line-height:1.15}.left b{display:block;font-size:23px;font-weight:300;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
-.buy:hover{background:#fff}.pts{font-weight:500;font-variant-numeric:tabular-nums}.pts.none{font-size:14px;font-weight:400;color:var(--need)}.buy:hover .pts{text-decoration:underline}
-.msg{grid-column:1/-1;text-align:center;display:grid;justify-items:center;gap:12px;padding:64px 20px}.msg h2{font-size:28px;font-weight:300}.msg p{color:var(--soft)}
-@media(max-width:700px){header{margin:12px 12px 0;padding:18px 14px 14px;border-radius:28px}.brand{padding-left:6px;flex-basis:100%}#groups{width:100%;display:grid;gap:8px}main{padding:12px 12px 24px}}
+.tag{font-size:13px;padding:0 9px;border-radius:6px;background:var(--sun)}
+.free .tag{background:none;color:var(--soft)}.tag.own{background:var(--tint);color:var(--navy)}
+.who>div{flex:1}.left{text-align:right}.who .left{font-size:13px;line-height:1.15}.left b{display:block;font-size:21px;font-weight:500;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.buy:hover{background:#fff}.pts{font-weight:500;font-variant-numeric:tabular-nums}.pts.none{font-size:14px;font-weight:400;color:var(--navy);text-decoration:underline}.buy:hover .pts{text-decoration:underline}
+.msg{grid-column:1/-1;text-align:center;display:grid;justify-items:center;gap:12px;padding:64px 20px}.msg h2{font-size:26px;font-weight:400}.msg p{color:var(--soft)}
+@media(max-width:700px){header{margin:12px 12px 0;padding:18px 14px 14px;border-radius:14px}.brand{padding-left:6px;flex-basis:100%}#groups{width:100%;display:grid;gap:8px}main{padding:12px 12px 24px}}
 /* Four teams across on a wide screen. If it is also tall, rows take the height that lets two rows of cards, so eight teams, fit without scrolling. */
 @media(min-width:1101px){main{padding-bottom:12px}#list{gap:8px}}
 @container page (min-width:1200px){#list{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -149,7 +147,7 @@ function render() {
   $('misfits').hidden = !misfits.length; $('misfits').replaceChildren(...misfits);
   const chosen = groups.find(g => g.key === only), rows = chosen ? teams.filter(t => need(t, chosen)) : teams;
   $('note').hidden = !chosen;
-  $('note').textContent = !chosen ? '' : rows.length ? `Showing only the teams that still need: ${chosen.label}. Click the yellow button again to see every team.` : `Every team has filled: ${chosen.label}. Click the yellow button again to see every team.`;
+  $('note').textContent = !chosen ? '' : rows.length ? `Showing only the teams that still need: ${chosen.label}. Click the dark button again to see every team.` : `Every team has filled: ${chosen.label}. Click the dark button again to see every team.`;
   $('list').replaceChildren(...rows.map(row));
 }
 const correct = (p, team) => Sale.open({ ...p, team: { id: team.id, points: p.points } }, { changed: () => load(true), signIn: signedOut });
